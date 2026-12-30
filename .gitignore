@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+__pycache__/
+.next/
+dist/
+test-results/
+playwright-report/
+.scratch/
+.env
+.env.*
+!.env.example
+*.capsule
+# Pictures of other people's sites, for our own study only
+docs/design-research/frames/
