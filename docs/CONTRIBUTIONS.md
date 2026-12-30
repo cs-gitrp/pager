@@ -26,8 +26,8 @@ came from whom, and check it in git.
 ## Built on (theirs)
 | Project | Licence | What Pager uses | Link |
 |---|---|---|---|
-| HolmesGPT (CNCF sandbox, created by Robusta, major contributions from Microsoft) | Apache-2.0 | Investigation engine, toolsets, CLI, Helm chart (pinned 0.50.x) | github.com/HolmesGPT/holmesgpt |
-| OpenTelemetry Demo | Apache-2.0 | The shop Pager breaks and fixes; flagd scenarios | github.com/open-telemetry/opentelemetry-demo |
+| HolmesGPT (CNCF sandbox, created by Robusta, major contributions from Microsoft) | Apache-2.0 | The investigator that ships, run untouched; its connectors (pinned 0.50.x) | github.com/HolmesGPT/holmesgpt |
+| OpenTelemetry Demo | Apache-2.0 | The shop we break, with our small patches in `shop/` | github.com/open-telemetry/opentelemetry-demo |
 | Chaos Mesh (CNCF) | Apache-2.0 | Fault injection | github.com/chaos-mesh/chaos-mesh |
 | RCAEval | MIT (mixed baselines) | Benchmark data and classical baselines | github.com/phamquiluan/RCAEval |
 | ... | | | |
@@ -35,10 +35,12 @@ came from whom, and check it in git.
 ## Built by Chandan (mine)
 | Package | What it does | Lines | Tests |
 |---|---|---|---|
-| packages/pager-bench | Fault catalogue, orchestrator, capsules, replay, scorers | (script) | (script) |
+| packages/pager-proof | Suspicion to experiment, copies, comparing failures, verdicts | (script) | (script) |
+| packages/pager-bench | Faults, recordings, sealed set, cheater, scorers | (script) | (script) |
+| packages/pager-investigators | The tool wrapper, bare loop, controls | | |
 | packages/pager-harness | Hypothesis board, information-gain loop, counterfactual check, test-time scaling | | |
 | packages/pager-signals | Anomaly models, change ranker, fusion, grouping | | |
-| packages/pager-remedy | Typed remedies, OPA policies, siding, rollback | | |
+| packages/pager-remedy | Typed remedies, OPA policies, fix tests on the copy, undo | | |
 | packages/pager-guard | Quarantined reader, Rule of Two, redaction | | |
 | packages/pager-flow | Temporal workflows, approvals, postmortems, memory | | |
 | packages/pager-train | Pager-Triage training recipes (via Distill) | | |
@@ -62,6 +64,6 @@ Built with Claude as a pair programmer. Every design decision and every line is 
 
 ## Resume and interview lines (only once true)
 
-- "Built Pager, an AI on-call engineer on top of HolmesGPT (CNCF): chaos-driven benchmark with held-out fault types,
-  verified remediation with SLO gates, injection-safe telemetry reading, and a GRPO-trained small triage model."
+- "Built Pager, which checks an AI's diagnosis of an outage by breaking a copy the same way. On N unseen kinds of failure it cut the wrong causes stated by HolmesGPT (CNCF)
+  from X% to Y%; the test itself passed a wrong cause Z% of the time." *(numbers only from the exam)*
 - "Contributor to HolmesGPT (CNCF sandbox): N merged PRs (Prometheus/Loki tooling fixes, eval scenarios, ...)."

@@ -1,6 +1,6 @@
 # ADR 0007: Split the benchmark by fault type, and record episodes as replayable capsules
 
-**Status:** accepted (planning), 24 Dec 2026
+**Status:** the capsules stand. The split, the fault list and the statistics are replaced by [0011](0011-hide-how-we-break-things.md) and [0013](0013-an-exam-that-can-decide.md), 30 Dec 2026.
 
 ## Context
 

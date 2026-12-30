@@ -1,0 +1,53 @@
+# Pager: what was decided, in short
+
+**30 Dec 2026. Where another document disagrees with this page, this page wins.** Reasons are in the [ADRs](../../adr/); the arguments against are in [REDTEAM](REDTEAM.md).
+
+## What Pager is
+
+> Something broke. An AI says it knows why. **Pager breaks a healthy copy the same way.** If the copy fails exactly like the real system, that was
+> the cause. If it doesn't, the AI was wrong, and Pager says so. Then it tries the fixes on the copy, and only asks to touch the real system once one works.
+
+*Break it twice, fix it once.* Finding a likely cause is no longer rare: plain AI agents do it well now. Knowing whether to **believe** it is what is missing.
+
+## The decisions
+
+| # | Decided | Instead of (24 Dec) | Why | Record |
+|---|---|---|---|---|
+| 1 | **The proof is the product.** Every suspected cause is turned into an experiment and run on a copy | A cleverer investigator is the product | Simple agents now beat hand-built ones: 65-77% against 16-53% on the same 90 cases ([2610.35767](https://arxiv.org/abs/2610.35767)) | [0009](../../adr/0009-prove-by-breaking-a-copy.md) |
+| 2 | **Any investigator can plug in.** HolmesGPT is the one that ships; a bare loop, Claude Code and our own board are the others | Only our own board on HolmesGPT | The proof has to help *whoever* is asking, or it is worth little | [0012](../../adr/0012-any-investigator.md) |
+| 3 | **Every fix is really tried on every recorded incident**, useless and harmful ones too | Try one fix, keep it if it works | Nobody seems to have published this from real copies. It says what the *best* fix was and what a bad one does | [0010](../../adr/0010-every-fix-tried.md) |
+| 4 | **How we break things is hidden from the agent.** Faults arrive as real changes and real trouble, with plain names | Flags called `paymentFailure`, which the agent could read | The answer was lying in the room. ITBench dropped such faults for the same reason | [0011](../../adr/0011-hide-how-we-break-things.md) |
+| 5 | **The exam has 30 kinds of fault nobody tuned on**, sealed before the work is finished | 4 kinds | With 4 kinds no result could ever count as proven. With 30 a real 20-point gain shows 86% of the time (simulated) | [0013](../../adr/0013-an-exam-that-can-decide.md) |
+| 6 | **We measure the proof itself:** how often it passes a wrong cause, how often it fails the right one | Assumed it works | Others reproduce bugs to confirm them; we found nobody who says how often that misleads | 0009, 0013 |
+| 7 | **The outage on the site is recorded, and says so.** The questions, the comparison and every experiment result behind it are real | A live cluster anyone can break | No free host is big enough to keep one running | [0014](../../adr/0014-recorded-outage-live-questions.md) |
+| 8 | **The main model of the exam is an open one on Kaggle.** Stronger ones check that the ranking holds | Free frontier quotas for everything | The old plan needed about 96 million tokens; the free quota gives 200,000 a day per model | 0013 |
+| 9 | **Own repository, HolmesGPT as a pinned library.** A separate real fork only for sending fixes back | (same) | Work in a fork isn't counted on your GitHub profile, and "forked from" hides who did what | [0001](../../adr/0001-build-on-holmesgpt.md) |
+| 10 | **Merged pull requests are a bonus, never a gate** | At least 3 merged by 3 Feb | Of 76 pull requests from outside in the last 60 days, none was merged | [UPSTREAM](UPSTREAM.md) |
+| 11 | **Nobody else is needed.** Checks by fresh agents, never called people | Chandan labels 60 explanations | Chandan's rule of 29 Dec for every project | |
+| 12 | **The railway look is gone.** The look is chosen by Chandan from three moving worlds | "The signal box" | [DESIGN](DESIGN.md) says why | |
+
+**Words that changed.** What older pages call a *siding* is now **the copy**. *Siding gate* is **the fix test**. *Main line* is **production**.
+
+## The three levels of "proven"
+
+A match on the copy doesn't always prove the same thing, so Pager says which one it has:
+
+1. **This change did it.** The real change from the history was put on a copy from before it, and the copy failed the same way.
+2. **This kind of trouble, here.** For example "the link from checkout to payment is dropping packets". Recreated, not found in a change log.
+3. **Here, but not why.** Making this service fail explains everything we see. What is wrong inside it stays open.
+
+And three ways to stop short: **not proven** (it was tried, the copy failed differently) · **can't be tried** (nothing on a copy can stand in for it) ·
+**can't tell** (two causes look the same from here; this is the one check that would separate them).
+
+## What stays from the first plan
+
+Nothing was cut. Every feature in the [PRD](PRD.md) keeps its number and has a place in the [plan](PLAN.md). The hypothesis board, the sub-agents, the signal
+models, memory, the small model, Temporal, approvals, MCP, A2A and the rest now come after the proof works, and each has to show what it adds.
+
+## Still open
+
+| Question | Who, when |
+|---|---|
+| The look | Chandan, from three moving worlds (DESIGN §5) |
+| The name. "Pager" stays until then. PagerDuty launched an SRE agent called **Paige** in November 2026, and others hold the word for software. Suggestion: **Twice** (nothing in this field found in one search; check domains, npm, PyPI and trademarks first) | Chandan, together with the look |
+| When the repository goes public | Chandan. The big free machines (16 GB) are for public repositories only |

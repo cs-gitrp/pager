@@ -1,6 +1,6 @@
 # ADR 0001: Build on HolmesGPT as a pinned library, not a fork
 
-**Status:** accepted (planning), 24 Dec 2026
+**Status:** accepted, 24 Dec 2026; refined by [0012](0012-any-investigator.md). Also true: commits in a fork are [not counted](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) on a GitHub profile. There is no NOTICE file at 0.50; keep LICENSE.
 
 ## Context
 

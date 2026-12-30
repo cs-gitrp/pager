@@ -1,6 +1,6 @@
 # ADR 0004: Verify every fix on a siding (vcluster) before production
 
-**Status:** accepted (planning), 24 Dec 2026
+**Status:** accepted, 24 Dec 2026; extended by [0009](0009-prove-by-breaking-a-copy.md), which also proves the *cause*. A "siding" is now called **the copy**. In the exam a copy is a fresh machine; vcluster is the design for a real cluster. The warm pool for a 60-second demo is gone ([0014](0014-recorded-outage-live-questions.md)).
 
 ## Context
 

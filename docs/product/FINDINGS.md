@@ -17,11 +17,11 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 
 ## Things to watch for first (from the plan, not results)
 
-- Whether the full stack fits a free Actions runner (TRD §12.2).
-- Episode discard rate per mechanism (faults that don't move an SLO).
-- Whether stock HolmesGPT works with a small model over vLLM (CNCF report says small models struggled).
-- vcluster create time vs the 60-second demo.
-- Replay fidelity below 95%.
+- Whether the same fault fails the same way on two copies (plan step 2). The project stands on it.
+- Whether shop and monitoring fit 16 GB of memory and 14 GB of disk.
+- How often a fault moves nothing a customer would notice, per kind.
+- What an investigation costs on the open model, in tokens and GPU minutes.
+- Whether a recording answers like the live system.
 
 ## Entries
 

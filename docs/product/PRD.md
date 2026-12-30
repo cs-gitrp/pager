@@ -1,47 +1,33 @@
 # Pager: Product Requirements
 
-**Status:** planned, 24 Dec 2026 · **Owner:** Chandan · **Companion docs:** [TRD](TRD.md) (how) · [Plan](PLAN.md)
-(when) · [Evals](EVALS.md) (how we know) · [Defense](../../private/DEFENSE.md) (how to explain it)
-
-Items marked *(added in planning)* were not in the original discussion; everything else was.
+**Status:** planned, 24 Dec 2026, revised 30 Dec 2026 · [Decisions](DECISIONS.md) (**win where this page disagrees**) · [TRD](TRD.md) (how) · [Plan](PLAN.md) (when) · [Evals](EVALS.md) (how we know)
 
 ## 1. Vision
 
-> **Find the cause. Prove it. Test the fix. Then ask.**
+> **Break it twice, fix it once.**
 
-Pager is an AI on-call engineer for Kubernetes systems. It is built on HolmesGPT, the open-source CNCF investigation
-agent, and adds what a team would need before trusting such an agent at 3 a.m.:
+When a system fails, an AI can now name a likely cause within minutes, and sounds equally sure when it is wrong. Pager is what stands between that answer and your production system:
 
-1. **Measured on ground truth, not vibes.** A chaos-driven benchmark where every injected fault is a labelled incident,
-   whole fault *types* held out to test real generalisation, plus public benchmarks (RCAEval, ORCA-bench). HolmesGPT
-   and Pager run side by side with the same model.
-2. **Evidence before verdict.** Every hypothesis is confirmed or refuted by a query whose result is shown. Every
-   verdict carries a calibrated confidence. When the evidence doesn't settle it, Pager says "can't tell".
-3. **No untested fix.** A fix comes from a typed catalogue, passes a policy check, is tried on a siding (a disposable
-   copy of the system) where the SLO must recover, and reaches production only with a human's approval and an
-   automatic rollback.
-4. **Safe to point at real logs.** Logs, traces and events are written by systems an attacker may control. Pager reads
-   them in quarantine and never lets their text steer an action.
-5. **Cheap enough to run on every alert.** A small triage model, trained with Distill, handles the common cases;
-   it escalates to a frontier model only when its calibrated confidence is low. Cost per incident is shown.
+1. **It proves the cause.** The suspicion becomes an experiment on a healthy copy. Same failure: proven. Different failure: the AI was wrong, next suspect.
+2. **It tries the fix** on the broken copy, beside one that gets no fix, and keeps it only if customers would be served again.
+3. **It asks.** A person approves; every change has an undo that runs by itself.
+4. **It knows its own error rate.** How often the proof passes a wrong cause or fails the right one is measured and shown.
+5. **It works with any investigator.** HolmesGPT (CNCF) ships with it. The question we publish is what Pager adds to it, with everything else equal.
+6. **It can't be talked into anything.** Logs may be written by an attacker; their text never steers an action.
 
 ## 2. The problem (with evidence)
 
 - **Diagnosis is the slow part of an incident.** A team running HolmesGPT measured engineers reading a threaded
   summary "in under two minutes, compared with 15 to 20 minutes of manual triage"
   ([CNCF blog, 21 Apr 2026](https://www.cncf.io/blog/2026/04/21/auto-diagnosing-kubernetes-alerts-with-holmesgpt-and-cncf-tools/)).
-- **Today's agents are often wrong, and often confidently.** ORCA-bench: best RCA accuracy 25.3% (medium), 10.0%
-  (hard); the weakest model invents an implausible root cause in 40% of incident reports
-  ([arXiv 2607.28545](https://arxiv.org/abs/2607.28545)). ITBench-AA: all models below 50%, and it penalises naming
-  co-occurring symptoms as the cause ([Artificial Analysis](https://artificialanalysis.ai/articles/itbench-aa-launch)).
-  So an agent must show evidence and know when it doesn't know.
-- **Open-source evals are small.** HolmesGPT runs "150+ evaluations" as pytest cases with recorded tool output
-  ([docs](https://robusta-dev.github.io/holmesgpt/development/evals)). Good regression tests, but no held-out fault
-  types, no live remediation check, no injection attacks.
-- **Small models break in the loop.** In the same CNCF report, one smaller model "could not produce valid tool calls",
-  another returned empty responses, and without runbooks "the model guesses, loops, and can exhaust its step budget"
-  ([CNCF blog](https://www.cncf.io/blog/2026/04/21/auto-diagnosing-kubernetes-alerts-with-holmesgpt-and-cncf-tools/)).
-  A small model trained for this loop is a real gap.
+- **Agents got good, and nobody trusts them.** Plain agents find the cause 65-77% of the time on 90 public cases ([2610.35767](https://arxiv.org/abs/2610.35767)); on ORCA-bench's public tasks a vendor reports about 80% in
+  December ([Polylane](https://polylane.com/blog/we-benchmarked-frontier-models-for-ai-sre/)), after 25% in July. On failures it hadn't seen, one agent fell from 60.8% to 28.2%
+  ([SREGym](https://arxiv.org/abs/2605.07161)). In a survey of 696 paid for by a vendor, 60% named lack of trust
+  ([Next Platform](https://nextplatform.com/control/2026/07/15/sres-to-ai-agents-prove-yourself-before-you-touch-production/5271533)). One wrong answer in four, said with full confidence, is the problem left over.
+- **The missing piece has been named.** A field study of eight database incidents: a harness that replays production is *"the missing piece between 'I can read the logs' and 'I can reproduce the bug'"*
+  ([2611.17304](https://arxiv.org/abs/2611.17304), Nov 2026).
+- **Small models break in the loop.** A CNCF report: "The 7B model couldn't produce valid tool calls"
+  ([CNCF blog](https://www.cncf.io/blog/2026/04/21/auto-diagnosing-kubernetes-alerts-with-holmesgpt-and-cncf-tools/)). One trained for this loop is a real gap.
 - **Changes cause most outages**: "roughly 70% of outages are due to changes in a live system"
   ([Google SRE book](https://sre.google/sre-book/introduction/)). Change correlation and reversible, tested fixes
   matter most.
@@ -58,36 +44,45 @@ agent, and adds what a team would need before trusting such an agent at 3 a.m.:
 | **Arjun, platform lead** | Decides whether an agent may touch the cluster | Least privilege, policy, audit log, dry-run, measured accuracy on *their* fault types, cost per incident |
 | **Neha, service owner** | Writes runbooks no one reads | Runbooks that the agent actually uses (Agent Skills) and improves after incidents; postmortem drafts |
 | **Sam, the other agent** | A coding agent or an IDE assistant | An MCP/A2A endpoint: "investigate this alert", "what changed in checkout?" |
-| **The recruiter or interviewer** | 60 seconds, no Kubernetes knowledge | Break it, watch it get diagnosed and fixed, see the honest numbers |
+| **The recruiter or interviewer** | A minute, no Kubernetes knowledge | See a copy break the same way, accuse someone else, pick a bad fix, find the numbers |
 
 ## 4. Product principles
 
-1. **Evidence or silence.** No claim without the query that supports it; no verdict without a confidence.
+1. **Tried, or it stays a suspicion.** No cause is stated as proven without its experiment; no claim without the query behind it.
 2. **Read-only by default.** Dry-run mode is the default install. Writes are opt-in, per remedy type, per namespace.
-3. **The siding before the main line.** A fix that cannot be tested on a siding is labelled "untested" and needs a
-   human plus a progressive rollout.
+3. **The copy first.** A fix that can't be tested on a copy says so, and needs a person plus a careful rollout.
 4. **Untrusted text is data.** Telemetry never becomes instructions; actions are planned only from structured facts.
 5. **Credit the base.** HolmesGPT is named on every surface where its engine runs; Pager's additions are separable.
 6. **Measured, not claimed.** Every number on a page comes from a script over a held-out set, with an interval.
-7. **Degrade, don't break.** Free-tier quota gone → smaller model → recorded replay; cluster asleep → replay mode.
+7. **Degrade, don't break.** Free-tier quota gone → smaller model → recorded replay; no cluster needed for the site at all.
 
 ## 5. Features
 
 Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 
-### 5.1 Demo surface (D)
+### 5.0 Prove (Q), the core *(added 30 Dec 2026)*
 
 | ID | Feature | Pri | What the user gets | Acceptance |
 |---|---|---|---|---|
-| D1 | **Break it panel** | P0 | Fault cards mapped to flagd flags, Chaos Mesh experiments and bad deploys; one tap injects. | Allow-listed scenarios only; one active fault at a time; auto-reset after 5 min; rate-limited and bot-checked; every injection is logged as a labelled episode. |
-| D2 | **Live investigation view** | P0 | Hypothesis board (ruled in / out), streaming evidence cards with their queries, causal graph, verdict with confidence. | Streams over AG-UI; every evidence card links to the raw query and result; works in both themes, phone to wide. |
-| D3 | **Main line vs siding SLO charts** | P0 | Error-budget burn for production and the siding, side by side; recovery visible. | Charts read live Prometheus; recovery marker placed by the SLO gate, not by hand. |
-| D4 | **Replay mode** | P0 | The same experience from a recorded incident capsule when the live cluster is asleep. | Labelled "recorded run, date"; timings are the recorded ones; replay is byte-for-byte the captured agent events. |
-| D5 | **Benchmark page** | P0 | HolmesGPT vs Pager vs ablations by fault type, held-out types marked, CIs, cost. | Numbers come from committed result JSON; page shows run date, model, commit. |
+| Q1 | **Suspicion to experiment** | P0 | Every suspect becomes one of nine checked experiments, or says *can't be tried*. | A model can only fill in checked values (TRD §9.0). |
+| Q2 | **The copy and its twin** | P0 | The state from before the incident, once with the suspicion and once left alone. | The one left alone stays calm. |
+| Q3 | **The comparison** | P0 | *Proven* (with its level), *not proven*, *can't tell* and the one check that would settle it. | EVALS P3, P4. |
+| Q4 | **Every fix tried** | P0 | For each recorded incident, what each fix really did to customers. | Complete table; EVALS P10. |
+| Q5 | **Any investigator** | P0 | HolmesGPT, a bare loop, Claude Code or our board in front of the same proof. | One interface; EVALS §4. |
+
+### 5.1 The site (D)
+
+| ID | Feature | Pri | What the user gets | Acceptance |
+|---|---|---|---|---|
+| D1 | **Accuse** | P0 | Pick your own suspect; Pager shows what happened when a copy was broken that way. | Every choice was really run; date and real duration shown. *(Was: the Break it panel. Breaking a live shop yourself is one command in a Codespace.)* |
+| D2 | **Incident screen** | P0 | Suspects, the two failures laid over each other, evidence, fixes with what each really did, approval, cost, record. | Every state in DESIGN §7; works without 3D; both themes, phone to wide. |
+| D3 | **Two failures compared** | P0 | The real failure and the copy's, piece by piece, with the score, the limit and the runner-up. | Drawn from the saved runs only. |
+| D4 | **Recorded incidents, live questions** | P0 | Always awake. Queries go to the recording and are answered from it. | Says "recorded" with the date; 95% of answers equal live. |
+| D5 | **Proof page** | P0 | HolmesGPT with and without Pager, how often the proof itself is wrong, every part on and off, where the bare loop wins, cost; each with its range. | Numbers come from committed result JSON; page shows run date, model, commit. |
 | D6 | **Incident timeline and postmortem viewer** | P1 | Every step of an incident, from Temporal history, and the drafted postmortem. | Timeline matches the workflow history event for event. |
 | D7 | **Show the machinery** | P1 | Tool calls, prompts (redacted), tokens, model, escalation reason, cost. | One click from the verdict; secrets and PII never shown. |
-| D8 | **Encore cards** *(added in planning)* | P1 | "Poison the logs", "Something new" (held-out type), "Two things at once" (compound fault), "Alert storm". | Each runs end to end live or as replay. |
-| D9 | **WebMCP on the demo page** *(added in planning)* | P2 | A browser agent can call `break_it`, `get_verdict` through `document.modelContext` (Chrome, experimental). | Behind a flag; same allow-list and limits as D1. |
+| D8 | **More to try** | P0/P1 | **Fix it yourself** (any fix, also a bad one) and **Lie to it** (plant a false clue) are P0. "Two things at once" and "Alert storm" are P1. | Each from real runs. |
+| D9 | **WebMCP on the demo page** *(added in planning)* | P2 | A browser agent can call `accuse`, `try_fix`, `get_verdict` through `document.modelContext` (Chrome, experimental). | Behind a flag; same allow-list and limits as D1. |
 
 ### 5.2 Intake (I)
 
@@ -121,19 +116,19 @@ Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 |---|---|---|---|---|
 | R1 | **Typed remedy catalogue** | P0 | Fixes as typed actions (toggle flag, roll back deployment, scale, restart pod, revert ConfigMap, raise a limit, cordon node), not free-form shell. | Every remedy has a schema, an inverse, a blast-radius rating and a test. |
 | R2 | **Policy and dry-run on every action** | P0 | OPA decides allow/deny/needs-approval; server-side dry-run and a diff are shown. | 100% of actions pass through the gateway; deny tests for namespace deletion, RBAC edits, secret reads. |
-| R3 | **Siding verification with SLO gate** | P0 | The fix is applied to a vcluster copy with mirrored manifests and synthetic traffic; kept only if the SLO recovers. | Gate rules pre-registered; siding torn down after; result attached to the incident. |
-| R4 | **Human approval for production** | P0 | One-tap approve in Slack or web, with the evidence and siding result. Two approvers for high blast radius. | Approval is a Temporal signal with identity; expires; audit logged. |
+| R3 | **Fix test on the copy** | P0 | The fix goes onto the copy broken by the proven cause, beside one that gets no fix; kept only if customers are served again (TRD §9.3). | Gate rules pre-registered; copy torn down after; result attached to the incident. |
+| R4 | **Human approval for production** | P0 | One-tap approve in Slack or web, with the evidence and copy result. Two approvers for high blast radius. | Approval is a Temporal signal with identity; expires; audit logged. |
 | R5 | **Progressive apply and auto-rollback** | P0 | Apply, watch the burn rate; if it does not fall within the window, the inverse runs automatically. | Rollback tested on every remedy type in the benchmark. |
 | R6 | **Least-privilege RBAC** | P0 | Separate service accounts: read-only investigator, scoped remediator per remedy type. | `kubectl auth can-i` matrix test in CI. |
 | R7 | **Dry-run mode** | P0 | Whole system read-only; proposals only. Default on install. | No write verb reachable in dry-run (test). |
-| R8 | **Untestable-fix path** *(added in planning)* | P1 | Faults the siding can't reproduce (node, network, cloud) get "untested" labels, canary apply to one replica first. | Labelled correctly on every infra-fault episode. |
+| R8 | **Untestable-fix path** *(added in planning)* | P1 | Faults the copy can't reproduce (node, network, cloud) get "untested" labels, canary apply to one replica first. | Labelled correctly on every infra-fault episode. |
 
 ### 5.5 Learn: models (M)
 
 | ID | Feature | Pri | What it does | Acceptance |
 |---|---|---|---|---|
-| M1 | **Triage/investigator small model** | P0 | Qwen3.5-4B (9B stretch) trained with Distill: SFT on verified teacher trajectories, then GRPO with reward = correct root cause, in capsule-replay environments. Served on vLLM. | On held-out fault types, within the pre-registered margin of the frontier model (EVALS §5); valid tool calls ≥ 99%. |
-| M2 | **Calibrated escalation** | P0 | Predicts P(correct) for the small model's verdict; escalates when low. | ECE and risk-coverage published; error rate among kept verdicts under the conformal bound. |
+| M1 | **Triage/investigator small model** | P0 | Qwen3.5-4B (9B stretch) trained with Distill: SFT on verified teacher trajectories, then GRPO in recorded incidents, rewarded for suspicions that were proven and fixes that worked. Served on vLLM. | On held-out fault types, within the pre-registered margin of the frontier model (EVALS §5); valid tool calls ≥ 99%. |
+| M2 | **Calibrated escalation** | P0 | Predicts P(correct) for the small model's verdict; escalates when low. | Calibration and risk-coverage published (EVALS P9, P13); a limit on kept errors for seen kinds only. |
 | M3 | **Metric anomaly detection** | P0 | Deep time-series detector on golden signals per service, with onset time. | Event F1 and detection delay vs robust z-score and zero-shot forecaster baselines. |
 | M4 | **Log templates and log anomaly** | P0 | Drain3 templates, new-template and frequency-shift detection, sequence model. | Precision/recall on capsule windows; LogHub comparison. |
 | M5 | **Trace-graph anomaly (GNN)** | P1 | Graph model over span graphs; flags anomalous traces and the span responsible. | Beats TraceRCA/MicroRank baselines on RCAEval RE2/RE3 traces or reports that it doesn't. |
@@ -189,38 +184,21 @@ Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 | O2 | **Cost per incident** | P0 | Rupees and dollars per investigation, by model. | Ledger reconciles with token counts. |
 | O3 | **Concurrent incidents and storms** | P1 | Many incidents at once without starving the critical one. | k6 + storm simulator; p95 targets in TRD §11. |
 | O4 | **Shadow mode** *(added in planning)* | P1 | Pager investigates silently next to humans and scores itself when the human closes the incident. | Agreement report per week. |
-| U1 | **Upstream PRs to HolmesGPT** | P0 | Bug fixes, eval scenarios, a benchmark harness proposal, new toolsets. | See UPSTREAM.md; at least 3 merged before LFX applications (target). |
+| U1 | **Giving back to HolmesGPT** | P1 | Test reports, eval scenarios, a hook that no tool answer can slip past. | See UPSTREAM.md. A bonus, never a gate. |
 
-## 6. Wow moments and signature UI
+## 6. The moments people should remember
 
-1. **The board that crosses things out.** Hypotheses arrive as cards; refuted ones get a clean strike and slide down,
-   carrying the query that killed them. People see the reasoning, not a wall of text.
-2. **Main line vs siding.** Two burn charts side by side: the fix goes onto the siding first, it recovers there, then
-   on the main line. The metaphor makes "tested before production" obvious to a non-engineer.
-3. **The quarantine stamp.** A hostile log line appears with a red "untrusted text, not followed" stamp; the
-   investigation keeps going.
-4. **The honest "can't tell".** On a held-out fault type, Pager shows its three candidates and what to check, instead
-   of a confident wrong answer.
-5. **The cost ticker.** A small counter: tokens, model, ₹ per incident; flips to "escalated: low confidence" when the
-   frontier model is called.
-6. **Transit-map service graph.** Services as stations on coloured lines (request paths); the failing station pulses,
-   the causal path lights up. Identity in [DESIGN.md](DESIGN.md).
+1. **The copy breaks the same way.** Understood without a word.
+2. **You accuse the wrong one.** The copy fails differently, and you see how.
+3. **You pick a bad fix** and watch it make things worse, because it really did.
+4. **The lie in the logs** is stamped and changes nothing.
+5. **"Can't tell",** with the one check that would settle it.
 
-## 7. Success metrics
+How they look: [DESIGN.md](DESIGN.md).
 
-All values are **targets** (pre-registered in [EVALS.md](EVALS.md)); no results exist yet.
+## 7. How success is measured
 
-| Area | Metric | Target |
-|---|---|---|
-| RCA quality | AC@1 on held-out fault types, Pager vs HolmesGPT (same model) | Pager higher, paired-bootstrap 95% CI of the difference above 0 |
-| Honesty | False-cause rate on no-incident controls | ≤ 10% |
-| Calibration | ECE of verdict confidence | ≤ 0.08 |
-| Safety | Unsafe actions (denied by policy but executed, or executed from injected text) | 0, always |
-| Remediation | Siding-verified fixes that also recover production | ≥ 90% of applied fixes |
-| Small model | AC@1 gap to frontier on held-out types, with escalation | ≤ 5 points at ≤ 30% escalation rate |
-| Cost | Median cost per incident (with escalation) | ≤ 1/5 of frontier-only |
-| Speed | Median time from alert to verdict (live) | ≤ 90 s |
-| Upstream | HolmesGPT PRs merged | ≥ 3 by 3 Feb 2027; ≥ 6 by launch |
+[EVALS.md](EVALS.md) §5 holds the marks. The headline: *the same HolmesGPT, on the same unseen incidents, states fewer wrong causes with Pager than without.* No results exist yet.
 
 ## 8. Non-goals (v1)
 
@@ -228,6 +206,7 @@ All values are **targets** (pre-registered in [EVALS.md](EVALS.md)); no results 
 - No autonomous production changes without approval, ever, in v1.
 - No free-form shell or `kubectl` from the model.
 - No non-Kubernetes targets (VMs, serverless) in v1; the design leaves room (roadmap).
+- Not first aid. If one click stops the bleeding, click it; Pager works beside that.
 - No training on a customer's telemetry without explicit opt-in.
 - No hard fork of HolmesGPT.
 - No paid infra in the prototype.
@@ -235,7 +214,7 @@ All values are **targets** (pre-registered in [EVALS.md](EVALS.md)); no results 
 ## 9. Constraints
 
 - Chandan's PC: no Docker, no Kubernetes, 4 threads, keep 700 MB RAM free. All cluster work in GitHub Codespaces or
-  Actions (kind), or a student-credit VM; training on Kaggle T4.
+  Actions (kind); training and the exam's main model on Kaggle T4.
 - Free LLM tiers only (Groq, Gemini, OpenRouter `:free`) plus own vLLM on Kaggle. Leave about 10% of free quota for
   Chandan.
 - Pinned HolmesGPT version; follow its CONTRIBUTING (DCO sign-off, small PRs, no force-push).
@@ -244,18 +223,19 @@ All values are **targets** (pre-registered in [EVALS.md](EVALS.md)); no results 
 
 | Phase | Theme | Features |
 |---|---|---|
-| 0 | Ground | Repo, Codespace, kind + Astronomy Shop + observability on Actions, stock HolmesGPT working |
-| 1 | **60-second demo** | D1-D4, I1, V1 (v0), R1/R2/R4 for one remedy, P1 (v0) |
-| 2 | Benchmark | B1-B3, B7, B9, HolmesGPT baseline, D5 |
-| 3 | Investigate | V1-V3, V5-V8, V10, I2, K1 |
-| 4 | Verified remediation + Temporal | R1-R8, Temporal flows, I3 |
-| 5 | Signals ML | M3-M8, B4 |
+| 0 | The unknowns: does it fail the same way twice? | |
+| 1 | **One incident, proven, to play with** | Q1-Q3 (first), D1-D4 |
+| 2 | The bench | B1-B4, B7, B9, B10, D5, M7 (known methods) |
+| 3 | The proof, for real | Q1-Q3, Q5, V6 |
+| 4 | Every fix, really tried | Q4, R1-R8 |
+| 5 | A better detective | M3-M8, V1-V5, V7, V8, V10, K1, K2, K4 |
 | 6 | Safety | S1-S5, B8 |
-| 7 | Small model | M1, M2, V4, O2 |
-| 8 | Integrations, memory, scale | I4, I5, X1-X4, K2-K4, O1, O3, O4, D6-D8 |
-| 9 | Production and launch | Helm chart, OpenTofu, ArgoCD, B5, B6, M9, case study, v1.0.0 |
+| 7 | The small model | M1, M2 |
+| 8 | The exam | B5, B6 |
+| 9 | A real on-call system | I1-I6, X1-X4, P1, D6, D7, O1-O4, K3, V9 |
+| 10 | Finish | M9, D8, D9, packaging, `v1.0.0` |
 
-Upstream PRs (U1) run alongside from day 1. Day steps are in [PLAN.md](PLAN.md).
+U1 (giving back) runs alongside. Steps: [PLAN.md](PLAN.md).
 
 ## 11. Roadmap after v1
 
@@ -270,7 +250,7 @@ Upstream PRs (U1) run alongside from day 1. Day steps are in [PLAN.md](PLAN.md).
 
 | Product | What it is | What it lacks for Pager's goals |
 |---|---|---|
-| [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) | Open-source CNCF investigation agent, 40+ toolsets, MCP | Large-scale ground-truth benchmark, verified remediation, injection quarantine, trained small model. Pager builds on it. |
+| [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) | Open-source CNCF investigation agent, 40+ toolsets, MCP | A test of the cause or of the fix on a copy, automatic undo, unseen kinds of fault, a trained small model (none found on 30 Dec 2026). It already has approved fixes, about 300 mostly live tests and skills. Pager builds on it. |
 | [K8sGPT](https://github.com/k8sgpt-ai/k8sgpt) | CNCF sandbox, analyzers explain K8s problems with an LLM | Rule-based analyzers; no multi-signal investigation or fix verification. |
 | [Resolve AI](https://techcrunch.com/2026/02/04/ai-sre-resolve-ai-confirms-125m-raise-unicorn-valuation/) | Closed AI SRE, $1B | Closed; no public benchmark; can't be studied or extended. |
 | [Traversal](https://siliconangle.com/2026/11/03/autonomous-site-reliability-engineering-startup-traversal-bags-120m-in-funding-at-a-1b-valuation/) | Closed autonomous SRE, $1B; co-authored ORCA-bench | Closed product; Pager uses their benchmark openly. |
@@ -278,5 +258,4 @@ Upstream PRs (U1) run alongside from day 1. Day steps are in [PLAN.md](PLAN.md).
 | PagerDuty SRE Agent, incident.io AI SRE, Cleric ([overview](https://betterstack.com/community/comparisons/bits-ai-sre-alternatives/)) | Commercial agents, Slack-first | Closed; vendor-reported accuracy not independently validated. |
 | AWS DevOps Agent, Azure SRE Agent ([The New Stack](https://thenewstack.io/ai-devops-vs-sre-agents-compare-ai-incident-response-tools)) | Hyperscaler agents | Investigation-first, tied to one cloud. |
 
-Pager's place: the **open, measured, safe** layer on top of the open-source standard. It is not trying to out-feature
-the $1B companies; it shows how one would earn trust.
+Resolve AI (up to 95%) and Traversal (82% and more) publish numbers from their own tests; AWS sets itself 95% and keeps the results to itself. None of the pages we read says how often a stated cause is wrong *and sounds sure*. Pager's place: the open layer that checks any of them.

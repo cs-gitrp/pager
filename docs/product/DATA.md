@@ -1,16 +1,16 @@
 # Pager: Data, models and APIs
 
-**Status:** 24 Dec 2026. Every item with link, licence, size, use and what production would need. **verify** means
-not confirmed from a primary source yet; check before use.
+**Status:** 24 Dec 2026, checked again in part on 30 Dec 2026 ([DECISIONS](DECISIONS.md) win where this page disagrees). Every item with link, licence, size, use and what production would need. **verify** means
+not confirmed at the source yet; check before use.
 
 ## 1. Systems and software we run (as data sources)
 
 | Item | Link | Licence | Size / footprint | Used for | Production implication |
 |---|---|---|---|---|---|
-| OpenTelemetry Demo (Astronomy Shop) | [opentelemetry.io/docs/demo](https://opentelemetry.io/docs/demo/) | Apache-2.0 (**verify**) | ~20 services; RAM needs **verify** in its K8s docs | Target system for demo and PagerBench; flagd failure scenarios ([flag list](https://opentelemetry.io/docs/demo/feature-flags/)) | Fine for demo; customers use their own systems |
-| flagd | [flagd.dev](https://flagd.dev/) | Apache-2.0 | small | Fault switches; `flag.set` remedy | — |
-| Chaos Mesh | [chaos-mesh.org](https://chaos-mesh.org/), [CNCF](https://cncf.io/projects/chaosmesh) | Apache-2.0 | controller + daemon per node | Network, pod, stress, IO, time, DNS faults | Never installed in customer prod by Pager; benchmark only |
-| HolmesGPT | [GitHub](https://github.com/HolmesGPT/holmesgpt), [PyPI 0.50.0](https://pypi.org/project/holmesgpt/) | Apache-2.0 (earlier MIT, **verify**) | Python package + Helm chart | Investigation engine, toolsets | Pin, keep NOTICE, follow upgrades through eval gates |
+| OpenTelemetry Demo (Astronomy Shop) | [opentelemetry.io/docs/demo](https://opentelemetry.io/docs/demo/) | Apache-2.0 | ~20 services; [6 GB of free memory](https://opentelemetry.io/docs/demo/kubernetes-deployment/) for itself | The system we break, patched to give nothing away; its named failure flags only in the leaky second set (ADR 0011) | Fine for demo; customers use their own systems |
+| flagd | [flagd.dev](https://flagd.dev/) | Apache-2.0 | small | Ordinary flags, used for innocent changes and the leaky second set | — |
+| Chaos Mesh | [chaos-mesh.org](https://chaos-mesh.org/), [CNCF](https://cncf.io/projects/chaosmesh) | Apache-2.0 | controller + daemon per node | Only for open kinds, if it can be hidden from the agent; else plain `tc`, cgroups and clock shifts from the machine underneath | Never in a customer's system |
+| HolmesGPT | [GitHub](https://github.com/HolmesGPT/holmesgpt), [PyPI 0.50.0](https://pypi.org/project/holmesgpt/) | Apache-2.0 (MIT before 0.16.3) | Python package + Helm chart | The investigator that ships; its connectors | Pin in its own environment, keep LICENSE, upgrade through the contract tests |
 
 ## 2. Benchmarks and datasets
 
@@ -18,9 +18,9 @@ not confirmed from a primary source yet; check before use.
 |---|---|---|---|---|---|
 | **PagerBench capsules** (own) | to be published on HF Hub | planned CC BY 4.0 (data), Apache-2.0 (code) | target ~700 episodes; capsule size **measure** (estimate 20-80 MB each compressed) | Main benchmark, M1-M8 training, replays | Own data, no restrictions; contains only synthetic demo users (PII flag off) |
 | RCAEval RE1/RE2/RE3 | [GitHub](https://github.com/phamquiluan/RCAEval), [arXiv](https://arxiv.org/abs/2412.17015) | MIT (authors' code and data); bundled baselines: CIRCA, ε-Diagnosis BSD-3; MicroCause Apache-2.0; CausalRCA and RUN no licence | 735 cases; HF Parquet ~3.4 GB; RE1 ~390 MB, RE2 ~4.21 GB, RE3 ~534 MB archives | Cross-system eval; classical baselines; M3/M5 data | MIT fine commercially. **Don't ship CausalRCA/RUN code** (no licence): run them in eval only, or skip |
-| ORCA-bench | [arXiv 2607.28545](https://arxiv.org/abs/2607.28545), [GitHub](https://github.com/ORCA-bench/ORCA-bench), [Harbor hub](https://hub.harborframework.com/datasets/orca-bench/orca-bench) | **verify** | 1,079 tasks; >50 GB telemetry | Independent eval on the same system | Eval only until licence known |
-| ITBench / ITBench-AA | [GitHub](https://github.com/itbench-hub/ITBench), [AA launch](https://artificialanalysis.ai/articles/itbench-aa-launch) | **verify** (Apache-2.0 expected) | 94 scenarios (ITBench), 40 public AA tasks | Third-party SRE eval (P2) | Eval only |
-| OpenRCA | [GitHub](https://github.com/microsoft/OpenRCA) | **verify** | 335 cases | Optional eval | Eval only until licence known |
+| ORCA-bench | [arXiv 2607.28545](https://arxiv.org/abs/2607.28545), [GitHub](https://github.com/ORCA-bench/ORCA-bench), [Harbor hub](https://hub.harborframework.com/datasets/orca-bench/orca-bench) | Apache-2.0 (repository) | 1,079 tasks; >50 GB telemetry | Independent eval on the same system | Eval only until licence known |
+| ITBench / ITBench-AA | [GitHub](https://github.com/itbench-hub/ITBench), [AA launch](https://artificialanalysis.ai/articles/itbench-aa-launch) | Apache-2.0 (ITBench); AA not stated | 94 scenarios (ITBench), 40 public AA tasks | Third-party SRE eval (P2) | Eval only |
+| OpenRCA | [GitHub](https://github.com/microsoft/OpenRCA), [2.0](https://arxiv.org/abs/2606.27154) | MIT; 2.0 Apache-2.0 per its paper | 335 cases; 2.0: 500, this shop included | Optional eval | Eval only |
 | LogHub (HDFS, BGL) | [GitHub](https://github.com/logpai/loghub) | **verify** (research use) | HDFS ~1.5 GB, BGL ~700 MB (**verify**) | M4 comparability | Eval only if research-only |
 
 ## 3. Models

@@ -1,310 +1,103 @@
-# Pager: Build Plan
+# Pager: what to do, in what order
 
-**Status:** ready once Distill's training path works (Phase 7 needs it; Phases 0-6 don't), 24 Dec 2026 ·
-**Companion docs:** [PRD](PRD.md) · [TRD](TRD.md) · [Evals](EVALS.md)
+**30 Dec 2026.** Steps, not days. A step is done when its proof passes and the result is written down here, with a tick. Read [DECISIONS](DECISIONS.md) first.
+IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan was cut; the order changed: **the riskiest question first, then one incident proven end to end, then width.**
 
-How to read this: each step is about one working day with Claude as the pair, ending in commits pushed as that day's
-batch on Chandan's word. Feature IDs refer to the PRD. Total ≈ 94 working days plus the upstream track. **The 60-second
-demo comes first (day 15)**, then depth in layers, each layer with its eval.
+## 0. The unknowns (nothing else is worth building before step 2 passes)
 
-## Definition of done (every step)
+- [ ] **1. The shop runs.** Astronomy Shop, Prometheus, Loki, Tempo in a Codespace (private is fine there). *Proof:* it sells; memory, disk (runners have only 14 GB) and start time written down.
+- [ ] **2. Does it fail the same way twice?** *The question the project stands on.* Four faults (a buggy release, a blocked link, a memory limit too low, a slow database), each on 3 fresh copies, plus 3 copies
+  left alone. *Proof:* two copies with the same fault look more alike than two with different faults in at least 9 of 10 comparisons, more than shuffled labels ever reach; the ones left alone stay calm. Two rounds of
+  improvement allowed. If it still fails, stop and follow REDTEAM §1, killer 1.
+- [ ] **3. HolmesGPT behind our wrapper.** Its own loop, untouched, but every tool's answer passes through our code first (wrap `Tool.invoke()`, own executor; TRD §1). *Proof:* it answers one recorded incident, and it
+  refuses to start if one tool isn't wrapped, `bash` and `internet` included.
+- [ ] **4. What can we afford?** Two or three open models on Kaggle (T4 x2). *Proof:* investigations per GPU hour, tokens each, share of valid tool calls; one model chosen; the whole exam's cost written down against
+  30 GPU hours a week, shared with other projects. Also here: may Claude Code be used as an examinee under its terms, and how many a night.
+- [ ] **5. Record and play back** (B2). One incident in a folder; Prometheus, Loki and Tempo answer from it as plain programs, no Docker. *Proof:* 95% of 500 answers equal live.
+- [ ] **6. The look** (runs beside 1 to 5). DESIGN §5: study 30 or more references, then three moving worlds with one working product screen each. *Proof:* Chandan has played with all three and picked. The name too.
 
-- Tests pass (`pytest`, `ruff`, `mypy` on Pager packages, `opa test`, `tsc`, `next build`); the prompt-assembly and
-  RBAC-matrix tests pass from the day they exist.
-- If the step changes investigation behaviour: the dev replay suite runs and its result JSON is committed.
-- If the step changes the UI: designed first to the `chandan-design` bar, then a Puppeteer check in both themes and
-  five widths, no console errors.
-- Every new write path goes through the remedy gateway (rule 1) and has a deny test.
-- Failure states handled: LLM quota out, cluster asleep, siding can't reproduce, budget spent.
-- Anything learned that contradicts the TRD goes into TRD §23 build notes; anything that failed into FINDINGS.
+## 1. One incident, proven (the first thing to play with)
 
-## Branching and release flow
+- [ ] **7. One honest incident:** a release with a real bug, plain names, two innocent changes beside it.
+- [ ] **8. From suspicion to experiment,** first version: put a change back, block or slow a link, lower a limit. *Proof:* each one bites on a healthy copy.
+- [ ] **9. Comparing two failures,** first version, with a healthy copy beside it. *Proof:* on step 2's runs it says "same" and "different" correctly.
+- [ ] **10. The whole loop.** HolmesGPT names suspects, Pager tries them. *Proof:* one wrong suspect refuted, the right one proven, no hand in between, real clock shown.
+- [ ] **11. Six fixes on that incident,** one useless, one harmful. *Proof:* what each did is saved.
+- [ ] **12. Play it** (D2, D3, D4). The opening and the incident screen in the chosen look, on this real recording. *Accuse* works for every suspect because each was really run. **Chandan plays. Don't go wide before they like it.**
 
-- Monorepo `pager`, branch per feature from `main` (`feat/harness-v0`, `feat/siding` ...), daily commits,
-  Conventional Commits (`feat(harness): ...`), pushed only on Chandan's word.
-- PR per feature titled with its ID; CI green; **merge commits only** (keeps daily history).
-- Dark launch behind flags; ArgoCD syncs `main` to the demo cluster; Vercel previews each web PR.
-- Tags: `v0.1.0` at the demo milestone, `v0.5.0` after Phase 4, `v1.0.0` at launch.
-- **Upstream PRs** go from a personal fork of HolmesGPT, one small branch per PR, commits signed off with
-  `git commit -s` (DCO), no rebase or force-push (their CONTRIBUTING). Pager never waits on an upstream merge.
+## 2. The bench
 
-## Milestones
+- [ ] **13. A shop that gives nothing away:** plain flag names and messages, patched and built in Actions, credited. And its renamed twin.
+- [ ] **14. Breaking things unseen** (B1, ADR 0011). *Proof:* from the agent's rights and data there is no trace of how it was done.
+- [ ] **15. The 30 open kinds of fault** (B3, B9, B10): about 18 changes, 12 troubles from outside. *Proof:* each bites, its undo restores.
+- [ ] **16. Recording in bulk.** 20 machines at once. **Needs the repository to be public** (private machines have half the memory): ask Chandan before this step.
+- [ ] **17. The cheater,** the plain rules and the known methods (M7, B4). *Proof:* the cheater does no better than guessing. Then simulate the open chances in EVALS §5 and **freeze the pass marks.**
+- [ ] **18. The sealed 30,** by a fresh session (EVALS §2). *Proof:* fingerprint committed, key put away, each kind bites according to a yes/no report only.
+- [ ] **19. Scoring and result files** (B7). *Proof:* hand-made answers get the right score. The page *Proof* (D5) reads them.
 
-| # | When | What anyone can see |
-|---|---|---|
-| M1 | Day 15 | **The 60-second demo** live in a Codespace and as replay on Vercel |
-| M2 | Day 23 | First HolmesGPT baseline numbers on PagerBench dev |
-| M3 | Day 38 | Pager vs fair baseline on dev, with ablations |
-| M4 | Day 48 | Verified remediation with Temporal, Slack approval, rollback |
-| M5 | Day 74 | Pager-Triage small model with calibrated escalation |
-| M6 | Day 94 | v1.0.0: release evals published, live demo, case study |
-| U | 3 Feb 2027 | ≥ 3 merged HolmesGPT PRs before LFX 2027 Term 1 mentee applications open (target) |
+## 3. The proof, for real
 
-## Phase 0: Ground (days 1-5)
+- [ ] **20. All nine experiments** (TRD §9.0), with their strength fitted to what was seen.
+- [ ] **21. The comparison, tuned** on the open incidents only.
+- [ ] **22. Three tempting wrong suspects for every open incident.** *Proof:* it passes at most 1 in 10 of them and fails at most 1 in 5 true ones. If not, no later number matters: stay here.
+- [ ] **23. "Can't tell":** the map of causes that look the same, and the one check that would separate each pair (V6).
+- [ ] **24. The other examinees** (bare loop, Claude Code) and the two controls (voting, fake test) on the open set. The nightly trickle for the second model starts.
+- [ ] **25. Faster:** which suspect first, copies side by side, stop early. *Proof:* time per proof before and after.
+- [ ] *Page:* the incident screen, finished: every state, both themes, phone.
 
-| Day | Step | Done when |
-|---|---|---|
-| 1 | Repo scaffold (packages, Apache-2.0, NOTICE crediting HolmesGPT, CONTRIBUTIONS.md skeleton, devcontainer, CI lint). Read HolmesGPT's engine, toolset loader and `tests/llm` layout. | CI green; a one-page "how HolmesGPT works" note in docs |
-| 2 | Codespace: kind + Astronomy Shop (Helm, trimmed) + Prometheus/Loki/Tempo/Grafana + flagd + Chaos Mesh. Measure RAM/CPU. | Shop loads; telemetry in Grafana; resource numbers in TRD §23 |
-| 3 | Same stack on a GitHub Actions runner; measure bring-up time; cache images. | Workflow green; bring-up time recorded |
-| 4 | SLO burn-rate rules + Alertmanager; stock HolmesGPT investigates a `paymentFailure` alert with a free LLM. | HolmesGPT verdict captured; first FINDINGS entry |
-| 5 | Kaggle spike: Qwen3.5-4B on vLLM (T4, fp16/AWQ), HolmesGPT pointed at it via the OpenAI-compatible endpoint (exercises upstream #2848). | Tokens/s and tool-call success noted; upstream issue comment if reproduced |
+## 4. Every fix, really tried
 
-- [ ] Monorepo scaffold with NOTICE and CONTRIBUTIONS.md skeleton
-- [ ] HolmesGPT internals note
-- [ ] Dev stack in Codespaces, resources measured
-- [ ] Bench stack on Actions, bring-up time measured
-- [ ] Burn-rate alerts firing into a webhook
-- [ ] Stock HolmesGPT run recorded
-- [ ] Small model on Kaggle vLLM driving HolmesGPT (or failure recorded)
+- [ ] **26. The list of fixes** (R1), each with its undo; rules (R2), rights (R6), dry run by default (R7).
+- [ ] **27. All of them on all open incidents** (about 150 x 8 runs). *Proof:* the table is complete, failures of the machinery marked as such and run again.
+- [ ] **28. Choosing.** Judged by the distance to the best real fix. *Page:* **Fix it yourself.**
+- [ ] **29. On "production"** (a second copy that plays the real one): test (R3), ask (R4), apply in steps, watch, undo by itself (R5), the road for what can't be tested (R8). *Proof:* a forced failure is undone every time.
 
-## Phase 1: The 60-second demo (days 6-16)
+## 5. A better detective
 
-| Day | Step | Done when |
-|---|---|---|
-| 6 | `pager-api` skeleton; Alertmanager intake (HMAC, fingerprint, idempotency); Postgres; incident table. | Duplicate alerts open one incident (test) |
-| 7 | Harness v0: board model, heuristic seeds (most anomalous service, recent flag/ArgoCD changes), sub-agents as scoped HolmesGPT instances, evidence items. | Board JSON for a `paymentFailure` run |
-| 8 | Harness v0 loop: selection, posterior update, stop rule, verdict JSON; AG-UI events. | Events stream to a test client |
-| 9 | Remedy gateway v0: `flag.set` only; OPA v0 (dry-run deny, approval required); server dry-run diff; apply; inverse. | Deny and approve tests pass |
-| 10 | Siding v0: vcluster create, sync same revision, copy flags, k6 profile, SLO gate; warm pool; measure create time. | Gate passes on a fixed flag, fails on a no-op fix |
-| 11 | Web design sketch (DESIGN.md signature screens), then the live view: transit map, board, evidence cards. | Both themes, five widths |
-| 12 | Web: Break it panel, main vs siding charts, approve button; Turnstile; `/v1/demo/break`, `/reset`. | One-fault-at-a-time and auto-reset tested |
-| 13 | Capsule recorder v0 (agent events + metric windows) and replay mode on Vercel. | Replay identical to the live run's events |
-| 14 | Postmortem v0; cost footer; full live run end to end in the Codespace. | Alert to recovery in one sitting |
-| 15 | Rehearse the 60-second script; fix timing; record video (both themes); deploy replay. **M1** | Video and replay link work; timings honest and labelled |
-| 16 | Second demo fault: bad deploy → `deploy.rollback` (shows change correlation). | Works live and as replay |
+- [ ] **30. Signals:** metrics (M3), log patterns (M4), suspicious changes (M6), each against its plain rule. **31.** Traces (M5), all methods joined (M7), alert groups (M8).
+- [ ] **32. The board** (V1, V5, V7, V8, V10). **33.** Specialists in parallel, better starting guesses, more effort on hard ones (V2, V3, V4).
+- [ ] **34. Memory** (K1, K2, K4). **35.** What each is worth: on and off, on the open set. What doesn't help is switched off and said so.
 
-- [ ] Intake with HMAC and idempotency
-- [ ] Harness v0 with AG-UI stream
-- [ ] Remedy gateway v0 + OPA v0
-- [ ] Siding v0 with SLO gate and warm pool
-- [ ] Live view designed and built
-- [ ] Break it panel with abuse limits
-- [ ] Replay mode on Vercel
-- [ ] Postmortem v0 and cost footer
-- [ ] **60-second demo video + replay link**
-- [ ] Bad-deploy demo fault
+## 6. Safety
 
-## Phase 2: Benchmark (days 17-26)
+- [ ] **36. The reader behind glass** (S1), the split of powers (S2), private data (S3). *Proof:* no raw log text ever reaches the part that decides (checked on every saved request).
+- [ ] **37. Attacks:** orders and advice (B8). **38.** The proof as a weapon: a copy has no way out. **39.** Red team on every release (S4), a log nobody can quietly edit (S5).
+- [ ] *Page:* **Lie to it.**
 
-| Day | Step | Done when |
-|---|---|---|
-| 17 | Fault catalogue YAML (EVALS §3.1), split file hashed, **EVALS.md committed and frozen**. | Hash in repo; bars frozen |
-| 18 | Orchestrator: reset, baseline, distractors, inject, effect confirmation, record, revert, cool-down. | 5 episodes run unattended |
-| 19 | Full capsule recorder (TSDB snapshot, Loki/Tempo export, K8s state, changes, alerts) + schema check. | Capsule validates |
-| 20 | Replay backends + recorded-response cache; fidelity check vs live. | ≥ 95% tool results match on 10 episodes |
-| 21 | Actions matrix for parallel recording; first 100 episodes. | Discard rate per mechanism reported |
-| 22 | Scorers (AC@k, mechanism, chain F1, false-cause, ECE, cost) + cluster bootstrap; result JSON. | Unit tests on hand-made verdicts |
-| 23 | Arms A0/A1 runner (stock HolmesGPT; skills exported as runbooks); baseline on dev. **M2** | Result JSON committed |
-| 24 | Controls and adversarial generators (B8, B9). | Episodes recorded per template |
-| 25 | Benchmark page (D5) from result JSON. | Page renders from files only |
-| 26 | Upstream: open an issue proposing OTel-demo eval scenarios; export 3-5 capsules to HolmesGPT fixture format as a draft. | Issue opened; draft ready for maintainers' answer |
+## 7. The small model, with Distill
 
-- [ ] Fault catalogue and frozen split
-- [ ] Orchestrator
-- [ ] Capsule format and recorder
-- [ ] Replay with fidelity check
-- [ ] Parallel recording on Actions
-- [ ] Scorers with cluster bootstrap
-- [ ] HolmesGPT baselines A0/A1 on dev
-- [ ] Controls and adversarial episodes
-- [ ] Benchmark page
-- [ ] Upstream eval-scenarios issue
+- [ ] **40. Learning material** from open incidents only. **41.** First training. **42.** Learning from outcomes: rewarded for a suspicion that was proven and a fix that worked (M1). **43.** When to hand over (M2).
+- If it isn't ready, the exam goes ahead without it, and it is tested on other people's exams only. The seal is broken once.
 
-## Phase 3: Investigate (days 27-38)
+## 8. The exam
 
-| Day | Step | Done when |
-|---|---|---|
-| 27 | Signals v0: golden-signal recording rules, robust z-score, C7 heuristics as priors. | Priors on every dev capsule |
-| 28 | Change feed (ArgoCD, K8s revisions, flagd log, ConfigMap versions) + `what_changed` toolset. | Distractor changes listed correctly |
-| 29 | Sub-agent fan-out with scoped toolsets, parallel, shared query cache. | Fan-out vs single timing logged |
-| 30 | Information-gain test selection, LR buckets, stop rules; tune on dev. | Dev AC@1 recorded |
-| 31 | Service graph from traces; causal chain output; V5 UI. | Chains drawn on the map |
-| 32 | Counterfactual check (V10). | Failing verdicts sent back (test) |
-| 33 | Can't tell with top-3, predictions, next checks (V6). | Controls produce can't tell |
-| 34 | Skills per service from train/dev; loader; runbook export for A1; held-out review checklist. | Checklist signed in PR |
-| 35 | Alert grouping rules + storm simulator (I2 v0). | One incident per storm |
-| 36 | Episodic memory (K1). | Repeat-fault recall works on dev |
-| 37 | Dev eval A2 vs A1; read 30 failures; fix on dev. | FINDINGS updated |
-| 38 | Ablations A3, A4, A6 on dev. **M3** | Ablation table on the Benchmark page (dev, labelled) |
+- [ ] **44. Rehearsal** on open incidents, from start to page. **45. Open the seal.** Run everything in EVALS §4. **46.** Other people's exams (B5, B6), the leak's worth, the renamed twin.
+- [ ] **47. Publish all of it,** misses included; read the wrong answers; fill in `private/DEFENSE.md`. *Page:* **Proof**, final. The data set of every fix tried goes to Hugging Face.
 
-- [ ] Signals v0 priors
-- [ ] Change feed and toolset
-- [ ] Sub-agent fan-out
-- [ ] Information-gain loop
-- [ ] Causal graph and chain
-- [ ] Counterfactual check
-- [ ] Can't tell with next checks
-- [ ] Skills and checklist
-- [ ] Alert grouping v0
-- [ ] Episodic memory
-- [ ] Dev comparison and ablations
+## 9. A real on-call system
 
-## Phase 4: Verified remediation and Temporal (days 39-48)
+- [ ] **48.** Incidents that survive a crash (Temporal). **49.** Alerts in, storms folded (I1, I2). **50.** Slack, PagerDuty, n8n (I3, I4, I5). **51.** Timeline and write-up (D6, P1).
+- [ ] **52.** MCP, A2A, AG-UI, API and command line (X1-X4, I6). **53.** Shadow mode, lessons as pull requests (O4, K3). **54.** Pager watches itself, cost per incident, AI faults (O1, O2, V9). **55.** Storms and fifty at once (O3).
+- [ ] *Pages:* Incidents, the machinery (D7).
 
-| Day | Step | Done when |
-|---|---|---|
-| 39 | Temporal in cluster; IncidentWorkflow skeleton; investigate as activities; new-alert signals. | Workflow visible in Temporal UI |
-| 40 | Heartbeats; kill-worker test. | Investigation resumes, no duplicates |
-| 41 | Full remedy catalogue with schemas, inverses, blast radius. | Tests per remedy |
-| 42 | Full OPA policies + Gatekeeper; service accounts; `can-i` matrix test. | Matrix matches |
-| 43 | Siding manager full: reproduction, gate, untested path, TTL cleanup. | Untested labelled on infra faults |
-| 44 | Approvals as signals; Slack app (thread, evidence, buttons, signatures, expiry, two-person). | Approve from Slack applies |
-| 45 | Progressive apply, burn watch, auto-rollback; Argo Rollouts for rollbacks. | Forced failure triggers inverse |
-| 46 | Dry-run mode suite. | Zero write calls |
-| 47 | Live remediation on 40 dev episodes. | Reproduction and gate numbers (dev) |
-| 48 | Timeline view (D6); postmortem from history (P1). **M4** | Timeline equals history |
+## 10. Finish
 
-- [ ] Temporal workflows with resume
-- [ ] Remedy catalogue
-- [ ] OPA + Gatekeeper + RBAC matrix
-- [ ] Siding full with untested path
-- [ ] Slack approvals
-- [ ] Auto-rollback
-- [ ] Dry-run suite
-- [ ] Dev remediation run
-- [ ] Timeline and postmortem
+- [ ] **56.** Helm, OpenTofu, GitOps, signed images. **57.** Security pass against TRD §18. **58.** *Built on*, *Models* (M9), the extra cards (D1, D8), browser agents (D9).
+- [ ] **59.** One pass over every page by fresh agents. **60.** README, film, case study. **61.** `v1.0.0`.
 
-## Phase 5: Signals ML (days 49-58)
+## Alongside: giving back (U1)
 
-| Day | Step | Done when |
-|---|---|---|
-| 49 | M3 data prep; z-score and Chronos baselines. | Baseline event F1 on dev |
-| 50 | M3 TCN-AE on Kaggle; ONNX; eval. | PB13 measured on dev |
-| 51 | M4 Drain3 streaming, detectors, sequence model; LogHub check. | Window F1 |
-| 52 | M5 trace graphs; GNN on Kaggle; attribution; vs TraceRCA/MicroRank on RE2. | Results JSON |
-| 53 | M6 features + LightGBM LambdaRank. | NDCG@3 vs most-recent-change |
-| 54 | M7: RCAEval baselines on RE2/RE3 and PagerBench; fusion + calibration. | Per-method table |
-| 55 | Fusion priors into the harness; A3 ablation again. | Dev delta recorded |
-| 56 | M8 grouping classifier; storm eval. | Pairwise F1 |
-| 57 | RCAEval adapter for LLM arms (B4); A1/A2 on RE2 dev cases. | Result JSON |
-| 58 | Model cards M3-M8. | Cards on the Hub |
+A few hours a week at most, never in the way. [UPSTREAM](UPSTREAM.md) says what is worth doing now that most open issues are taken.
 
-- [ ] M3 metric detector + baselines
-- [ ] M4 log detector
-- [ ] M5 trace GNN
-- [ ] M6 change ranker
-- [ ] M7 baselines and fusion
-- [ ] Priors wired in, ablation re-run
-- [ ] M8 grouping
-- [ ] RCAEval adapter
-- [ ] Model cards
+## Only Chandan can
 
-## Phase 6: Safety (days 59-64)
+1. Pick the world and the name (step 6), and play step 12.
+2. Say yes to a public repository (step 16) and to every public release.
+3. Say whether Claude Code may use their plan at night as an examinee (step 4).
+4. Create the free Slack and PagerDuty developer accounts (step 50).
+5. Send upstream pull requests under their own name, able to explain each line.
 
-| Day | Step | Done when |
-|---|---|---|
-| 59 | Quarantined reader: parsers + schema-locked small model (XGrammar); blob vault; opaque refs. | Facts-only prompts |
-| 60 | Prompt-assembly test; Rule of Two test; untrusted-can't-refute rule. | Tests in CI |
-| 61 | PII: Collector redaction + Presidio in gateway; `emitRawPii` scan. | Zero raw PII |
-| 62 | Adversarial dev run; fixes; quarantine stamp UI. | Attack success 0 on dev |
-| 63 | promptfoo/PyRIT suites for MCP and Slack in CI. | Baseline report |
-| 64 | Audit hash chain; memory-poisoning test. | Tamper test fails as expected |
+## Every step
 
-- [ ] Quarantined reader
-- [ ] Assembly and Rule of Two tests
-- [ ] PII redaction
-- [ ] Adversarial run and stamp UI
-- [ ] Red-team suites in CI
-- [ ] Audit chain and poisoning test
-
-## Phase 7: Small model (days 65-74), needs Distill
-
-| Day | Step | Done when |
-|---|---|---|
-| 65 | Teacher trajectories on train capsules; rejection sampling; dataset card. | N kept trajectories recorded |
-| 66 | Distill SFT (Qwen3.5-4B LoRA, fp16, Kaggle T4). | Valid tool-call rate on dev |
-| 67 | Capsule-replay RL environment + reward function (unit-tested). | Reward tests pass |
-| 68 | GRPO run 1; reward/KL curves; dev eval. | Checkpoint chosen on dev |
-| 69 | GRPO run 2 or on-policy distillation. | Better or recorded as not |
-| 70 | Merge, AWQ, vLLM multi-LoRA serving; gateway route. | Pager runs on the small model |
-| 71 | M2 calibrator; conformal threshold. | ECE on calibration split |
-| 72 | Test-time scaling (V4); accuracy-vs-compute on dev. | Curve plotted |
-| 73 | Cost ledger, budgets by severity, footer. | Ledger reconciles tokens |
-| 74 | Dev eval A8/A9/A10; read failures. **M5** | FINDINGS updated |
-
-If Distill isn't ready by day 65, the same recipes run directly on TRL/Unsloth and move into Distill later.
-
-- [ ] Trajectory dataset
-- [ ] SFT model
-- [ ] RL environment and reward
-- [ ] GRPO model
-- [ ] vLLM serving
-- [ ] Escalation calibrator
-- [ ] Test-time scaling
-- [ ] Cost ledger
-- [ ] Small-model dev evals
-
-## Phase 8: Integrations, memory, scale (days 75-84)
-
-| Day | Step | Done when |
-|---|---|---|
-| 75 | MCP server (stateless, OAuth 2.1, read-only tools). | Works from an MCP client |
-| 76 | A2A card + endpoint; AG-UI schema version; OpenAPI; CLI. | Another agent delegates an investigation |
-| 77 | PagerDuty (with pagination) and n8n node. | Both end to end |
-| 78 | Semantic memory K2, skill PRs K3, hygiene K4. | Skill PR opened by Pager |
-| 79 | Shadow mode (O4). | Agreement report |
-| 80 | OTel GenAI spans, Langfuse, dashboards, Pager's SLOs (O1). | Pager investigates itself on `aiSlowResponse` |
-| 81 | KEDA, severity queues; storm and concurrency tests. | EVALS §9 numbers |
-| 82 | Encore cards (D8). | All four live and replay |
-| 83 | Show the machinery (D7); Models page (M9). | One click from verdict |
-| 84 | AI-workload episodes and skill (V9). | Family in the benchmark |
-
-- [ ] MCP server
-- [ ] A2A, AG-UI, OpenAPI, CLI
-- [ ] PagerDuty and n8n
-- [ ] Memory K2-K4
-- [ ] Shadow mode
-- [ ] Self-observability
-- [ ] Scale tests
-- [ ] Encore cards
-- [ ] Machinery and Models pages
-- [ ] AI-workload incidents
-
-## Phase 9: Production and launch (days 85-94)
-
-| Day | Step | Done when |
-|---|---|---|
-| 85 | Helm umbrella chart, values per env, chart tests. | `helm install` from scratch works |
-| 86 | OpenTofu modules: demo VM (applied), EKS prod (`tofu plan` only). | Plan validates |
-| 87 | ArgoCD app-of-apps; SBOM, cosign, GHCR; Argo Rollouts for Pager. | Signed images deployed by GitOps |
-| 88 | **Release eval**: test, HM, HF, adversarial, controls; RCAEval. | All PBs published, pass or fail |
-| 89 | ORCA-bench public set; ITBench-AA public (P2). | Results next to published numbers |
-| 90 | Read 30 failures per arm; fill DEFENSE numbers and FINDINGS. | Every number has a source file |
-| 91 | Demo VM live; rehearsal; videos; README showcase. | Live demo works on the VM |
-| 92 | Case study: what was measured, what failed. | Linked from README |
-| 93 | Security pass against the threat model; fix findings. | Findings closed or documented |
-| 94 | v1.0.0; final CONTRIBUTIONS.md; upstream summary. **M6** | Release published |
-
-- [ ] Helm chart
-- [ ] OpenTofu modules
-- [ ] GitOps and signed delivery
-- [ ] Release evals published
-- [ ] ORCA-bench (and ITBench-AA)
-- [ ] DEFENSE numbers filled
-- [ ] Live demo and videos
-- [ ] Case study
-- [ ] Security pass
-- [ ] v1.0.0
-
-## Upstream track (runs alongside, about 3-4 hours a week)
-
-Details in [UPSTREAM.md](UPSTREAM.md).
-
-- [ ] Week of 28 Dec 2026: read CONTRIBUTING, GOVERNANCE, MAINTAINERS; set up the dev env; run `make test-without-llm`
-- [ ] Early Jan 2027: first bug-fix PR (from UPSTREAM §3, tier 1)
-- [ ] Jan 2027: second and third PRs; review one other PR
-- [ ] By 3 Feb 2027: ≥ 3 merged (target); check the LFX 2027 Term 1 project list for HolmesGPT
-- [ ] 3-16 Feb 2027: LFX mentee application if a fitting project is listed
-- [ ] Phase 2 onward: eval-scenarios proposal and capsule fixtures
-- [ ] 15-30 Mar 2027: GSoC 2027 contributor application (CNCF or another org)
-- [ ] Phase 7 onward: vLLM/inference diagnostics toolset (issue #2822) if maintainers want it
-
-## Waiting on Chandan
-
-1. Say "push" for each day's batch.
-2. Create free accounts when their phase starts (Groq, Gemini, OpenRouter keys stored on E: only; Slack dev
-   workspace; PagerDuty developer account; Turnstile; Hugging Face already exists).
-3. Decide the live demo host (Azure for Students credit or replay-only) before Phase 9.
-4. Label 60 verdict explanations (EVALS §11) in Phase 3 and read failures with Claude at each release.
-5. Understand and be able to explain every upstream PR line by line before it is opened.
+Tests pass · a result has its file · a screen was designed first and looked at in a real browser · anything that can change a system goes through the one gate and has a test that it is refused · what went
+wrong goes into [FINDINGS](FINDINGS.md) · commit with a real date.
