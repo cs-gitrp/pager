@@ -5,15 +5,16 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 
 ## 0. The unknowns (nothing else is worth building before step 2 passes)
 
-- [ ] **1. The shop runs.** Astronomy Shop, Prometheus, Loki, Tempo in a Codespace (private is fine there). *Proof:* it sells; memory, disk (runners have only 14 GB) and start time written down.
-- [ ] **2. Does it fail the same way twice?** *The question the project stands on.* Four faults (a buggy release, a blocked link, a memory limit too low, a slow database), each on 3 fresh copies, plus 3 copies
-  left alone. *Proof:* two copies with the same fault look more alike than two with different faults in at least 9 of 10 comparisons, more than shuffled labels ever reach; the ones left alone stay calm. Two rounds of
-  improvement allowed. If it still fails, stop and follow REDTEAM §1, killer 1.
-- [ ] **3. HolmesGPT behind our wrapper.** Its own loop, untouched, but every tool's answer passes through our code first (wrap `Tool.invoke()`, own executor; TRD §1). *Proof:* it answers one recorded incident, and it
-  refuses to start if one tool isn't wrapped, `bash` and `internet` included.
-- [ ] **4. What can we afford?** Two or three open models on Kaggle (T4 x2). *Proof:* investigations per GPU hour, tokens each, share of valid tool calls; one model chosen; the whole exam's cost written down against
-  30 GPU hours a week, shared with other projects. Also here: may Claude Code be used as an examinee under its terms, and how many a night.
-- [ ] **5. Record and play back** (B2). One incident in a folder; Prometheus, Loki and Tempo answer from it as plain programs, no Docker. *Proof:* 95% of 500 answers equal live.
+- [ ] **1. The shop runs.** Astronomy Shop, Prometheus, Loki, Tempo in a Codespace. *Proof:* it sells; memory, disk (runners have only 14 GB), start time and minutes per run written down.
+- [ ] **2. Does it fail the same way twice?** *The question the project stands on.* Six faults: a buggy release, a blocked link, a memory limit too low, a slow database, and **two different troubles in one service** (the hard part). Each on 3 fresh copies, same strength, other
+  traffic seed, plus 3 copies left alone: 21 runs. Measure: the simple first pattern in TRD §9.0. *Proof:* two copies with the same fault look more alike than two with different faults in at least 9 of 10 comparisons, more than shuffled labels ever reach; the ones left alone stay
+  calm. Two rounds of improvement allowed. If it still fails, stop and follow REDTEAM §1, killer 1.
+  *Where:* the free Codespace gives about 30 hours a month, enough for one round. More needs public machines: ask Chandan as soon as the first round is in.
+- [ ] **3. Record and play back** (B2). One incident in a folder; Prometheus, Loki and Tempo answer from it as plain programs, no Docker, and so does a **read-only Kubernetes** (`kube-apiserver` and `etcd` as plain programs, filled from the recording, with events and rollout
+  history), because investigators ask it too. "Now" is always the end of the recording, set by our wrapper. *Proof:* 95% of 500 questions get the live answer: same lines and series, numbers within 1%.
+- [ ] **4. HolmesGPT behind our wrapper.** Its own loop, untouched, but every tool's answer passes through our code first (TRD §1). *Proof:* it answers the recorded incident, and it refuses to start if one tool isn't wrapped, `bash` and `internet` included.
+- [ ] **5. What can we afford?** Three open models on Kaggle (T4 x2), the best that fit on that day; start with Qwen3.5-9B and gpt-oss-20b. *Proof:* investigations per GPU hour, tokens each, valid tool calls (95% or more, or the model is out); one chosen; the whole exam's cost
+  written down against 30 GPU hours a week, shared with other projects. Also: may Claude Code be an examinee under its terms, and how many a night.
 - [ ] **6. The look** (runs beside 1 to 5). DESIGN §5: study 30 or more references, then three moving worlds with one working product screen each. *Proof:* Chandan has played with all three and picked. The name too.
 
 ## 1. One incident, proven (the first thing to play with)
@@ -30,19 +31,19 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 - [ ] **13. A shop that gives nothing away:** plain flag names and messages, patched and built in Actions, credited. And its renamed twin.
 - [ ] **14. Breaking things unseen** (B1, ADR 0011). *Proof:* from the agent's rights and data there is no trace of how it was done.
 - [ ] **15. The 30 open kinds of fault** (B3, B9, B10): about 18 changes, 12 troubles from outside. *Proof:* each bites, its undo restores.
-- [ ] **16. Recording in bulk.** 20 machines at once. **Needs the repository to be public** (private machines have half the memory): ask Chandan before this step.
+- [ ] **16. Recording in bulk.** 20 machines at once. **Needs the repository to be public** (private machines have half the memory). Labels go into a separate locked file, never into the recording.
 - [ ] **17. The cheater,** the plain rules and the known methods (M7, B4). *Proof:* the cheater does no better than guessing. Then simulate the open chances in EVALS §5 and **freeze the pass marks.**
-- [ ] **18. The sealed 30,** by a fresh session (EVALS §2). *Proof:* fingerprint committed, key put away, each kind bites according to a yes/no report only.
+- [ ] **18. The sealed 30,** by a fresh session (EVALS §2). *Proof:* fingerprint committed, key put away, each kind bites, and each has its true experiment and three wrong suspects, according to a yes/no report only.
 - [ ] **19. Scoring and result files** (B7). *Proof:* hand-made answers get the right score. The page *Proof* (D5) reads them.
 
 ## 3. The proof, for real
 
 - [ ] **20. All nine experiments** (TRD §9.0), with their strength fitted to what was seen.
 - [ ] **21. The comparison, tuned** on the open incidents only.
-- [ ] **22. Three tempting wrong suspects for every open incident.** *Proof:* it passes at most 1 in 10 of them and fails at most 1 in 5 true ones. If not, no later number matters: stay here.
+- [ ] **22. Three tempting wrong suspects for every open incident.** *Proof:* it passes at most **1 in 20** of them and fails at most **3 in 20** true ones. At twice that, half the marks would be a coin toss (`results/plan-check/proof_bars.json`): stay here until it holds. Also the three ways of breaking, apart (EVALS §2).
 - [ ] **23. "Can't tell":** the map of causes that look the same, and the one check that would separate each pair (V6).
-- [ ] **24. The other examinees** (bare loop, Claude Code) and the two controls (voting, fake test) on the open set. The nightly trickle for the second model starts.
-- [ ] **25. Faster:** which suspect first, copies side by side, stop early. *Proof:* time per proof before and after.
+- [ ] **24. The other examinees** (bare loop, Claude Code) and the controls (voting, answering only when sure, every recent change tried) on the open set. The nightly trickle for the second model starts.
+- [ ] **25. Faster:** suspects side by side, equal experiments run once. *Proof:* time per proof before and after.
 - [ ] *Page:* the incident screen, finished: every state, both themes, phone.
 
 ## 4. Every fix, really tried
@@ -71,7 +72,7 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 
 ## 8. The exam
 
-- [ ] **44. Rehearsal** on open incidents, from start to page. **45. Open the seal.** Run everything in EVALS §4. **46.** Other people's exams (B5, B6), the leak's worth, the renamed twin.
+- [ ] **44. Rehearsal** on open incidents, from start to page. **45. Open the seal.** Run everything in EVALS §4, all fixes on the sealed incidents included. **46.** Other people's exams (B5, B6), the leak's worth, the renamed twin.
 - [ ] **47. Publish all of it,** misses included; read the wrong answers; fill in `private/DEFENSE.md`. *Page:* **Proof**, final. The data set of every fix tried goes to Hugging Face.
 
 ## 9. A real on-call system
@@ -92,8 +93,8 @@ A few hours a week at most, never in the way. [UPSTREAM](UPSTREAM.md) says what 
 ## Only Chandan can
 
 1. Pick the world and the name (step 6), and play step 12.
-2. Say yes to a public repository (step 16) and to every public release.
-3. Say whether Claude Code may use their plan at night as an examinee (step 4).
+2. Say yes to a public repository (wanted from step 2 on, needed from step 13) and to every public release.
+3. Say whether Claude Code may use their plan at night as an examinee (step 5).
 4. Create the free Slack and PagerDuty developer accounts (step 50).
 5. Send upstream pull requests under their own name, able to explain each line.
 

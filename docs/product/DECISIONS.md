@@ -18,7 +18,7 @@
 | 3 | **Every fix is really tried on every recorded incident**, useless and harmful ones too | Try one fix, keep it if it works | Nobody seems to have published this from real copies. It says what the *best* fix was and what a bad one does | [0010](../../adr/0010-every-fix-tried.md) |
 | 4 | **How we break things is hidden from the agent.** Faults arrive as real changes and real trouble, with plain names | Flags called `paymentFailure`, which the agent could read | The answer was lying in the room. ITBench dropped such faults for the same reason | [0011](../../adr/0011-hide-how-we-break-things.md) |
 | 5 | **The exam has 30 kinds of fault nobody tuned on**, sealed before the work is finished | 4 kinds | With 4 kinds no result could ever count as proven. With 30 a real 20-point gain shows 86% of the time (simulated) | [0013](../../adr/0013-an-exam-that-can-decide.md) |
-| 6 | **We measure the proof itself:** how often it passes a wrong cause, how often it fails the right one | Assumed it works | Others reproduce bugs to confirm them; we found nobody who says how often that misleads | 0009, 0013 |
+| 6 | **We measure the proof itself:** how often it passes a wrong cause, how often it fails the right one. Rivals may stay silent as often as Pager does; the exam breaks things by other means than the proof uses | Assumed it works | Others reproduce bugs to confirm them; we found nobody who says how often that misleads | 0009, 0013 |
 | 7 | **The outage on the site is recorded, and says so.** The questions, the comparison and every experiment result behind it are real | A live cluster anyone can break | No free host is big enough to keep one running | [0014](../../adr/0014-recorded-outage-live-questions.md) |
 | 8 | **The main model of the exam is an open one on Kaggle.** Stronger ones check that the ranking holds | Free frontier quotas for everything | The old plan needed about 96 million tokens; the free quota gives 200,000 a day per model | 0013 |
 | 9 | **Own repository, HolmesGPT as a pinned library.** A separate real fork only for sending fixes back | (same) | Work in a fork isn't counted on your GitHub profile, and "forked from" hides who did what | [0001](../../adr/0001-build-on-holmesgpt.md) |
@@ -50,4 +50,4 @@ models, memory, the small model, Temporal, approvals, MCP, A2A and the rest now 
 |---|---|
 | The look | Chandan, from three moving worlds (DESIGN §5) |
 | The name. "Pager" stays until then. PagerDuty launched an SRE agent called **Paige** in November 2026, and others hold the word for software. Suggestion: **Twice** (nothing in this field found in one search; check domains, npm, PyPI and trademarks first) | Chandan, together with the look |
-| When the repository goes public | Chandan. The big free machines (16 GB) are for public repositories only |
+| When the repository goes public | Chandan. The big free machines (16 GB) are for public repositories only: wanted from step 2, needed from step 13 |

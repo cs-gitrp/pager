@@ -127,7 +127,7 @@ Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 
 | ID | Feature | Pri | What it does | Acceptance |
 |---|---|---|---|---|
-| M1 | **Triage/investigator small model** | P0 | Qwen3.5-4B (9B stretch) trained with Distill: SFT on verified teacher trajectories, then GRPO in recorded incidents, rewarded for suspicions that were proven and fixes that worked. Served on vLLM. | On held-out fault types, within the pre-registered margin of the frontier model (EVALS §5); valid tool calls ≥ 99%. |
+| M1 | **Triage/investigator small model** | P0 | Qwen3.5-4B (9B stretch) trained with Distill: SFT on verified teacher trajectories, then GRPO in recorded incidents, rewarded for suspicions that were proven and fixes that worked. Served on vLLM. | On held-out fault types, within the pre-registered margin of the main model (EVALS §5); valid tool calls ≥ 99%. |
 | M2 | **Calibrated escalation** | P0 | Predicts P(correct) for the small model's verdict; escalates when low. | Calibration and risk-coverage published (EVALS P9, P13); a limit on kept errors for seen kinds only. |
 | M3 | **Metric anomaly detection** | P0 | Deep time-series detector on golden signals per service, with onset time. | Event F1 and detection delay vs robust z-score and zero-shot forecaster baselines. |
 | M4 | **Log templates and log anomaly** | P0 | Drain3 templates, new-template and frequency-shift detection, sequence model. | Precision/recall on capsule windows; LogHub comparison. |
@@ -150,7 +150,7 @@ Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 
 | ID | Feature | Pri | What it does | Acceptance |
 |---|---|---|---|---|
-| B1 | **Fault orchestrator** | P0 | Injects flagd, Chaos Mesh, misconfig and bad-deploy faults on a schedule with labels. | Every episode has a label file; injection verified to have had an effect (SLO moved) or the episode is discarded. |
+| B1 | **Fault orchestrator** | P0 | Brings real bad changes and trouble from outside, unseen by the agent (ADR 0011), with labels in a separate file. | Every episode has a label file; injection verified to have had an effect (SLO moved) or the episode is discarded. |
 | B2 | **Incident capsules (record/replay)** | P0 | Telemetry + changes + labels for each episode, replayable without a cluster. | Replay answers the same queries with the same results as live (spot-checked). |
 | B3 | **Held-out fault types** | P0 | Split by fault family, not by episode. | Split file committed and hashed before any training. |
 | B4 | **RCAEval adapter** | P0 | Runs Pager and HolmesGPT on RE2/RE3 cases. | Per-case scores, CIs. |
@@ -183,7 +183,7 @@ Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 | O1 | **Pager watches itself** | P0 | Its own agent runs emit OTel GenAI spans into the same stack and Langfuse. | Dashboards for latency, tokens, cost, escalations. |
 | O2 | **Cost per incident** | P0 | Rupees and dollars per investigation, by model. | Ledger reconciles with token counts. |
 | O3 | **Concurrent incidents and storms** | P1 | Many incidents at once without starving the critical one. | k6 + storm simulator; p95 targets in TRD §11. |
-| O4 | **Shadow mode** *(added in planning)* | P1 | Pager investigates silently next to humans and scores itself when the human closes the incident. | Agreement report per week. |
+| O4 | **Shadow mode** *(added in planning)* | P1 | Pager investigates silently beside whatever normally closes an incident and scores itself against that; proven here on recordings, where the label closes it. | Agreement report per week. |
 | U1 | **Giving back to HolmesGPT** | P1 | Test reports, eval scenarios, a hook that no tool answer can slip past. | See UPSTREAM.md. A bonus, never a gate. |
 
 ## 6. The moments people should remember

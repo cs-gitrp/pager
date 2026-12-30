@@ -3,6 +3,8 @@ const require = createRequire('E:/chandan/.tools/shots/x.js')
 const puppeteer = require('puppeteer-core')
 import fs from 'fs'
 const OUT='E:/chandan/.cache/pager-refs/out', W=1440,H=900
+fs.mkdirSync(OUT,{recursive:true})
+// node film.mjs a resolve=https://resolve.ai linear=https://linear.app   (a = browser profile name)
 const [,, prof, ...sites]=process.argv
 const b=await puppeteer.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,userDataDir:`E:/chandan/.cache/pager-refs/prof-${prof}`,args:['--mute-audio','--no-first-run']})
 const wait=ms=>new Promise(r=>setTimeout(r,ms))

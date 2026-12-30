@@ -57,6 +57,34 @@ for first in (0.45, 0.60, 0.75):
 out["with_and_without_the_copy_test"] = rows
 
 
+def against_silence(runs, first, passes_wrong, fails_right, knows):
+    """Pager against the same investigator that stays silent equally often, on the answers it is least sure of.
+    `knows` = how well its own confidence separates right from wrong (0.5 = not at all, 1 = perfectly)."""
+    shape = (runs, KINDS, EACH)
+    a, f, r = (beta(m, c, (runs, KINDS, 1)) for m, c in ((first, 6), (passes_wrong, 8), (fails_right, 8)))
+    u = rng.random(shape)
+    where = np.where(u < a, 0, np.where(rng.random(shape) < SECOND, 1, np.where(rng.random(shape) < THIRD, 2, 9)))
+    done, wrong = np.zeros(shape, bool), np.zeros(shape, bool)
+    for i in range(3):
+        true = where == i
+        ok = np.where(true, rng.random(shape) >= r, rng.random(shape) < f) & ~done
+        wrong |= ok & ~true
+        done |= ok
+    gap = {0.6: 0.358, 0.7: 0.742, 0.8: 1.19}[knows]  # distance between two bell curves that gives this separation
+    sure = rng.normal(0, 1, shape) + gap * (where == 0)
+    silent = (~done).reshape(runs, -1).sum(1)
+    rank = sure.reshape(runs, -1).argsort(1).argsort(1).reshape(shape)
+    wrong_own = (where != 0) & (rank >= silent[:, None, None])
+    d = wrong_own.mean(2) - wrong.mean(2)
+    return {"silent": round(float((~done).mean()), 3), "wrong_with_pager": round(float(wrong.mean()), 3),
+            "wrong_when_only_sure_answers": round(float(wrong_own.mean()), 3), "chance_to_show_pager_better": round(float((p_value(d) <= 0.025).mean()), 3)}
+
+
+out["against_an_investigator_that_stays_silent_as_often"] = {
+    f"right alone {a:.0%}, test wrong {f:.0%}/{r:.0%}, own confidence {k}": against_silence(1000, a, f, r, k)
+    for a in (0.45, 0.60, 0.75) for f, r in ((0.05, 0.15), (0.10, 0.20)) for k in (0.6, 0.7, 0.8)}
+
+
 def bound_passes(rate, bar, kinds, each, runs=4000):
     """Share of exams where the upper end (one-sided 97.5%, over kinds) of a bad-pass rate is under the bar."""
     p = beta(rate, 8, (runs, kinds))
@@ -73,4 +101,4 @@ out["chance_to_pass_a_bar_on_the_right_cause_failed"] = {
 path = pathlib.Path(__file__).parents[2] / "results" / "plan-check" / "proof_bars.json"
 path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 for x in rows: print(list(x.values()))
-print(json.dumps({k: v for k, v in out.items() if k.startswith("chance")}, indent=1))
+print(json.dumps({k: v for k, v in out.items() if k.startswith(("chance", "against"))}, indent=1))

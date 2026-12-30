@@ -19,6 +19,7 @@ which direction, how strong, in what order, with which kinds of error, along whi
 
 ## Consequences
 
+- If the same means cause and prove a fault, a match is a given. The exam uses other means on purpose and reports them apart (EVALS §2).
 - The test itself can be wrong both ways, so both rates are measured on purpose (EVALS P3, P4) and shown beside every verdict.
 - It costs minutes and a copy. It runs next to the first aid, not before it.
 - Trouble that needs real load, real data or somebody else's service may not come back on a copy. The share is reported.

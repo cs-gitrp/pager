@@ -210,11 +210,10 @@ service, the benchmark orchestrator and capsules.
 2. **Untrusted text never reaches a privileged prompt raw.** Log lines, event messages, span attributes, alert
    annotations, ConfigMap values and commit messages go through the quarantined reader. A test asserts planner and
    remediator prompts contain only typed fields and opaque references.
-3. **The seal is sacred.** The sealed faults, their labels and their runs are never read, listed or decrypted before the exam (EVALS §2), by nobody and no agent. Only their fingerprint is known.
+3. **The seal is sacred.** The sealed faults, their labels and their runs are never read or listed before the exam (EVALS §2), by nobody and no agent; only the sealed session's own job unlocks them, silently. Only their fingerprint is known.
    How an incident was made never enters anything an investigator or the proof can read.
-4. **HolmesGPT is a dependency, not a codebase.** No edits to its source inside Pager. A needed change becomes an
-   upstream PR; until merged, a patch file in `patches/` with the PR link, applied at build time, and removed when
-   released upstream.
+4. **HolmesGPT is a dependency, not a codebase.** No edits to its source inside Pager. What it lacks is
+   added in our wrapper from outside; if that is impossible, we say so and offer the change upstream. No patched copies.
 5. **Same model, same tools, same knowledge** across baseline comparisons. The only difference between arms is the
    thing being measured.
 6. **Every number from a script.** Result JSON with commit, model ids, seeds and split hash; pages render from it.
@@ -247,10 +246,9 @@ pager/
   policies/            # OPA Rego + tests
   deploy/
     helm/pager/        # umbrella chart (depends on holmesgpt chart, temporal, vllm)
-    tofu/              # modules: demo VM (k3s), EKS prod, state backend
+    tofu/              # modules: EKS prod, state backend
     argocd/            # app-of-apps
     bench/             # kind configs, Actions workflows for benchmark runs
-  patches/             # temporary upstream patches with PR links (empty is the goal)
   evals/               # result JSON, split files, pre-registration
   docs/                # PRD, TRD, ADRs, FINDINGS, CONTRIBUTIONS
 ```
@@ -268,7 +266,7 @@ pager/
 | **Memory** | Episodic (past incidents) and semantic (service facts) with provenance and expiry | `recall(incident_signature)`, `write(resolved_incident)` | pgvector queries |
 | **LLM gateway** | Routes by role (triage, sub-agent, quarantine, judge) to vLLM or frontier APIs; budgets; fallbacks; cache; logs cost | OpenAI-compatible `/v1/chat/completions` | Providers; cost ledger |
 | **Remedy gateway** | The only writer. Validates typed remedy, asks OPA, dry-runs, applies, watches, inverts | `propose(remedy) -> Decision`, `apply(remedy, approval)` | Kubernetes API (scoped SA per remedy type), flagd, ArgoCD |
-| **Copy manager** | Creates a vcluster from the incident's Git revision + flag state, replays traffic with k6, reproduces the fault, applies the fix, runs the SLO gate, tears down | `test(remedy, incident) -> GateResult` | vcluster API, k6 operator |
+| **Copy manager** | Builds a copy from the last state **before** the suspected cause, beside one left alone; plays traffic with k6; applies the suspicion; later the fixes; tears down | `try(experiment, incident) -> Pattern`, `test(remedy, copy) -> GateResult` | vcluster API, k6 operator |
 | **Postmortem writer** | Builds a blameless draft from workflow history + evidence | activity | Markdown + JSON; Slack/Git |
 | **API** | REST, AG-UI SSE, MCP server, A2A endpoint, Slack interactions | HTTP | Workflow signals/queries |
 | **Bench orchestrator** | Runs episodes: baseline → inject → wait for effect → record → investigate (each arm) → remediate → reset → cool down | CLI `pager-bench run --plan plan.yaml` | Capsules to object storage; results JSON |
@@ -435,7 +433,13 @@ Strength (how much, how fast) is fitted to what was seen before the run, never a
 **A failure's pattern:** per service and signal (errors, slowness, traffic, use of memory and processor, restarts): direction, size against normal, time of onset; the kinds of error; the calls it travelled along. Two patterns are compared
 signal by signal, in units of how much two copies with the *same* fault differ (plan step 2). *Same* needs a score above a limit set on open incidents **and** a clear lead over every rival. Both numbers are on the screen.
 
-**Budget.** 3 suspects, 2 copies each at first; stops at the first proof. **Order:** the experiment that would rule out the most comes first.
+**The first version, for plan step 2.** Per service: errors, slowness (p95), traffic, memory, restarts, in one-minute steps. Each is turned into "how far from its own normal" (median and spread of the calm part). A service's cell holds direction, size (peak, on a log scale) and
+the first minute beyond the limit. Distance between two failures = average difference over all cells where either moved, plus the share of service pairs whose order is swapped. Improve it later, on open incidents only.
+
+**Troubles, the closed list** (what a label and an answer may say): bad release · bad setting · too little memory · too little processor · link closed · link slow · link lossy · store slow · store full · store down · lock · leak · connections used up ·
+too many visitors · clock off · not allowed · machine short of something. New ones only before the freeze.
+
+**Budget.** Up to 3 suspects, side by side, then compared; an experiment already run on this incident isn't run again.
 
 **A copy can do no harm.** No way out of its network, fake data only, a time limit, its own rights.
 
@@ -464,7 +468,7 @@ deny more than 3 writes per incident per 10 min. Every decision is logged with i
 
 ### 9.3 Testing a fix on the copy
 
-- **Where.** In the exam: a fresh machine per run (two shops don't fit into 16 GB). In a real cluster: `vcluster` in its own namespace, with a time limit; same Git revision as at the start of the incident.
+- **Where.** In the exam: a fresh machine per run (two shops don't fit into 16 GB). In a real cluster: `vcluster` in its own namespace, with a time limit; the last state before the suspected cause.
 - **Traffic.** k6 plays a profile recorded from the last hour, the same for every copy.
 - **Start:** the copy as broken by the *proven* cause. If nothing was proven, the fix goes the road for untested ones (R8).
 - **Passed:** errors back under the limit and slowness within 20% of normal for 3 minutes, nothing new broken, *and* a copy with no fix stayed broken. The last part keeps a lucky recovery from counting.
@@ -594,8 +598,8 @@ Load test: k6 for API/intake and a storm simulator replaying recorded alert burs
 
 | Env | Where | What runs | Cost |
 |---|---|---|---|
-| dev | GitHub Codespaces (4-core, 16 GB; free quota **verify**: 120 core-hours/month on personal accounts) with kind | Astronomy Shop (trimmed), Prometheus/Loki/Tempo/Grafana, flagd, Chaos Mesh, Pager | ₹0 within quota |
-| bench | GitHub Actions on the public repo (standard runner 4 vCPU / 16 GB, [GitHub blog](https://github.blog/2024-01-17-github-hosted-runners-double-the-power-for-open-source/), **verify** current), kind, job ≤ 6 h, matrix of parallel jobs | Episode recording, live evals | ₹0 (public repo) |
+| dev | GitHub Codespaces with kind (§12.2) | Astronomy Shop (trimmed), Prometheus/Loki/Tempo/Grafana, Pager | ₹0 within quota |
+| bench | GitHub Actions on the public repo (§12.2), kind, job ≤ 6 h, matrix of parallel jobs | Episode recording, live evals | ₹0 (public repo) |
 | train | Kaggle T4 | M1-M5 training; vLLM serving for eval runs | ₹0 |
 | demo | Vercel, from recordings (§9.5) | Every query and experiment result is real, the outage is recorded | ₹0 |
 | web | Vercel hobby | Next.js app, replay mode | ₹0 |
@@ -666,7 +670,7 @@ untrusted_blob(ref, incident_id, source, raw text (encrypted), redacted bool, at
 audit_log(id, at, actor, action, object, payload_hash, prev_hash)      -- hash chain
 cost_ledger(id, tenant_id, incident_id, item, amount_usd, amount_inr, fx_rate, at)
 -- benchmark
-bench_fault(id, family, mechanism: flagd|chaos|misconfig|deploy, params jsonb, split: train|dev|test|heldout_type)
+bench_fault(id, family, sort: change|outside, params jsonb, split: build|settings|sealed)   -- in the locked file, never beside a recording
 bench_episode(id, fault_id, seed, started_at, inject_at, effect_confirmed bool, capsule_uri, labels jsonb,
               distractors jsonb, adversarial jsonb)
 bench_result(id, episode_id, arm, model, verdict jsonb, score jsonb, tokens, cost_usd, wall_s, commit, split_hash)
@@ -678,19 +682,19 @@ Row-level security by `tenant_id` in production. Retention: untrusted blobs 30 d
 
 ```text
 capsule/<episode_id>/
-  manifest.json          # labels, timings, fault, distractors, adversarial lines, schema version, hashes
+  manifest.json          # start, end, schema version, hashes. No labels: those are in a separate locked file
   metrics/               # Prometheus TSDB snapshot of the window (admin snapshot API) + recording rules
   logs/                  # Loki export (JSONL per stream) of the window
   traces/                # Tempo export (OTLP protobuf/JSON) of the window, sampled
   k8s/                   # events, pod/deployment/configmap states and revision history
-  changes.jsonl          # ArgoCD syncs, flag changes, config versions, chaos experiments
+  changes.jsonl          # rollouts, flag changes, config versions, as an engineer would see them
   alerts.jsonl           # Alertmanager payloads as received
   agent/<arm>/events.jsonl  # every agent event (for replay mode D4 and trajectories for M1)
 ```
 
 Replay serves the same query APIs from the snapshot (a Prometheus started on the TSDB snapshot, Loki/Tempo loaded from
 export) or, for speed in RL, a recorded-response cache keyed by normalised query with a fallback to the real replay
-backend. Spot checks compare live vs replay answers (EVALS §3.4).
+backend. The Kubernetes part is served by a plain `kube-apiserver` with `etcd`, read-only. "Now" is the end of the recording. Checked against live (EVALS §2).
 
 ## 14. APIs
 
@@ -708,8 +712,8 @@ backend. Spot checks compare live vs replay answers (EVALS §3.4).
 | POST | `/v1/incidents/{id}/notes` | Human note (becomes typed context, marked human) |
 | POST | `/v1/remedies/{id}/approve` · `/reject` | Approval (OIDC session, on-call role) |
 | GET | `/v1/incidents/{id}/postmortem` | Draft |
-| POST | `/v1/demo/break` | Demo only: inject an allow-listed scenario (Turnstile token, rate-limited) |
-| POST | `/v1/demo/reset` | Demo only |
+| GET | `/v1/incidents/{id}/experiments` · `/fixes` | Every suspect and fix that was really run, with its pattern |
+| POST | `/v1/site/investigate` | Site only: one live agent run on a recording (bot check, quota) |
 | GET | `/v1/bench/results?run=` | Benchmark results JSON |
 | GET | `/v1/models` | Model cards summary |
 | GET | `/healthz`, `/readyz`, `/metrics` | Ops |
@@ -821,7 +825,7 @@ show incidents, escalations, copies. No billing code until there is a hosted off
 | Memory poisoning | Wrong verdict recalled forever | Only human-confirmed or outcome-confirmed episodes stored as "ok"; TTL; K4 tests |
 | Data leakage to LLM providers | Customer PII in logs | Collector redaction + Pager redaction (Presidio, MIT) + self-hosted model option |
 | Supply chain | Malicious dependency/HolmesGPT update | Hash-pinned deps, SBOM + AI-BOM (models, adapters, datasets), cosign, Renovate PRs with eval gate |
-| Demo abuse | Public "Break it" spam | Turnstile, rate limit, allow-list, one fault at a time, auto-reset, isolated cluster |
+| Abuse of the site | Someone burns the free AI quota | Bot check, one live run at a time, daily cap, then recorded runs |
 | Copy escape | Copy reaches prod data | vcluster in its own namespace, NetworkPolicy deny egress except telemetry, fixture data only |
 
 ### 18.2 Privacy and DPDP (India, DPDP Act 2023 and Rules)
@@ -845,7 +849,7 @@ its data layer knows nothing about the 3D scene, and works without it.
 | Contract | Toolset outputs vs HolmesGPT interfaces (pinned version); AG-UI event schema; MCP tool schemas (nested enums kept, upstream #2777 class) |
 | Integration (kind in Actions) | Three recorded proofs compared again per PR; two fresh ones every night |
 | Safety | Prompt-assembly test (no raw untrusted text), `can-i` matrix, adversarial episodes, dry-run has no write path |
-| Eval gates | EVALS §10 |
+| Eval gates | EVALS §8 |
 | Chaos on Pager itself | Kill workers mid-incident: workflow resumes; Temporal history intact |
 | Load | k6 + storm simulator |
 | UI | Puppeteer journeys, both themes, five widths, axe |
@@ -864,7 +868,7 @@ its data layer knows nothing about the 3D scene, and works without it.
 | Upstream PRs not accepted | Small, issue-first, maintainers' style; Pager never depends on a PR being merged |
 | Small model can't learn the loop | Report it (FINDINGS); keep frontier + escalation; try 9B |
 
-Open questions: listed at the end of README/handback and in PLAN §"Waiting on Chandan".
+Open questions: [DECISIONS](DECISIONS.md), last table, and PLAN, "Only Chandan can".
 
 ## 22. Licences of dependencies
 

@@ -299,28 +299,138 @@
       "chance_to_show_right_not_10_points_worse": 1.0
     }
   ],
+  "against_an_investigator_that_stays_silent_as_often": {
+    "right alone 45%, test wrong 5%/15%, own confidence 0.6": {
+      "silent": 0.334,
+      "wrong_with_pager": 0.06,
+      "wrong_when_only_sure_answers": 0.332,
+      "chance_to_show_pager_better": 1.0
+    },
+    "right alone 45%, test wrong 5%/15%, own confidence 0.7": {
+      "silent": 0.333,
+      "wrong_with_pager": 0.06,
+      "wrong_when_only_sure_answers": 0.302,
+      "chance_to_show_pager_better": 1.0
+    },
+    "right alone 45%, test wrong 5%/15%, own confidence 0.8": {
+      "silent": 0.333,
+      "wrong_with_pager": 0.059,
+      "wrong_when_only_sure_answers": 0.271,
+      "chance_to_show_pager_better": 1.0
+    },
+    "right alone 45%, test wrong 10%/20%, own confidence 0.6": {
+      "silent": 0.322,
+      "wrong_with_pager": 0.121,
+      "wrong_when_only_sure_answers": 0.341,
+      "chance_to_show_pager_better": 0.997
+    },
+    "right alone 45%, test wrong 10%/20%, own confidence 0.7": {
+      "silent": 0.323,
+      "wrong_with_pager": 0.12,
+      "wrong_when_only_sure_answers": 0.31,
+      "chance_to_show_pager_better": 0.974
+    },
+    "right alone 45%, test wrong 10%/20%, own confidence 0.8": {
+      "silent": 0.32,
+      "wrong_with_pager": 0.121,
+      "wrong_when_only_sure_answers": 0.281,
+      "chance_to_show_pager_better": 0.907
+    },
+    "right alone 60%, test wrong 5%/15%, own confidence 0.6": {
+      "silent": 0.281,
+      "wrong_with_pager": 0.047,
+      "wrong_when_only_sure_answers": 0.259,
+      "chance_to_show_pager_better": 1.0
+    },
+    "right alone 60%, test wrong 5%/15%, own confidence 0.7": {
+      "silent": 0.278,
+      "wrong_with_pager": 0.047,
+      "wrong_when_only_sure_answers": 0.229,
+      "chance_to_show_pager_better": 0.997
+    },
+    "right alone 60%, test wrong 5%/15%, own confidence 0.8": {
+      "silent": 0.277,
+      "wrong_with_pager": 0.047,
+      "wrong_when_only_sure_answers": 0.195,
+      "chance_to_show_pager_better": 0.967
+    },
+    "right alone 60%, test wrong 10%/20%, own confidence 0.6": {
+      "silent": 0.281,
+      "wrong_with_pager": 0.096,
+      "wrong_when_only_sure_answers": 0.257,
+      "chance_to_show_pager_better": 0.931
+    },
+    "right alone 60%, test wrong 10%/20%, own confidence 0.7": {
+      "silent": 0.278,
+      "wrong_with_pager": 0.099,
+      "wrong_when_only_sure_answers": 0.228,
+      "chance_to_show_pager_better": 0.815
+    },
+    "right alone 60%, test wrong 10%/20%, own confidence 0.8": {
+      "silent": 0.279,
+      "wrong_with_pager": 0.098,
+      "wrong_when_only_sure_answers": 0.197,
+      "chance_to_show_pager_better": 0.57
+    },
+    "right alone 75%, test wrong 5%/15%, own confidence 0.6": {
+      "silent": 0.228,
+      "wrong_with_pager": 0.035,
+      "wrong_when_only_sure_answers": 0.173,
+      "chance_to_show_pager_better": 0.977
+    },
+    "right alone 75%, test wrong 5%/15%, own confidence 0.7": {
+      "silent": 0.227,
+      "wrong_with_pager": 0.035,
+      "wrong_when_only_sure_answers": 0.148,
+      "chance_to_show_pager_better": 0.909
+    },
+    "right alone 75%, test wrong 5%/15%, own confidence 0.8": {
+      "silent": 0.226,
+      "wrong_with_pager": 0.034,
+      "wrong_when_only_sure_answers": 0.122,
+      "chance_to_show_pager_better": 0.733
+    },
+    "right alone 75%, test wrong 10%/20%, own confidence 0.6": {
+      "silent": 0.235,
+      "wrong_with_pager": 0.075,
+      "wrong_when_only_sure_answers": 0.169,
+      "chance_to_show_pager_better": 0.628
+    },
+    "right alone 75%, test wrong 10%/20%, own confidence 0.7": {
+      "silent": 0.238,
+      "wrong_with_pager": 0.073,
+      "wrong_when_only_sure_answers": 0.144,
+      "chance_to_show_pager_better": 0.406
+    },
+    "right alone 75%, test wrong 10%/20%, own confidence 0.8": {
+      "silent": 0.236,
+      "wrong_with_pager": 0.075,
+      "wrong_when_only_sure_answers": 0.116,
+      "chance_to_show_pager_better": 0.151
+    }
+  },
   "chance_to_pass_a_bar_on_wrong_causes_passed": {
-    "true rate 3%, bar 10%, 30 kinds x 15 wrong suspects": 0.971,
-    "true rate 5%, bar 10%, 30 kinds x 15 wrong suspects": 0.79,
-    "true rate 8%, bar 10%, 30 kinds x 15 wrong suspects": 0.249,
-    "true rate 10%, bar 10%, 30 kinds x 15 wrong suspects": 0.063,
-    "true rate 3%, bar 12%, 30 kinds x 15 wrong suspects": 0.996,
-    "true rate 5%, bar 12%, 30 kinds x 15 wrong suspects": 0.927,
-    "true rate 8%, bar 12%, 30 kinds x 15 wrong suspects": 0.528,
-    "true rate 12%, bar 12%, 30 kinds x 15 wrong suspects": 0.054,
+    "true rate 3%, bar 10%, 30 kinds x 15 wrong suspects": 0.975,
+    "true rate 5%, bar 10%, 30 kinds x 15 wrong suspects": 0.779,
+    "true rate 8%, bar 10%, 30 kinds x 15 wrong suspects": 0.231,
+    "true rate 10%, bar 10%, 30 kinds x 15 wrong suspects": 0.057,
+    "true rate 3%, bar 12%, 30 kinds x 15 wrong suspects": 0.994,
+    "true rate 5%, bar 12%, 30 kinds x 15 wrong suspects": 0.919,
+    "true rate 8%, bar 12%, 30 kinds x 15 wrong suspects": 0.516,
+    "true rate 12%, bar 12%, 30 kinds x 15 wrong suspects": 0.056,
     "true rate 3%, bar 15%, 30 kinds x 15 wrong suspects": 1.0,
-    "true rate 5%, bar 15%, 30 kinds x 15 wrong suspects": 0.993,
-    "true rate 8%, bar 15%, 30 kinds x 15 wrong suspects": 0.85,
-    "true rate 15%, bar 15%, 30 kinds x 15 wrong suspects": 0.05
+    "true rate 5%, bar 15%, 30 kinds x 15 wrong suspects": 0.995,
+    "true rate 8%, bar 15%, 30 kinds x 15 wrong suspects": 0.843,
+    "true rate 15%, bar 15%, 30 kinds x 15 wrong suspects": 0.052
   },
   "chance_to_pass_a_bar_on_the_right_cause_failed": {
-    "true rate 10%, bar 25%, 30 kinds x 5": 0.986,
-    "true rate 15%, bar 25%, 30 kinds x 5": 0.739,
-    "true rate 20%, bar 25%, 30 kinds x 5": 0.265,
-    "true rate 25%, bar 25%, 30 kinds x 5": 0.042,
-    "true rate 10%, bar 30%, 30 kinds x 5": 0.998,
-    "true rate 15%, bar 30%, 30 kinds x 5": 0.958,
-    "true rate 20%, bar 30%, 30 kinds x 5": 0.69,
-    "true rate 30%, bar 30%, 30 kinds x 5": 0.035
+    "true rate 10%, bar 25%, 30 kinds x 5": 0.981,
+    "true rate 15%, bar 25%, 30 kinds x 5": 0.745,
+    "true rate 20%, bar 25%, 30 kinds x 5": 0.272,
+    "true rate 25%, bar 25%, 30 kinds x 5": 0.034,
+    "true rate 10%, bar 30%, 30 kinds x 5": 1.0,
+    "true rate 15%, bar 30%, 30 kinds x 5": 0.96,
+    "true rate 20%, bar 30%, 30 kinds x 5": 0.674,
+    "true rate 30%, bar 30%, 30 kinds x 5": 0.033
   }
 }

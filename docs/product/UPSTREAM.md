@@ -17,9 +17,9 @@ So a pile of small fixes would teach us to queue. **What nobody else brings is w
 
 | | What | Why they might want it | When |
 |---|---|---|---|
-| 1 | Try [#2886](https://github.com/HolmesGPT/holmesgpt/pull/2886), the open fix for tools that vanish on OpenAI-style servers ([#2848](https://github.com/HolmesGPT/holmesgpt/issues/2848)), on our vLLM, and report | Nobody has to review our code; someone's stuck fix gets evidence | After step 4 |
-| 2 | Run the vLLM tests of [#2905](https://github.com/HolmesGPT/holmesgpt/pull/2905) (for #2822) against a real server and post the result | Same | After step 4 |
-| 3 | Propose **a hook that every tool answer passes, and that fails closed**. Today a crashing transformer lets the raw text through | A safety gap with a small fix; we need it ourselves | After step 3, issue first |
+| 1 | Try [#2886](https://github.com/HolmesGPT/holmesgpt/pull/2886), the open fix for tools that vanish on OpenAI-style servers ([#2848](https://github.com/HolmesGPT/holmesgpt/issues/2848)), on our vLLM, and report | Nobody has to review our code; someone's stuck fix gets evidence | After step 5 |
+| 2 | Run the vLLM tests of [#2905](https://github.com/HolmesGPT/holmesgpt/pull/2905) (for #2822) against a real server and post the result | Same | After step 5 |
+| 3 | Propose **a hook that every tool answer passes, and that fails closed**. Today a crashing transformer lets the raw text through | A safety gap with a small fix; we need it ourselves | After step 4, issue first |
 | 4 | [#2419](https://github.com/HolmesGPT/holmesgpt/issues/2419), scoring how few tool calls a test needs. Someone offered in September; ask first | We have the measurements | After step 19 |
 | 5 | Offer 3 to 5 of our incidents as test cases in their format, with exact truth and no telling names | Their tests have no such set | After step 19 |
 | 6 | Share the exam: stock HolmesGPT on 30 unseen kinds, with and without a proof, good and bad | Useful to them even if they never touch Pager | After step 47 |
@@ -32,7 +32,7 @@ So a pile of small fixes would teach us to queue. **What nobody else brings is w
 - **Chandan sends only what they can explain line by line**, and answers the review themselves.
 - Never advertise Pager in an issue.
 
-From a separate, real GitHub fork, one branch per change. Pager's own repository never needs a merge: a missing piece is worked around in our wrapper, or sits in `patches/` with its link.
+From a separate, real GitHub fork, one branch per change. Pager's own repository never needs a merge: a missing piece is worked around in our wrapper, or stays missing.
 
 ## 4. Programmes in 2027
 

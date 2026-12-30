@@ -61,8 +61,7 @@ Leave ~10% of each free quota unused for Chandan's own use.
 | Langfuse | Cloud hobby or self-host (MIT) | Agent traces | Self-host |
 | Slack | Free workspace for dev | Approval flow | Customer's workspace |
 | PagerDuty | Free/developer plan (**verify**) | Integration tests | Customer's account |
-| Cloudflare Turnstile | Free | Bot check on Break it | — |
-| Demo VM | Azure for Students credit or similar (**verify**, no card) | Live demo cluster | Managed K8s |
+| Cloudflare Turnstile | Free | Bot check on the live agent run | — |
 
 ## 6. Data Pager creates
 

@@ -21,8 +21,8 @@ and upstream PRs on his record.
 ## Decision
 
 C. HolmesGPT installed from PyPI, hash-pinned (`holmesgpt==0.50.*`). Pager's sub-agents are HolmesGPT instances with
-scoped toolsets; Pager owns the outer loop and everything around it. Needed changes go upstream; a short-lived patch in
-`patches/` (with PR link and expiry) is allowed only while a PR is under review.
+scoped toolsets; Pager owns the outer loop and everything around it. Needed changes go upstream; until
+then our wrapper works around them. No patched copy, ever (30 Dec 2026).
 
 ## Consequences
 

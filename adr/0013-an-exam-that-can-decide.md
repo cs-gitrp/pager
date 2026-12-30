@@ -16,7 +16,7 @@ Simulated before building (`docs/proof/`, `results/plan-check/`):
 ## Decision
 
 30 sealed kinds, 5 incidents each. Average per kind, then a sign-flip test across kinds. Every "never" gets its upper limit. Calibration is compared with what a perfect agent would score by luck. The main model is an open one we can run
-as often as needed; stronger ones confirm the ranking on fewer incidents. The proof is measured without any AI. Two controls (voting, a fake test) rule out the easy explanations.
+as often as needed; stronger ones confirm the ranking on fewer incidents. The proof is measured without any AI. Rivals may stay silent exactly as often as Pager does, and voting and "every recent change tried" rule out the easy explanations.
 
 ## Consequences
 

@@ -20,10 +20,10 @@ labelled episodes and deterministic replay, which is exactly what RL training ne
 ## Decision
 
 Qwen3.5-4B (Apache-2.0) trained through Distill: rejection-sampled SFT, then GRPO in capsule-replay environments,
-served on vLLM. An escalation calibrator with conformal risk control (α = 0.10) decides hand-off to the frontier model.
+served on vLLM. An escalation calibrator decides hand-off to the bigger model: threshold by Learn-then-Test, a promise for seen kinds of fault only (30 Dec 2026).
 
 ## Consequences
 
-- Measured as an operating point (PB10-PB12, PB19): accuracy gap, escalation rate, cost.
+- Measured as an operating point (EVALS P13): accuracy gap, escalation rate, cost.
 - If training fails, the system still works (frontier + escalation path), and the failure is a FINDINGS entry.
 - Couples Pager's Phase 7 to Distill's readiness; fallback is plain TRL/Unsloth.
