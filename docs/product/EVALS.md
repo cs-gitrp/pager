@@ -125,7 +125,7 @@ investigators can be compared there; the proof can't run. On ORCA-bench we say p
 | Every night | 20 open incidents from recordings; the second model's few | right answers fall below the usual range |
 | Every week | 10 fresh incidents, 10 fresh proofs | a proof no longer repeats |
 | A new HolmesGPT version | Contract tests and 30 open incidents, before and after | tools can slip past our wrapper |
-| Load (phase 8) | 1,000 alerts a minute; 50 incidents at once; workers killed halfway | an action runs twice, or an urgent one waits |
+| Load (phase 10) | 1,000 alerts a minute; 50 incidents at once; workers killed halfway | an action runs twice, or an urgent one waits |
 
 ## 9. What a result file holds
 

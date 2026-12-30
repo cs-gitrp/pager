@@ -25,4 +25,4 @@ vLLM, same as Distill, with SGLang as the measured fallback if T4 support disapp
 
 - One serving stack across projects; adapters hot-swappable for per-team models later (roadmap v1.3).
 - Upstream issue #2848 (tools not visible on OpenAI-compatible endpoints) is on our path; fix or work around it in
-  Phase 0.
+  step 5 of the plan.

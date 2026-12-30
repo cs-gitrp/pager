@@ -6,11 +6,11 @@
 
 > **Break it twice, fix it once.**
 
-When a system fails, an AI can now name a likely cause within minutes, and sounds equally sure when it is wrong. Pager is what stands between that answer and your production system:
+**Pager is an AI on-call engineer.** An alert wakes it, not you. It investigates by itself, and because an AI sounds equally sure when it is wrong, it doesn't stop at an answer: it proves the cause on a copy, tests the fix there, and only then comes to you with one question. *May I?*
 
 1. **It proves the cause.** The suspicion becomes an experiment on a healthy copy. Same failure: proven. Different failure: the AI was wrong, next suspect.
 2. **It tries the fix** on the broken copy, beside one that gets no fix, and keeps it only if customers would be served again.
-3. **It asks.** A person approves; every change has an undo that runs by itself.
+3. **It works alone until then, and asks once.** A person approves; every change has an undo that runs by itself.
 4. **It knows its own error rate.** How often the proof passes a wrong cause or fails the right one is measured and shown.
 5. **It works with any investigator.** HolmesGPT (CNCF) ships with it. The question we publish is what Pager adds to it, with everything else equal.
 6. **It can't be talked into anything.** Logs may be written by an attacker; their text never steers an action.
@@ -74,7 +74,7 @@ Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 
 | ID | Feature | Pri | What the user gets | Acceptance |
 |---|---|---|---|---|
-| D1 | **Accuse** | P0 | Pick your own suspect; Pager shows what happened when a copy was broken that way. | Every choice was really run; date and real duration shown. *(Was: the Break it panel. Breaking a live shop yourself is one command in a Codespace.)* |
+| D1 | **Break it, then accuse** | P0 | Pick what goes wrong and watch Pager take the call by itself. Then pick your own suspect; Pager shows what happened when a copy was broken that way. | Every choice was really run; date and real duration shown. *(What can be broken on the site was recorded for real. Breaking a live shop yourself is one command in a Codespace.)* |
 | D2 | **Incident screen** | P0 | Suspects, the two failures laid over each other, evidence, fixes with what each really did, approval, cost, record. | Every state in DESIGN §7; works without 3D; both themes, phone to wide. |
 | D3 | **Two failures compared** | P0 | The real failure and the copy's, piece by piece, with the score, the limit and the runner-up. | Drawn from the saved runs only. |
 | D4 | **Recorded incidents, live questions** | P0 | Always awake. Queries go to the recording and are answered from it. | Says "recorded" with the date; 95% of answers equal live. |
@@ -228,12 +228,13 @@ How they look: [DESIGN.md](DESIGN.md).
 | 2 | The bench | B1-B4, B7, B9, B10, D5, M7 (known methods) |
 | 3 | The proof, for real | Q1-Q3, Q5, V6 |
 | 4 | Every fix, really tried | Q4, R1-R8 |
-| 5 | A better detective | M3-M8, V1-V5, V7, V8, V10, K1, K2, K4 |
-| 6 | Safety | S1-S5, B8 |
-| 7 | The small model | M1, M2 |
-| 8 | The exam | B5, B6 |
-| 9 | A real on-call system | I1-I6, X1-X4, P1, D6, D7, O1-O4, K3, V9 |
-| 10 | Finish | M9, D8, D9, packaging, `v1.0.0` |
+| 5 | **On call, by itself** | I1-I5, D6, P1 |
+| 6 | A better detective | M3-M8, V1-V5, V7, V8, V10, K1, K2, K4 |
+| 7 | Safety | S1-S5, B8 |
+| 8 | The small model | M1, M2 |
+| 9 | The exam | B5, B6 |
+| 10 | Open to everything else | I6, X1-X4, D7, O1-O4, K3, V9 |
+| 11 | Finish | M9, D8, D9, packaging, `v1.0.0` |
 
 U1 (giving back) runs alongside. Steps: [PLAN.md](PLAN.md).
 

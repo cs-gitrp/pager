@@ -26,4 +26,4 @@ served on vLLM. An escalation calibrator decides hand-off to the bigger model: t
 
 - Measured as an operating point (EVALS P13): accuracy gap, escalation rate, cost.
 - If training fails, the system still works (frontier + escalation path), and the failure is a FINDINGS entry.
-- Couples Pager's Phase 7 to Distill's readiness; fallback is plain TRL/Unsloth.
+- Couples Pager's small-model phase to Distill's readiness; fallback is plain TRL/Unsloth.

@@ -1,9 +1,9 @@
 # Pager
 
-**Something broke. An AI says it knows why. Pager breaks a healthy copy the same way, to see if it's true.**
+**An AI on-call engineer that proves it's right before it touches anything.**
 
-If the copy fails exactly like the real system, that was the cause. If it doesn't, the AI was wrong, and Pager says so. Then it tries the fixes on the copy, and asks a person before
-touching anything real. *Break it twice, fix it once.*
+When something breaks, the alert wakes Pager. It investigates by itself, then breaks a healthy copy the same way to see if it was right. If the copy fails exactly like the real system, that was the
+cause. If it doesn't, Pager was wrong and looks further. It tries the fixes on the copy, and comes to a person once, with the fix that worked. *Break it twice, fix it once.*
 
 > 30 Dec 2026: this repository holds the plan. Nothing is built yet and there are no results.
 

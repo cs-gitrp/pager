@@ -18,16 +18,19 @@ It replaces "the signal box" (railway lines, warm paper, a headline with one ita
 
 ## 2. The one thing a visitor must see
 
-> Something broke. Pager thinks it knows why. So it takes a healthy copy and **breaks it the same way**. If the copy fails
+> Something broke, and nobody is awake. Pager thinks it knows why. So it takes a healthy copy and **breaks it the same way**. If the copy fails
 > exactly like the real one, that was the cause. If it doesn't, Pager was wrong, and says so.
 
 Everybody understands this without a word about software. None of the five rivals we filmed shows it. It is the hero, the loading moment, the
 logo's idea and the last frame. If a design can't make this clear in five silent seconds, it is the wrong design.
 
+**The second thing: nobody is touching it.** From the alert to the question *may I?* it works alone, and the visitor should feel that before they take over.
+
 **What the visitor does** (each on real recorded data):
 
 | Act | What happens | Why it belongs to Pager |
 |---|---|---|
+| **Break it** | Pick what goes wrong, take your hands off, and watch Pager take the call | It is an on-call engineer first |
 | **Accuse** | Pick your own suspect. Pager breaks the copy your way and lays the two failures over each other | The answer comes from an experiment that was really run, not from a chat reply |
 | **Fix it yourself** | Pick any fix, also a bad one, and watch what it really did | Every fix was really tried on every incident ([ADR 0010](../../adr/0010-every-fix-tried.md)) |
 | **Grab time** | Pull the incident back and forth. The failure runs back to where it began | Real arrival times from real traces |

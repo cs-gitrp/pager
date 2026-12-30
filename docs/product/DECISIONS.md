@@ -4,16 +4,18 @@
 
 ## What Pager is
 
-> Something broke. An AI says it knows why. **Pager breaks a healthy copy the same way.** If the copy fails exactly like the real system, that was
-> the cause. If it doesn't, the AI was wrong, and Pager says so. Then it tries the fixes on the copy, and only asks to touch the real system once one works.
+> **An AI on-call engineer.** When something breaks, the alert wakes Pager, not you. It investigates by itself. Then it does what a careful engineer would:
+> it **breaks a healthy copy the same way** to see if it was right. If the copy fails differently, it was wrong and looks further. It tries the fixes on the
+> copy, and comes to you once, with the proven cause, the fix that worked, and one question: *may I?*
 
-*Break it twice, fix it once.* Finding a likely cause is no longer rare: plain AI agents do it well now. Knowing whether to **believe** it is what is missing.
+*Break it twice, fix it once.* Finding a likely cause is no longer rare: plain AI agents do it well now. Knowing whether to **believe** it is what is missing,
+and it is the only reason anyone would let an AI work alone at night. The proof is what makes it autonomous, not a replacement for that.
 
 ## The decisions
 
 | # | Decided | Instead of (24 Dec) | Why | Record |
 |---|---|---|---|---|
-| 1 | **The proof is the product.** Every suspected cause is turned into an experiment and run on a copy | A cleverer investigator is the product | Simple agents now beat hand-built ones: 65-77% against 16-53% on the same 90 cases ([2610.35767](https://arxiv.org/abs/2610.35767)) | [0009](../../adr/0009-prove-by-breaking-a-copy.md) |
+| 1 | **The proof is what makes it special.** Every suspected cause is turned into an experiment and run on a copy | A cleverer investigator is the product | Simple agents now beat hand-built ones: 65-77% against 16-53% on the same 90 cases ([2610.35767](https://arxiv.org/abs/2610.35767)) | [0009](../../adr/0009-prove-by-breaking-a-copy.md) |
 | 2 | **Any investigator can plug in.** HolmesGPT is the one that ships; a bare loop, Claude Code and our own board are the others | Only our own board on HolmesGPT | The proof has to help *whoever* is asking, or it is worth little | [0012](../../adr/0012-any-investigator.md) |
 | 3 | **Every fix is really tried on every recorded incident**, useless and harmful ones too | Try one fix, keep it if it works | Nobody seems to have published this from real copies. It says what the *best* fix was and what a bad one does | [0010](../../adr/0010-every-fix-tried.md) |
 | 4 | **How we break things is hidden from the agent.** Faults arrive as real changes and real trouble, with plain names | Flags called `paymentFailure`, which the agent could read | The answer was lying in the room. ITBench dropped such faults for the same reason | [0011](../../adr/0011-hide-how-we-break-things.md) |
@@ -25,6 +27,7 @@
 | 10 | **Merged pull requests are a bonus, never a gate** | At least 3 merged by 3 Feb | Of 76 pull requests from outside in the last 60 days, none was merged | [UPSTREAM](UPSTREAM.md) |
 | 11 | **Nobody else is needed.** Checks by fresh agents, never called people | Chandan labels 60 explanations | Chandan's rule of 29 Dec for every project | |
 | 12 | **The railway look is gone.** The look is chosen by Chandan from three moving worlds | "The signal box" | [DESIGN](DESIGN.md) says why | |
+| 13 | **The repository goes public when step 2 starts** (Chandan, 30 Dec) | Private until launch | The free 16 GB machines are for public repositories only | |
 
 **Words that changed.** What older pages call a *siding* is now **the copy**. *Siding gate* is **the fix test**. *Main line* is **production**.
 
@@ -50,4 +53,3 @@ models, memory, the small model, Temporal, approvals, MCP, A2A and the rest now 
 |---|---|
 | The look | Chandan, from three moving worlds (DESIGN §5) |
 | The name. "Pager" stays until then. PagerDuty launched an SRE agent called **Paige** in November 2026, and others hold the word for software. Suggestion: **Twice** (nothing in this field found in one search; check domains, npm, PyPI and trademarks first) | Chandan, together with the look |
-| When the repository goes public | Chandan. The big free machines (16 GB) are for public repositories only: wanted from step 2, needed from step 13 |
