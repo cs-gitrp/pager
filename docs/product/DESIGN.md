@@ -30,7 +30,7 @@ logo's idea and the last frame. If a design can't make this clear in five silent
 
 | Act | What happens | Why it belongs to Pager |
 |---|---|---|
-| **Break it** | Pick what goes wrong, take your hands off, and watch Pager take the call | It is an on-call engineer first |
+| **Choose the outage** | Pick what goes wrong, take your hands off, and watch Pager take the call | It is an on-call engineer first |
 | **Accuse** | Pick your own suspect. Pager breaks the copy your way and lays the two failures over each other | The answer comes from an experiment that was really run, not from a chat reply |
 | **Fix it yourself** | Pick any fix, also a bad one, and watch what it really did | Every fix was really tried on every incident ([ADR 0010](../../adr/0010-every-fix-tried.md)) |
 | **Grab time** | Pull the incident back and forth. The failure runs back to where it began | Real arrival times from real traces |
@@ -110,6 +110,8 @@ Distill, Svara and CardioSense each found theirs in this kind of way. Don't skip
 | **Built on** | What is HolmesGPT's, what is ours | Credit first, checked by a script |
 
 ## 7. Rules
+
+**Keep apart from its siblings.** Distill has a "Break it" moment (a bad model is let in, caught and sent back) and Nightkeeper is a game about outages at night. So Pager has no button called "Break it" and no night-shift story; what is its own is the *second* break, on the copy, and the comparison.
 
 **Banned:** cream or charcoal paper with a serif · one italic accent word · near-black with one neon colour · purple or blue gradients and
 glows · neon grids, hacker green, Matrix text · a ball of dots as "the system" · fake browser windows · logo walls · heading over stat cards ·

@@ -74,7 +74,7 @@ Priority: **P0** must ship · **P1** should ship · **P2** if time allows.
 
 | ID | Feature | Pri | What the user gets | Acceptance |
 |---|---|---|---|---|
-| D1 | **Break it, then accuse** | P0 | Pick what goes wrong and watch Pager take the call by itself. Then pick your own suspect; Pager shows what happened when a copy was broken that way. | Every choice was really run; date and real duration shown. *(What can be broken on the site was recorded for real. Breaking a live shop yourself is one command in a Codespace.)* |
+| D1 | **Choose the outage, then accuse** | P0 | Pick what goes wrong and watch Pager take the call by itself. Then pick your own suspect; Pager shows what happened when a copy was broken that way. | Every choice was really run; date and real duration shown. *(What can be broken on the site was recorded for real. Breaking a live shop yourself is one command in a Codespace.)* |
 | D2 | **Incident screen** | P0 | Suspects, the two failures laid over each other, evidence, fixes with what each really did, approval, cost, record. | Every state in DESIGN §7; works without 3D; both themes, phone to wide. |
 | D3 | **Two failures compared** | P0 | The real failure and the copy's, piece by piece, with the score, the limit and the runner-up. | Drawn from the saved runs only. |
 | D4 | **Recorded incidents, live questions** | P0 | Always awake. Queries go to the recording and are answered from it. | Says "recorded" with the date; 95% of answers equal live. |
