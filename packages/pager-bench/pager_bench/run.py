@@ -237,6 +237,8 @@ def pack(out: Path):
     time.sleep(10)
     for kind in ("events", "pods", "deployments", "replicasets"):
         (out / f"{kind}.json").write_text(sh(f"kubectl get {kind} -o json"))
+    # Both stores go on writing while they run, and a file that changes under our hands spoils the copy. So they stop first.
+    sh("kubectl scale deploy/loki deploy/tempo --replicas=0 && kubectl wait --for=delete pod -l 'app in (loki, tempo)' --timeout=90s")
     sh(f"sudo tar -czf {out / 'metrics.tar.gz'} -C {DATA}/prometheus/snapshots {snap}")
     sh(f"sudo tar -czf {out / 'logs.tar.gz'} -C {DATA} loki && sudo tar -czf {out / 'traces.tar.gz'} -C {DATA} tempo && sudo chmod a+r {out}/*")
     say("packed:", sh(f"du -shc {out}/* | tr '\\n' ' '"))

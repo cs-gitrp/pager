@@ -20,18 +20,19 @@
 ## What every world must do
 
 1. **The opening, about ten seconds, plays by itself and then it is yours.** Calm (the thing at rest, beautiful) → it breaks, in the real recorded order → a healthy copy arrives → a wrong suspect is tried, and visibly isn't it → the right one is tried, and it is → it asks. A visitor may grab it at any moment and it answers at once.
-2. **Accuse.** The visitor picks any of the suspects and sees the copy fail that way and the comparison.
-3. **Grab time.** Drag through the minutes, both ways, at any speed. Everything on screen is a function of time and state, so it can run backwards.
-4. **One product screen** (`#incident`, reached by a movement from the opening, not a page load): the incident at the moment Pager asks *may I?* The world's object is a working part of it, not a picture in a box. It holds:
+2. **Choose the outage.** The visitor picks what goes wrong, in a customer's words, takes their hands off and watches Pager take the call. Two recorded outages exist today; the choice sits in the page and never reads "Break it". No night, no sleeper, no phone.
+3. **Accuse.** The visitor picks any of the suspects and sees the copy fail that way and the comparison.
+4. **Grab time.** Drag through the minutes, both ways, at any speed. Everything on screen is a function of time and state, so it can run backwards.
+5. **One product screen** (`#incident`, reached by a movement from the opening, not a page load): the incident at the moment Pager asks *may I?* The world's object is a working part of it, not a picture in a box. It holds:
    - what is wrong now and since when, in a customer's words, with the real numbers
    - the suspects, each with its verdict, how many signs were the same, and the run that says so. Three answers exist: *this was it*, *not this*, *can't tell*
    - the comparison sign by sign, exact enough for an expert: part, sign, when it began in the real one and in the copy, how big. **A mismatch always stands beside the match.**
    - the order in which parts went, and that the first to complain is not always the first to fail
    - the question *may I?* with what exactly would change, and two answers. Fixes have not been tried yet, so this part is a stand-in and says so in its small print
    - a quiet state (nothing wrong), reachable by a control, that you could leave open all day
-5. **Both themes**, unless the world has a real reason for one. Desktop first at 1440x900, also right at 1920, 820 and 390 wide.
-6. **Less motion:** a complete still version. **No WebGL:** the product screen still works.
-7. **60 frames a second on a GT 730** at 1440x900: few draw calls, small shadow maps, resolution drops before frames do, nothing drawn when nothing moves or the tab is hidden.
+6. **Both themes**, unless the world has a real reason for one. Desktop first at 1440x900, also right at 1920, 820 and 390 wide.
+7. **Less motion:** a complete still version. **No WebGL:** the product screen still works.
+8. **60 frames a second on a GT 730** at 1440x900: few draw calls, small shadow maps, resolution drops before frames do, nothing drawn when nothing moves or the tab is hidden.
 
 ## Truth
 
