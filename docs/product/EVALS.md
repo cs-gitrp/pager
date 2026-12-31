@@ -67,7 +67,7 @@ reported apart. The investigator runs once and its answer is used both ways, so 
 - *Voting:* three runs and a checker, so the gain can't be explained by more thinking.
 - **No AI at all:** the latest change · **every recent change tried on a copy** (if this does as well as Pager, the AI adds nothing on change-made outages, and we say so) · the strangest service · six known methods from RCAEval (BARO, RCD, CIRCA, MicroCause,
   TraceRCA, MicroRank).
-- **Models.** Main: one open model on Kaggle, chosen in step 5. Second: a free-tier model, a few incidents every night from phase 3 on. Strong: Claude Code on Chandan's own plan, at night, if its terms allow
+- **Models.** Main: one open model on Kaggle, chosen in step 5. Second: a free-tier model, a few incidents every night from phase 3 on. Strong: Claude Code on Chandan's own plan, a few by day, if its terms allow
   it (check in step 5). All get the same tools, knowledge and limits.
 - **What it costs in machines** (45 minutes a run until step 1 says better): recording 150 · suspects at most 2,250, fewer because equal experiments are run once · P3 and P4 600 · fixes 1,200 · copies left alone 150. At most 4,350 runs, 3,300 hours, a week with 20
   machines side by side, spread out. Free on a public repository.
@@ -122,7 +122,7 @@ investigators can be compared there; the proof can't run. On ORCA-bench we say p
 | When | What runs | Stops the change if |
 |---|---|---|
 | Every pull request | Unit, policy, rights, wrapped-tools and contract tests; 3 recorded proofs compared again | anything fails |
-| Every night | 20 open incidents from recordings; the second model's few | right answers fall below the usual range |
+| Every night, in GitHub Actions | 20 open incidents from recordings; the second model's few | right answers fall below the usual range |
 | Every week | 10 fresh incidents, 10 fresh proofs | a proof no longer repeats |
 | A new HolmesGPT version | Contract tests and 30 open incidents, before and after | tools can slip past our wrapper |
 | Load (phase 10) | 1,000 alerts a minute; 50 incidents at once; workers killed halfway | an action runs twice, or an urgent one waits |
