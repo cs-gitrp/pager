@@ -13,5 +13,5 @@ playwright-report/
 # Pictures of other people's sites, for our own study only
 docs/design-research/frames/
 
-# For Chandan only: interview notes, the start prompt, the design brief
+# Working notes that are not part of the project
 private/

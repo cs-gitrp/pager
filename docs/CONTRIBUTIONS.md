@@ -1,7 +1,7 @@
 # Pager: CONTRIBUTIONS.md (design of the "theirs vs mine" ledger)
 
 This file is the design. In the repo it becomes `docs/CONTRIBUTIONS.md`, kept current with every release, linked from
-the README's first screen. Its job: anyone (recruiter, interviewer, HolmesGPT maintainer) can see in two minutes what
+the README's first screen. Its job: anyone (a visitor, an engineer, a HolmesGPT maintainer) can see in two minutes what
 came from whom, and check it in git.
 
 ## Rules
@@ -56,9 +56,3 @@ came from whom, and check it in git.
 ## How this was built
 Built with Claude as a pair programmer. Every design decision and every line is understood and maintained by Chandan.
 ```
-
-## Resume and interview lines (only once true)
-
-- "Built Pager, which checks an AI's diagnosis of an outage by breaking a copy the same way. On N unseen kinds of failure it cut the wrong causes stated by HolmesGPT (CNCF)
-  from X% to Y%; the test itself passed a wrong cause Z% of the time." *(numbers only from the exam)*
-- "Contributor to HolmesGPT (CNCF sandbox): N merged PRs (Prometheus/Loki tooling fixes, eval scenarios, ...)."
