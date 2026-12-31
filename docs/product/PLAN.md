@@ -5,10 +5,13 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 
 ## 0. The unknowns (nothing else is worth building before step 2 passes)
 
-- [ ] **1. The shop runs.** Astronomy Shop, Prometheus, Loki, Tempo in a Codespace. *Proof:* it sells; memory, disk (runners have only 14 GB), start time and minutes per run written down.
-- [ ] **2. Does it fail the same way twice?** *The question the project stands on.* Six faults: a buggy release, a blocked link, a memory limit too low, a slow database, and **two different troubles in one service** (the hard part). Each on 3 fresh copies, same strength, other
+- [x] **1. The shop runs.** Astronomy Shop, Prometheus, Loki, Tempo in a Codespace. *Proof:* it sells; memory, disk (runners have only 14 GB), start time and minutes per run written down.
+  **Done 31 Dec 2026**, on GitHub's free 16 GB machines, over the 24 counted runs: it sells to 90 visitors; memory peaks at 4.5 to 5.1 GB; 10 GB of disk taken, 98 GB still free; recording starts 7 to 8 minutes after the machine does, 4 of them warming up; 30 to 34 minutes per run; one recording is 87 to 141 MB.
+- [x] **2. Does it fail the same way twice?** *The question the project stands on.* Six faults: a buggy release, a blocked link, a memory limit too low, a slow database, and **two different troubles in one service** (the hard part). Each on 3 fresh copies, same strength, other
   traffic seed, plus 3 copies left alone: 21 runs. Measure: the simple first pattern in TRD §9.0. *Proof:* two copies with the same fault look more alike than two with different faults in at least 9 of 10 comparisons, more than shuffled labels ever reach; the ones left alone stay
   calm. Two rounds of improvement allowed. If it still fails, stop and follow REDTEAM §1, killer 1.
+  **Passed 31 Dec 2026** ([REPEAT.md](../proof/REPEAT.md#results)): 0.958 against a mark of 0.90, best shuffle 0.807, copies left alone calm. **Missed:** the two troubles in one service (0.796), so there Pager says *can't tell* for now. Naming the parts that moved already gives 0.905, so nothing
+  is claimed yet for the finer measure. 24 runs, not 21: three harmless releases were added as a control.
   *Where:* public GitHub machines (16 GB, free). **Chandan said yes to a public repository on 30 Dec 2026.** Make it public when this step starts: `private/` stays out, scan for secrets first.
 - [ ] **3. Record and play back** (B2). One incident in a folder; Prometheus, Loki and Tempo answer from it as plain programs, no Docker, and so does a **read-only Kubernetes** (`kube-apiserver` and `etcd` as plain programs, filled from the recording, with events and rollout
   history), because investigators ask it too. "Now" is always the end of the recording, set by our wrapper. *Proof:* 95% of 500 questions get the live answer: same lines and series, numbers within 1%.

@@ -1,0 +1,2080 @@
+{
+ "verdict": "passed",
+ "marks": {
+  "1 same closer than different": true,
+  "2 above every shuffle": true,
+  "3 left alone stays calm": true
+ },
+ "score": 0.9580246913580247,
+ "mark": 0.9,
+ "names_only": 0.9045267489711935,
+ "worst_without_one_run": [
+  "payment-link-3",
+  0.9510416666666667
+ ],
+ "shuffled_best": 0.8074074074074075,
+ "shuffled_reached": 0,
+ "shuffles": 10000,
+ "near_pairs": {
+  "same service (quote)": {
+   "score": 0.7962962962962963,
+   "names_only": 0.6111111111111112
+  },
+  "same victims (payment)": {
+   "score": 1.0,
+   "names_only": 0.9444444444444444
+  }
+ },
+ "hard_pair_passed": false,
+ "left_alone": {
+  "stray": {
+   "none-1": [],
+   "none-2": [],
+   "none-3": []
+  },
+  "ok": true
+ },
+ "harmless_release": {
+  "stray": {
+   "quote-same-1": [],
+   "quote-same-2": [],
+   "quote-same-3": []
+  },
+  "ok": true
+ },
+ "customers_noticed": {
+  "database-slow-1": true,
+  "database-slow-2": true,
+  "database-slow-3": true,
+  "payment-link-1": true,
+  "payment-link-2": true,
+  "payment-link-3": true,
+  "payment-release-1": true,
+  "payment-release-2": true,
+  "payment-release-3": true,
+  "quote-cpu-1": true,
+  "quote-cpu-2": true,
+  "quote-cpu-3": true,
+  "quote-release-1": true,
+  "quote-release-2": true,
+  "quote-release-3": true,
+  "recommendation-memory-1": true,
+  "recommendation-memory-2": true,
+  "recommendation-memory-3": true
+ },
+ "distances": [
+  [
+   "database-slow-1",
+   "database-slow-2",
+   0.3018
+  ],
+  [
+   "database-slow-1",
+   "database-slow-3",
+   0.3069
+  ],
+  [
+   "database-slow-1",
+   "payment-link-1",
+   1.0
+  ],
+  [
+   "database-slow-1",
+   "payment-link-2",
+   1.0
+  ],
+  [
+   "database-slow-1",
+   "payment-link-3",
+   1.0
+  ],
+  [
+   "database-slow-1",
+   "payment-release-1",
+   1.0
+  ],
+  [
+   "database-slow-1",
+   "payment-release-2",
+   1.0
+  ],
+  [
+   "database-slow-1",
+   "payment-release-3",
+   1.0
+  ],
+  [
+   "database-slow-1",
+   "quote-cpu-1",
+   0.9244
+  ],
+  [
+   "database-slow-1",
+   "quote-cpu-2",
+   0.9198
+  ],
+  [
+   "database-slow-1",
+   "quote-cpu-3",
+   0.9211
+  ],
+  [
+   "database-slow-1",
+   "quote-release-1",
+   0.9266
+  ],
+  [
+   "database-slow-1",
+   "quote-release-2",
+   0.9606
+  ],
+  [
+   "database-slow-1",
+   "quote-release-3",
+   0.933
+  ],
+  [
+   "database-slow-1",
+   "recommendation-memory-1",
+   0.9167
+  ],
+  [
+   "database-slow-1",
+   "recommendation-memory-2",
+   1.0
+  ],
+  [
+   "database-slow-1",
+   "recommendation-memory-3",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "database-slow-3",
+   0.2955
+  ],
+  [
+   "database-slow-2",
+   "payment-link-1",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "payment-link-2",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "payment-link-3",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "payment-release-1",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "payment-release-2",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "payment-release-3",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "quote-cpu-1",
+   0.9134
+  ],
+  [
+   "database-slow-2",
+   "quote-cpu-2",
+   0.9076
+  ],
+  [
+   "database-slow-2",
+   "quote-cpu-3",
+   0.9118
+  ],
+  [
+   "database-slow-2",
+   "quote-release-1",
+   0.9164
+  ],
+  [
+   "database-slow-2",
+   "quote-release-2",
+   0.9537
+  ],
+  [
+   "database-slow-2",
+   "quote-release-3",
+   0.9229
+  ],
+  [
+   "database-slow-2",
+   "recommendation-memory-1",
+   0.9
+  ],
+  [
+   "database-slow-2",
+   "recommendation-memory-2",
+   1.0
+  ],
+  [
+   "database-slow-2",
+   "recommendation-memory-3",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "payment-link-1",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "payment-link-2",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "payment-link-3",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "payment-release-1",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "payment-release-2",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "payment-release-3",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "quote-cpu-1",
+   0.9227
+  ],
+  [
+   "database-slow-3",
+   "quote-cpu-2",
+   0.918
+  ],
+  [
+   "database-slow-3",
+   "quote-cpu-3",
+   0.9211
+  ],
+  [
+   "database-slow-3",
+   "quote-release-1",
+   0.925
+  ],
+  [
+   "database-slow-3",
+   "quote-release-2",
+   0.959
+  ],
+  [
+   "database-slow-3",
+   "quote-release-3",
+   0.9313
+  ],
+  [
+   "database-slow-3",
+   "recommendation-memory-1",
+   0.9167
+  ],
+  [
+   "database-slow-3",
+   "recommendation-memory-2",
+   1.0
+  ],
+  [
+   "database-slow-3",
+   "recommendation-memory-3",
+   1.0
+  ],
+  [
+   "payment-link-1",
+   "payment-link-2",
+   0.2002
+  ],
+  [
+   "payment-link-1",
+   "payment-link-3",
+   0.2029
+  ],
+  [
+   "payment-link-1",
+   "payment-release-1",
+   0.9583
+  ],
+  [
+   "payment-link-1",
+   "payment-release-2",
+   0.9167
+  ],
+  [
+   "payment-link-1",
+   "payment-release-3",
+   0.9583
+  ],
+  [
+   "payment-link-1",
+   "quote-cpu-1",
+   0.5034
+  ],
+  [
+   "payment-link-1",
+   "quote-cpu-2",
+   0.5079
+  ],
+  [
+   "payment-link-1",
+   "quote-cpu-3",
+   0.4689
+  ],
+  [
+   "payment-link-1",
+   "quote-release-1",
+   0.5326
+  ],
+  [
+   "payment-link-1",
+   "quote-release-2",
+   0.5029
+  ],
+  [
+   "payment-link-1",
+   "quote-release-3",
+   0.5033
+  ],
+  [
+   "payment-link-1",
+   "recommendation-memory-1",
+   0.8757
+  ],
+  [
+   "payment-link-1",
+   "recommendation-memory-2",
+   0.7573
+  ],
+  [
+   "payment-link-1",
+   "recommendation-memory-3",
+   0.7863
+  ],
+  [
+   "payment-link-2",
+   "payment-link-3",
+   0.0064
+  ],
+  [
+   "payment-link-2",
+   "payment-release-1",
+   0.95
+  ],
+  [
+   "payment-link-2",
+   "payment-release-2",
+   0.9
+  ],
+  [
+   "payment-link-2",
+   "payment-release-3",
+   0.95
+  ],
+  [
+   "payment-link-2",
+   "quote-cpu-1",
+   0.5036
+  ],
+  [
+   "payment-link-2",
+   "quote-cpu-2",
+   0.5083
+  ],
+  [
+   "payment-link-2",
+   "quote-cpu-3",
+   0.4702
+  ],
+  [
+   "payment-link-2",
+   "quote-release-1",
+   0.5315
+  ],
+  [
+   "payment-link-2",
+   "quote-release-2",
+   0.5031
+  ],
+  [
+   "payment-link-2",
+   "quote-release-3",
+   0.5038
+  ],
+  [
+   "payment-link-2",
+   "recommendation-memory-1",
+   0.876
+  ],
+  [
+   "payment-link-2",
+   "recommendation-memory-2",
+   0.8608
+  ],
+  [
+   "payment-link-2",
+   "recommendation-memory-3",
+   0.8601
+  ],
+  [
+   "payment-link-3",
+   "payment-release-1",
+   0.95
+  ],
+  [
+   "payment-link-3",
+   "payment-release-2",
+   0.9
+  ],
+  [
+   "payment-link-3",
+   "payment-release-3",
+   0.95
+  ],
+  [
+   "payment-link-3",
+   "quote-cpu-1",
+   0.5055
+  ],
+  [
+   "payment-link-3",
+   "quote-cpu-2",
+   0.5078
+  ],
+  [
+   "payment-link-3",
+   "quote-cpu-3",
+   0.473
+  ],
+  [
+   "payment-link-3",
+   "quote-release-1",
+   0.5304
+  ],
+  [
+   "payment-link-3",
+   "quote-release-2",
+   0.5049
+  ],
+  [
+   "payment-link-3",
+   "quote-release-3",
+   0.5045
+  ],
+  [
+   "payment-link-3",
+   "recommendation-memory-1",
+   0.8762
+  ],
+  [
+   "payment-link-3",
+   "recommendation-memory-2",
+   0.8611
+  ],
+  [
+   "payment-link-3",
+   "recommendation-memory-3",
+   0.8604
+  ],
+  [
+   "payment-release-1",
+   "payment-release-2",
+   0.504
+  ],
+  [
+   "payment-release-1",
+   "payment-release-3",
+   0.0375
+  ],
+  [
+   "payment-release-1",
+   "quote-cpu-1",
+   0.9706
+  ],
+  [
+   "payment-release-1",
+   "quote-cpu-2",
+   0.9688
+  ],
+  [
+   "payment-release-1",
+   "quote-cpu-3",
+   0.9688
+  ],
+  [
+   "payment-release-1",
+   "quote-release-1",
+   0.9722
+  ],
+  [
+   "payment-release-1",
+   "quote-release-2",
+   0.9706
+  ],
+  [
+   "payment-release-1",
+   "quote-release-3",
+   0.9706
+  ],
+  [
+   "payment-release-1",
+   "recommendation-memory-1",
+   1.0
+  ],
+  [
+   "payment-release-1",
+   "recommendation-memory-2",
+   1.0
+  ],
+  [
+   "payment-release-1",
+   "recommendation-memory-3",
+   1.0
+  ],
+  [
+   "payment-release-2",
+   "payment-release-3",
+   0.5147
+  ],
+  [
+   "payment-release-2",
+   "quote-cpu-1",
+   0.9412
+  ],
+  [
+   "payment-release-2",
+   "quote-cpu-2",
+   0.9375
+  ],
+  [
+   "payment-release-2",
+   "quote-cpu-3",
+   0.9375
+  ],
+  [
+   "payment-release-2",
+   "quote-release-1",
+   0.9444
+  ],
+  [
+   "payment-release-2",
+   "quote-release-2",
+   0.9412
+  ],
+  [
+   "payment-release-2",
+   "quote-release-3",
+   0.9412
+  ],
+  [
+   "payment-release-2",
+   "recommendation-memory-1",
+   1.0
+  ],
+  [
+   "payment-release-2",
+   "recommendation-memory-2",
+   1.0
+  ],
+  [
+   "payment-release-2",
+   "recommendation-memory-3",
+   1.0
+  ],
+  [
+   "payment-release-3",
+   "quote-cpu-1",
+   0.9706
+  ],
+  [
+   "payment-release-3",
+   "quote-cpu-2",
+   0.9688
+  ],
+  [
+   "payment-release-3",
+   "quote-cpu-3",
+   0.9688
+  ],
+  [
+   "payment-release-3",
+   "quote-release-1",
+   0.9722
+  ],
+  [
+   "payment-release-3",
+   "quote-release-2",
+   0.9706
+  ],
+  [
+   "payment-release-3",
+   "quote-release-3",
+   0.9706
+  ],
+  [
+   "payment-release-3",
+   "recommendation-memory-1",
+   1.0
+  ],
+  [
+   "payment-release-3",
+   "recommendation-memory-2",
+   1.0
+  ],
+  [
+   "payment-release-3",
+   "recommendation-memory-3",
+   1.0
+  ],
+  [
+   "quote-cpu-1",
+   "quote-cpu-2",
+   0.2226
+  ],
+  [
+   "quote-cpu-1",
+   "quote-cpu-3",
+   0.191
+  ],
+  [
+   "quote-cpu-1",
+   "quote-release-1",
+   0.0897
+  ],
+  [
+   "quote-cpu-1",
+   "quote-release-2",
+   0.2184
+  ],
+  [
+   "quote-cpu-1",
+   "quote-release-3",
+   0.1595
+  ],
+  [
+   "quote-cpu-1",
+   "recommendation-memory-1",
+   0.8283
+  ],
+  [
+   "quote-cpu-1",
+   "recommendation-memory-2",
+   0.8976
+  ],
+  [
+   "quote-cpu-1",
+   "recommendation-memory-3",
+   0.8971
+  ],
+  [
+   "quote-cpu-2",
+   "quote-cpu-3",
+   0.1011
+  ],
+  [
+   "quote-cpu-2",
+   "quote-release-1",
+   0.2629
+  ],
+  [
+   "quote-cpu-2",
+   "quote-release-2",
+   0.2848
+  ],
+  [
+   "quote-cpu-2",
+   "quote-release-3",
+   0.229
+  ],
+  [
+   "quote-cpu-2",
+   "recommendation-memory-1",
+   0.8193
+  ],
+  [
+   "quote-cpu-2",
+   "recommendation-memory-2",
+   0.8918
+  ],
+  [
+   "quote-cpu-2",
+   "recommendation-memory-3",
+   0.8913
+  ],
+  [
+   "quote-cpu-3",
+   "quote-release-1",
+   0.2459
+  ],
+  [
+   "quote-cpu-3",
+   "quote-release-2",
+   0.2785
+  ],
+  [
+   "quote-cpu-3",
+   "quote-release-3",
+   0.2111
+  ],
+  [
+   "quote-cpu-3",
+   "recommendation-memory-1",
+   0.8136
+  ],
+  [
+   "quote-cpu-3",
+   "recommendation-memory-2",
+   0.8914
+  ],
+  [
+   "quote-cpu-3",
+   "recommendation-memory-3",
+   0.8909
+  ],
+  [
+   "quote-release-1",
+   "quote-release-2",
+   0.1601
+  ],
+  [
+   "quote-release-1",
+   "quote-release-3",
+   0.083
+  ],
+  [
+   "quote-release-1",
+   "recommendation-memory-1",
+   0.8382
+  ],
+  [
+   "quote-release-1",
+   "recommendation-memory-2",
+   0.9026
+  ],
+  [
+   "quote-release-1",
+   "recommendation-memory-3",
+   0.9021
+  ],
+  [
+   "quote-release-2",
+   "quote-release-3",
+   0.1872
+  ],
+  [
+   "quote-release-2",
+   "recommendation-memory-1",
+   0.885
+  ],
+  [
+   "quote-release-2",
+   "recommendation-memory-2",
+   0.8977
+  ],
+  [
+   "quote-release-2",
+   "recommendation-memory-3",
+   0.8972
+  ],
+  [
+   "quote-release-3",
+   "recommendation-memory-1",
+   0.84
+  ],
+  [
+   "quote-release-3",
+   "recommendation-memory-2",
+   0.8973
+  ],
+  [
+   "quote-release-3",
+   "recommendation-memory-3",
+   0.8968
+  ],
+  [
+   "recommendation-memory-1",
+   "recommendation-memory-2",
+   0.3177
+  ],
+  [
+   "recommendation-memory-1",
+   "recommendation-memory-3",
+   0.3206
+  ],
+  [
+   "recommendation-memory-2",
+   "recommendation-memory-3",
+   0.063
+  ]
+ ],
+ "patterns": {
+  "database-slow-1": [
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 4.863806114503149,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.217666177408546,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.15103297649778,
+    "onset": 0
+   },
+   {
+    "service": "product-catalog",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.910547458640679,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.671901175368255,
+    "onset": 0
+   },
+   {
+    "service": "accounting",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.8706622419684962,
+    "onset": 1
+   },
+   {
+    "service": "astronomy-db",
+    "signal": "restarts",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 3
+   }
+  ],
+  "database-slow-2": [
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 4.984529631858871,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.348311784819709,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.299034251041809,
+    "onset": 0
+   },
+   {
+    "service": "product-catalog",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 6.174838217310735,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.658760450699461,
+    "onset": 0
+   }
+  ],
+  "database-slow-3": [
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 4.876961265408903,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.312674396138558,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.259789406725892,
+    "onset": 0
+   },
+   {
+    "service": "product-catalog",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.994042461572918,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 5.704575529933715,
+    "onset": 0
+   },
+   {
+    "service": "astronomy-db",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.22792423860855848,
+    "onset": 2
+   },
+   {
+    "service": "astronomy-db",
+    "signal": "restarts",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 7
+   }
+  ],
+  "none-1": [],
+  "none-2": [],
+  "none-3": [],
+  "payment-link-1": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.087494901496363,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 1.2856165571305571,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.087462841606561,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.101470029691359,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.0593460046294787,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.6255555679987914,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.056221544182498626,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.087494901496363,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.972001653953416,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.6270927986032344,
+    "onset": 1
+   }
+  ],
+  "payment-link-2": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.129201555864198,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.087201483359764,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.115493247542948,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.057665383574169754,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.053807995894417496,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.1292175859872104,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 1.028323824072987,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.8529246739403109,
+    "onset": 1
+   }
+  ],
+  "payment-link-3": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.156441477642177,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.142957953842043,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.142941924075252,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.054769552820586855,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05285453597497393,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.115477217419936,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 1.156754630466911,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.9218108752907894,
+    "onset": 1
+   }
+  ],
+  "payment-release-1": [
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.3333333333333333,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.3335526315789473,
+    "onset": 0
+   }
+  ],
+  "payment-release-2": [
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.32807881773399017,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7756818911867289,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.3226190476190476,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.8502198590705463,
+    "onset": 7
+   }
+  ],
+  "payment-release-3": [
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.30393442622950817,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.28801843317972353,
+    "onset": 0
+   }
+  ],
+  "quote-cpu-1": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.0297633735170635,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.62867545708228,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.087185453236752,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.029446844526785,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05478877208458918,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.155334883820903,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.053459501912796734,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.13893173516591,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.0,
+    "onset": 0
+   },
+   {
+    "service": "quote",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7567128188646235,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.61654884377899,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 1.0412302910900002,
+    "onset": 0
+   },
+   {
+    "service": "currency",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7610529757594264,
+    "onset": 1
+   },
+   {
+    "service": "shipping",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.2504194579340364,
+    "onset": 1
+   }
+  ],
+  "quote-cpu-2": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 5.984173399364955,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.619427059807753,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 5.984157369598163,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.984157369598163,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05483882245996784,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.134815393445503,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05569918418936,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.086043437222802,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 5.998730542427921,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.61654884377899,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.2156051452651102,
+    "onset": 2
+   },
+   {
+    "service": "shipping",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.23094772888787674,
+    "onset": 3
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 1.2368108705837701,
+    "onset": 5
+   }
+  ],
+  "quote-cpu-3": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.029462874649796,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.699397753258811,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.073178265151954,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.014873671697027,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05960779220505097,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.44523721466876,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05800856104723508,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.352861717228588,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.087462841250339,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.34004435488731133,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.61654884377899,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.9999839698769879,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.2128692013861304,
+    "onset": 7
+   }
+  ],
+  "quote-release-1": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.142957953842043,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.602600621464928,
+    "onset": 0
+   },
+   {
+    "service": "currency",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7402291031789501,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.12921758563099,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.12921758563099,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05641488446282032,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.10883753090155,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05460475318045928,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.007506567775334,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.101470029335138,
+    "onset": 0
+   },
+   {
+    "service": "quote",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 7.6176224798276575,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.61654884377899,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 1.1295307384557227,
+    "onset": 0
+   },
+   {
+    "service": "quote",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7141480261061215,
+    "onset": 2
+   },
+   {
+    "service": "shipping",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.22992093369070332,
+    "onset": 2
+   }
+  ],
+  "quote-release-2": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.058605092322196,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.027978134928908,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.029446844526785,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.073178265151954,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.054471150381817594,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.052118541767262196,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.0437314206251695,
+    "onset": 0
+   },
+   {
+    "service": "quote",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 7.566601215246912,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.61654884377899,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 1.042327543759653,
+    "onset": 0
+   },
+   {
+    "service": "currency",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7261282831722964,
+    "onset": 3
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 7.6325335151897225,
+    "onset": 4
+   },
+   {
+    "service": "shipping",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.2386651413371368,
+    "onset": 4
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 7.613949332928143,
+    "onset": 5
+   }
+  ],
+  "quote-release-3": [
+   {
+    "service": "accounting",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.014857641930234,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "checkout",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.580501667423635,
+    "onset": 0
+   },
+   {
+    "service": "email",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.044304486457019,
+    "onset": 0
+   },
+   {
+    "service": "fraud-detection",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 7.073162235385163,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05898538106330313,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.103692219398695,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.05565234223770809,
+    "onset": 0
+   },
+   {
+    "service": "payment",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.073162235385163,
+    "onset": 0
+   },
+   {
+    "service": "quote",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 7.538623012259905,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "errors",
+    "direction": 1,
+    "size": 1.0,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.61654884377899,
+    "onset": 0
+   },
+   {
+    "service": "shipping",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 1.1200056369863391,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 8.019995413731582,
+    "onset": 2
+   },
+   {
+    "service": "shipping",
+    "signal": "memory",
+    "direction": 1,
+    "size": 0.2593197827885714,
+    "onset": 2
+   },
+   {
+    "service": "quote",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.9032372339428507,
+    "onset": 3
+   }
+  ],
+  "quote-same-1": [],
+  "quote-same-2": [],
+  "quote-same-3": [],
+  "recommendation-memory-1": [
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.396470823160376,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.08693073743306347,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": 1,
+    "size": 9.725444022049915,
+    "onset": 0
+   },
+   {
+    "service": "product-catalog",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7685651183853563,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "restarts",
+    "direction": 1,
+    "size": 2.807354922057604,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.554552567503668,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.08790744693074777,
+    "onset": 2
+   }
+  ],
+  "recommendation-memory-2": [
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.08480391633914414,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.0784369658891216,
+    "onset": 0
+   },
+   {
+    "service": "product-catalog",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7329203769838877,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "restarts",
+    "direction": 1,
+    "size": 2.807354922057604,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.594104383122279,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.8067178839688882,
+    "onset": 3
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.774921936807484,
+    "onset": 3
+   }
+  ],
+  "recommendation-memory-3": [
+   {
+    "service": "frontend",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.07840978697392509,
+    "onset": 0
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "errors",
+    "direction": 1,
+    "size": 0.07493333803068103,
+    "onset": 0
+   },
+   {
+    "service": "product-catalog",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 0.7478522660938811,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "restarts",
+    "direction": 1,
+    "size": 2.807354922057604,
+    "onset": 0
+   },
+   {
+    "service": "recommendation",
+    "signal": "traffic",
+    "direction": -1,
+    "size": 6.672147953957908,
+    "onset": 0
+   },
+   {
+    "service": "frontend",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.851008478950456,
+    "onset": 5
+   },
+   {
+    "service": "frontend-proxy",
+    "signal": "slowness",
+    "direction": -1,
+    "size": 0.8263287157550894,
+    "onset": 5
+   }
+  ]
+ }
+}

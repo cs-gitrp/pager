@@ -5,7 +5,8 @@
 When something breaks, the alert wakes Pager. It investigates by itself, then breaks a healthy copy the same way to see if it was right. If the copy fails exactly like the real system, that was the
 cause. If it doesn't, Pager was wrong and looks further. It tries the fixes on the copy, and comes to a person once, with the fix that worked. *Break it twice, fix it once.*
 
-> 30 Dec 2026: this repository holds the plan. Nothing is built yet and there are no results.
+> **31 Dec 2026: the first result, and no product yet.** The question it all stands on, *does the same fault fail the same way twice?*, was tested on 24 fresh copies of a shop, with the marks written down first. It passed: two copies with the same fault looked
+> more alike than two with different faults in 95.8% of comparisons (mark: 90%). It missed on two different troubles in the same service (79.6%), and just knowing which parts moved gives 90.5%. [All of it](docs/proof/REPEAT.md#results).
 
 ## Whose work is what
 

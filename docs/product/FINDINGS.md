@@ -59,3 +59,17 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **Why:** checked: it handles one request at a time, and the queue forms before its clock starts.
 - **What changed:** where the fault must show is the caller. For the proof later: the service that looks innocent can be the cause, and its caller the first to complain.
 - **Pass bar affected:** none.
+
+### F-0006 · 31 Dec 2026 · The same fault does fail the same way twice, but knowing the names is nearly as good
+- **What happened:** step 2 passed: 0.958 against a mark of 0.90, best of 10,000 shuffles 0.807, copies left alone without a stray sign. Two troubles in one service: 0.796, missed. Comparing only *which* parts moved gives 0.905 ([results](../../results/step2/repeat.json)).
+- **Expected:** a pass, and a miss on the hard pair. We had written both down before.
+- **Why:** checked: 78 of the 102 lost comparisons are the two quote faults, which stop the same orders; one sign of about sixteen tells them apart and weighs no more than the rest.
+- **What changed:** nothing in the test. Pager says *can't tell* between those two until a better pattern passes on new copies. No claim is made for the finer measure from the whole score.
+- **Pass bar affected:** none moved. Step 2's three marks passed; the hard pair missed its own.
+
+### F-0007 · 31 Dec 2026 · Our order of events is nearly empty
+- **What happened:** 144 of 172 signs begin in the first minute after the fault. *Who went first* can't be read at one-minute steps.
+- **Expected:** a visible chain, from the cause outwards.
+- **Why:** checked: a shop this small passes a fault on within seconds.
+- **What changed:** nothing yet. The recordings hold 15-second readings and every trace, so the order can be measured finer. Until then no page may say that the order proved anything.
+- **Pass bar affected:** none.

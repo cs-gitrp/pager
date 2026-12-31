@@ -83,4 +83,31 @@ All of this was changed on 31 Dec 2026, after the first draft and trials and bef
 
 ## Results
 
-None yet.
+**Passed, 31 Dec 2026, in the first round.** All 24 runs finished, none was repeated and nothing was changed. Everything below is in [`results/step2/repeat.json`](../../results/step2/repeat.json), from
+[run 52934296385](https://github.com/cs-gitrp/pager/actions/runs/52934296385) at the frozen version (`step2-frozen`). Judged again on another computer from the recorded minutes: the same to 14 decimals.
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| 1. Same fault closer than different faults | 0.90 | **0.958** (2,328 of 2,430 comparisons) | passed |
+| 2. Above every shuffle of the labels | the best of 10,000 | 0.958 against 0.807 | passed |
+| 3. Copies left alone stay calm | 2 stray cells at most, none at the customers | **0** in three copies | passed |
+
+| Reported beside it | Got | What it means |
+|---|---|---|
+| Hard pair, two troubles in quote | **0.796**, below 0.90 | **Missed, as we expected.** Pager answers *can't tell* between these two until a better pattern passes on new copies |
+| Release of payment against blocked line to payment | 1.00 | Same victims, told apart every time. Names alone: 0.94 |
+| The lazy measure, names only | **0.905** | It reaches 0.9 too. So, as written before: the faults do repeat, but the whole score proves nothing for the finer measure |
+| Harmless releases | 0 stray cells in three copies | A new pod isn't mistaken for a fault |
+| Any one run left out | 0.951 at worst | It doesn't hang on one run |
+| Faults the customers noticed | 18 of 18 | |
+
+**Where the 102 lost comparisons went:** 78 to pairs of the two quote faults, which look alike; 24 to the blocked line and a quote fault, because both stop every order.
+
+**What the numbers also show, found afterwards and not part of the test:**
+
+- **Our order of events is nearly empty.** 144 of 172 signs begin in the very first minute, so *which part went first* hardly counted. What was compared is what moved, which way, and how much. The recordings also hold 15-second readings; a finer clock comes with the next pattern.
+- **A failure with few signs is fragile.** The bad payment release moves only two things. In copy 2 two weaker ones crossed the line as well (fewer order emails, fewer fraud checks), and that alone made it look half different from its twins.
+- **One fault, two courses.** Under the slow database, the database restarted by itself in two copies of three. With too little memory for suggestions, the slowest pages took up to 56 seconds in the first three minutes of one copy; in the other two they stayed as quick as before.
+- **Only one sign separates the hard pair:** quote is slow by its own clock after the bad release, and never when it is starved. One sign in about sixteen, and the measure gives it no more weight than any other.
+
+**What follows.** The plan goes on. The hard pair is work for steps 21 and 23.
