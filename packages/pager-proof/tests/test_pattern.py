@@ -31,7 +31,7 @@ def full(**changed):
 
 
 def ask(runs, shuffles=100):
-    return judge(runs, shuffles=shuffles, target=TARGET)
+    return judge(runs, shuffles=shuffles, target=TARGET, controls=("none",))
 
 
 class Pattern(unittest.TestCase):
@@ -115,7 +115,7 @@ class Judge(unittest.TestCase):
     def test_fails_when_nothing_repeats(self):
         """Labels that say nothing about what happened must not pass."""
         mixed = {f: [(f"{f}-{s}", f, fake_run("abc"[s], s)[2]) for s in range(3)] for f in "abc"}
-        r = judge(full(**mixed), shuffles=300, target=dict.fromkeys("abc", "frontend"))
+        r = judge(full(**mixed), shuffles=300, target=dict.fromkeys("abc", "frontend"), controls=("none",))
         self.assertEqual(r["verdict"], "failed", r)
 
     def test_a_noisy_calm_copy_fails_it(self):
@@ -131,7 +131,9 @@ class Judge(unittest.TestCase):
         for lost in ("a", "none"):
             r = ask(full(**{lost: [fake_run(lost, 0), fake_run(lost, 1)]}))
             self.assertEqual((r["verdict"], len(r["void"])), ("void", 1))
+            self.assertNotIn("score", r)
         self.assertEqual(ask([])["verdict"], "void")
+        self.assertIn("quote-same: 0 runs, not 3", judge(full(), shuffles=1, target=TARGET)["void"])
 
     def test_a_fault_that_does_nothing_is_void(self):
         r = ask(full(c=[(f"c-{s}", "c", {}) for s in range(3)]))

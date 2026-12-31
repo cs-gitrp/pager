@@ -21,18 +21,19 @@ We break fresh copies of the shop in six ways, three copies each, and leave thre
 | `quote-same` | A release of quote that changes nothing | touched, not broken |
 
 Each run is a fresh machine: 4 minutes to warm up, 10 calm, then the fault, 12 of trouble. Same strength every time, other traffic every time (its own seed, 90 visitors). Strengths are set on trials and a rehearsal that don't count, so that each fault bites.
-The rehearsal has one copy of each fault, so nobody can have seen how alike two of them come out.
+The rehearsal has one copy of each fault at its final strength. Only the release of payment was rehearsed twice, the second time to test how a run is packed; those two were not compared.
 
-**Runs that go wrong.** A run that stops before its measurements are saved (the shop never sold, or more than 2 minutes have no measurement) is started again with the same seed. A run that finished is never started again. The verdict is *void*, not passed, unless there are exactly three finished
-runs of every fault and three left alone, and every broken run shows its fault where it must: in the service it was aimed at, or in its caller where that service can't see its own trouble. The database reports no calls, so there it is `product-catalog`, which reads from it. A quote service short of processor answers quickly once it gets to a call; the queue
-forms outside it, so there it is `shipping`. For the blocked link it is `checkout`.
+**Runs that go wrong.**
+- A run that stops before its measurements are saved (the shop never sold, or more than 2 minutes have no measurement) is started again with the same seed. A run that finished is never started again.
+- The verdict is *void*, and no score is given, unless there are exactly three finished runs of all eight kinds, and every broken run shows its fault where it must: in the service it was aimed at, or in its caller where that service can't see its own trouble. The database reports no calls, so there it is `product-catalog`, which reads from it. A quote service short of processor answers quickly once it gets to a call; the queue forms outside it, so there it is `shipping`. For the blocked link it is `checkout`.
+- **What a void costs.** If runs are missing, only those are run. If a fault didn't show where it must, its strength may be changed, but that uses up one of the two rounds of improvement, and all 24 are run again. Every void is written down here.
 
 ## The measure
 
 The simple first pattern of [TRD](../product/TRD.md) §9.0, exactly as in `packages/pager-proof/pager_proof/pattern.py`. Per service, minute by minute: share of calls that fail, slowness, traffic, memory, restarts. Only the shop's own 18 parts; not our measuring tools.
 
 - **It moved** if it is 4 spreads or more from its own calm level, two minutes in a row (a restart: one minute). The calm level is the median of the 10 calm minutes. The spread is never taken smaller than 1 in 100 calls for errors, a tenth for slowness and traffic, 4% for memory.
-- **Slowness** is the time under which 95 of 100 calls stay, if the service gets 100 calls a minute or more; 75 of 100 from 20 calls; the middle one from 10; below that, none. So at least five calls a minute always lie beyond it. Everything under 10 ms counts as 10 ms.
+- **Slowness** is the time under which 95 of 100 calls stay, if the service gets 100 calls a minute or more; 75 of 100 from 20 calls; the middle one from 10; below that, none. So in a usual calm minute at least five calls lie beyond it. Everything under 10 ms counts as 10 ms.
 - **Memory** counts only when it grows. Less memory means that a fresh pod took over.
 - **A cell** holds direction, size and first minute. Size is how far from normal it is in a typical bad minute: share of calls for errors, doublings for the rest.
 - **The distance** between two failures is the average difference over all cells that moved in either, plus the share of service pairs that broke in the opposite order. Half of a cell's difference is size (entirely different at half of all calls, or 8 times), half is time
@@ -52,8 +53,10 @@ Mark 1 can be passed while failing at the hard part. Of the 135 different pairs 
 
 - **Hard pair:** `quote-release` against `quote-cpu`, 6 same pairs against 9 different ones, same mark of 9 in 10.
 - If the whole passes and the hard pair doesn't, building goes on, but Pager may not tell these two apart: its answer there is *can't tell*, until a better pattern passes on new copies.
+- **We expect to miss this one.** Both faults jam quote, so everything after it fails alike, and only quote's own slowness differs: one cell in about 16. In made-up runs the pair reached 0.9 one time in nine. We run it anyway, because it shows how fine the first measure really is.
 - `payment-release` against `payment-link` (same victims, another cause) is reported the same way.
 - **The lazy measure:** the same score using only *which services moved*. Six faults in five services can be told apart by name alone much of the time (0.87 in a simulation), so our score means little without this one beside it.
+  If the lazy measure reaches 0.9 too, step 2 has still passed, because the faults do repeat, but we claim nothing for the finer measure from the whole; only pairs that hit the same services can show it is worth having.
 - **Touched, not broken:** the three harmless releases are held to mark 3 as well. If they miss it, the pattern mistakes a new pod for a fault, and that must be mended before any experiment that puts a release back is believed.
 
 We also report how the score changes when any one run is left out, and which faults customers would have noticed.

@@ -49,22 +49,22 @@ def names_only(a: dict, b: dict) -> float:
     return 1 - len(x & y) / len(x | y) if x | y else 1.0
 
 
-def judge(runs: list, shuffles: int = SHUFFLES, seed: int = 2, target: dict = TARGET, copies: int = COPIES) -> dict:
+def judge(runs: list, shuffles: int = SHUFFLES, seed: int = 2, target: dict = TARGET, copies: int = COPIES, controls: tuple = (ALONE, TOUCHED)) -> dict:
     """runs: [(name, fault or 'none', pattern)]"""
     broken = [r for r in runs if r[1] in target]
     labels = [r[1] for r in broken]
     count = Counter(r[1] for r in runs)
-    short = {f: count[f] for f in (*target, ALONE) if count[f] != copies}
+    short = {f: count[f] for f in (*target, *controls) if count[f] != copies}
     silent = [n for n, f, p in broken if not any(s == target[f] for s, _ in p)]
     void = [f"{f}: {n} runs, not {copies}" for f, n in short.items()] + [f"{n}: the fault doesn't show where it must" for n in silent]
+
+    if void:                                  # no score: a number that doesn't count must not be there to tempt anybody
+        return {"verdict": "void", "void": void, "patterns": {n: readable(p) for n, _, p in runs}}
 
     pairs = list(combinations(range(len(broken)), 2))
     gaps = {(i, j): distance(broken[i][2], broken[j][2]) for i, j in pairs}
     lazy = {(i, j): names_only(broken[i][2], broken[j][2]) for i, j in pairs}
-    same, other = split(labels, gaps)
-    if not same or not other:
-        return {"verdict": "void", "void": void or ["nothing to compare"]}
-    score = auc(same, other)
+    score = auc(*split(labels, gaps))
     rng, best, reached = random.Random(seed), 0.0, 0
     for _ in range(shuffles):
         mixed = labels[:]
@@ -90,7 +90,7 @@ def judge(runs: list, shuffles: int = SHUFFLES, seed: int = 2, target: dict = TA
     alone, touched = quiet(ALONE), quiet(TOUCHED)
     marks = {"1 same closer than different": score >= MARK, "2 above every shuffle": score > best, "3 left alone stays calm": alone["ok"]}
     return {
-        "verdict": "void" if void else "passed" if all(marks.values()) else "failed", "void": void, "marks": marks,
+        "verdict": "passed" if all(marks.values()) else "failed", "marks": marks,
         "score": score, "mark": MARK, "names_only": auc(*split(labels, lazy)), "worst_without_one_run": min(without.items(), key=lambda kv: kv[1], default=None),
         "shuffled_best": best, "shuffled_reached": reached, "shuffles": shuffles,
         "near_pairs": near, "hard_pair_passed": near.get("same service (quote)", {}).get("score", 0.0) >= MARK,
