@@ -17,11 +17,12 @@ export async function load(url = '/incident.json') {
     return { ...r, first, last, step, at, calm, hurt: (p, t) => at(p, 'hurt', t) ?? 0, hurtFrom, order }
   }
   const real = wrap(raw.real), suspects = raw.suspects.map(wrap)
+  // A cell's size: for errors the share of all calls that failed, for the rest how many times it doubled (or halved): 2 = four times.
   // Sign by sign: what moved in either failure, and whether the copy did the same. gap 0 = same, 1 = only in one of them.
   const compare = s => {
     const key = c => c.part + '|' + c.signal, a = new Map(real.cells.map(c => [key(c), c])), b = new Map(s.cells.map(c => [key(c), c]))
     return [...new Set([...a.keys(), ...b.keys()])].map(k => { const r = a.get(k), c = b.get(k), [part, signal] = k.split('|')
-      const gap = !r || !c || r.way !== c.way ? 1 : (Math.min(1, Math.abs(r.size - c.size) / 3) + Math.min(1, Math.abs(r.minute - c.minute) / 5)) / 2
+      const gap = !r || !c || r.way !== c.way ? 1 : (Math.min(1, Math.abs(r.size - c.size) / (signal === 'errors' ? .5 : 3)) + Math.min(1, Math.abs(r.minute - c.minute) / 5)) / 2
       return { part, signal, real: r ?? null, copy: c ?? null, gap, same: gap < 0.5 } }).sort((x, y) => (x.real?.minute ?? 99) - (y.real?.minute ?? 99))
   }
   return { raw, parts, calls, names: raw.shop.parts, real, suspects, compare, standIn: raw.standIn ?? null }

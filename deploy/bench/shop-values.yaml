@@ -14,7 +14,7 @@ components:
   load-generator:
     envOverrides:
       - { name: LOCUST_BROWSER_TRAFFIC_ENABLED, value: "false" }
-      - { name: LOCUST_USERS, value: "30" }
+      - { name: LOCUST_USERS, value: "90" }
     additionalVolumes:
       - name: visitors
         configMap: { name: visitors }

@@ -1,37 +1,49 @@
 # Does the same fault fail the same way twice?
 
-**Written 31 Dec 2026, before the first run.** Plan step 2. The marks below don't move; a miss is written down as a miss.
+**Written 31 Dec 2026, before the first counted run.** Plan step 2. The marks below don't move; a miss is written down as a miss.
+What changed since the first draft, and why, is in [Before it counted](#before-it-counted).
 
 ## The question
 
 We break fresh copies of the shop in six ways, three copies each, and leave three copies alone. If two copies with the same fault don't look more alike than two with different faults, Pager has nothing to compare, and the plan changes ([REDTEAM](../product/REDTEAM.md) §1, killer 1).
 
-## The runs: 21
+## The runs: 24
 
 | Name | What we do | Kind |
 |---|---|---|
 | `payment-release` | A release of payment that forgets one range of card numbers. A third of the cards are turned away | buggy release |
-| `payment-link` | Everything from checkout to payment is dropped | blocked link |
+| `payment-link` | Everything from checkout to payment is dropped, right after a harmless release of payment | blocked link |
 | `recommendation-memory` | recommendation gets too little memory | limit too low |
 | `database-slow` | Every answer of the product database comes late | slow store |
 | `quote-release` | A release of quote that looks up a surcharge item by item, slowly | two different troubles |
-| `quote-cpu` | quote gets too little processor | in one service |
+| `quote-cpu` | quote gets too little processor, right after a harmless release of quote. Done on the machine underneath, where nothing inside the shop shows it | in one service |
 | `none` | Nothing | left alone |
+| `quote-same` | A release of quote that changes nothing | touched, not broken |
 
-Each run is a fresh machine: 4 minutes to warm up, 10 calm, then the fault, 12 of trouble. Same strength every time, other traffic every time (its own seed, 30 visitors). Strengths were set on trial runs that don't count, so that each fault bites; how alike they came out was not looked at.
+Each run is a fresh machine: 4 minutes to warm up, 10 calm, then the fault, 12 of trouble. Same strength every time, other traffic every time (its own seed, 90 visitors). Strengths are set on trials and a rehearsal that don't count, so that each fault bites.
+The rehearsal has one copy of each fault, so nobody can have seen how alike two of them come out.
+
+**Runs that go wrong.** A run that stops with an error (the shop never sold, more than 2 minutes without any measurement) is started again with the same seed. A run that finished is never started again. The verdict is *void*, not passed, unless there are exactly three finished
+runs of every fault and three left alone, and every broken run shows its fault in the service it was aimed at. The database reports no calls itself, so there it is `product-catalog`, which reads from it; for the blocked link it is `checkout`.
 
 ## The measure
 
-The simple first pattern of [TRD](../product/TRD.md) §9.0, exactly as in `packages/pager-proof/pager_proof/pattern.py`. Per service, minute by minute: share of calls that fail, slowness (95th percentile), traffic, memory, restarts. A cell counts if it is
-4 spreads or more from its own calm level, two minutes in a row. It holds direction, size and first minute. The distance between two failures is the average difference over all cells that moved in either, plus the share of service pairs that broke in the opposite order.
+The simple first pattern of [TRD](../product/TRD.md) §9.0, exactly as in `packages/pager-proof/pager_proof/pattern.py`. Per service, minute by minute: share of calls that fail, slowness, traffic, memory, restarts. Only the shop's own 18 parts; not our measuring tools.
+
+- **It moved** if it is 4 spreads or more from its own calm level, two minutes in a row (a restart: one minute). The calm level is the median of the 10 calm minutes. The spread is never taken smaller than 1 in 100 calls for errors, a tenth for slowness and traffic, 4% for memory.
+- **Slowness** is the time under which 95 of 100 calls stay, if the service gets 100 calls a minute or more; 75 of 100 from 20 calls; the middle one from 10; below that, none. So at least five calls a minute always lie beyond it. Everything under 10 ms counts as 10 ms.
+- **Memory** counts only when it grows. Less memory means that a fresh pod took over.
+- **A cell** holds direction, size and first minute. Size is how far from normal it is in a typical bad minute: share of calls for errors, doublings for the rest.
+- **The distance** between two failures is the average difference over all cells that moved in either, plus the share of service pairs that broke in the opposite order. Half of a cell's difference is size (entirely different at half of all calls, or 8 times), half is time
+  (entirely different at 5 minutes). Two copies that show nothing have nothing in common.
 
 ## The marks
 
 1. **Two copies with the same fault are closer than two with different faults in at least 9 of 10 comparisons** (18 same pairs against 135 different ones).
 2. **More than 10,000 shuffles of the labels ever reach.**
-3. **The copies left alone stay calm:** nothing moves where customers would notice, and at most 2 stray cells in all.
+3. **The copies left alone stay calm:** nothing moves where customers would notice (shop pages, front door, checkout), and at most 2 stray cells in all three together.
 
-All three, or step 2 has not passed. Two rounds of improvement are allowed, each written down here before it is run on **new** copies.
+All three, or step 2 has not passed. Mark 2 adds little once mark 1 holds: in ten made-up experiments no shuffle came above 0.80. Two rounds of improvement are allowed, each written down here before it is run on **new** copies.
 
 ## What we added to the plan, and why
 
@@ -40,12 +52,29 @@ Mark 1 can be passed while failing at the hard part. Of the 135 different pairs 
 - **Hard pair:** `quote-release` against `quote-cpu`, 6 same pairs against 9 different ones, same mark of 9 in 10.
 - If the whole passes and the hard pair doesn't, building goes on, but Pager may not tell these two apart: its answer there is *can't tell*, until a better pattern passes on new copies.
 - `payment-release` against `payment-link` (same victims, another cause) is reported the same way.
+- **The lazy measure:** the same score using only *which services moved*. Six faults in five services can be told apart by name alone much of the time (0.87 in a simulation), so our score means little without this one beside it.
+- **Touched, not broken:** the three harmless releases are held to mark 3 as well. If they miss it, the pattern mistakes a new pod for a fault, and that must be mended before any experiment that puts a release back is believed.
 
 We also report how the score changes when any one run is left out, and which faults customers would have noticed.
 
 ## What this can't show
 
 Both copies are broken by the same means and with the same strength. In the exam the strength must be guessed and the means differ ([EVALS](../product/EVALS.md) §2). Passing here is needed, not enough.
+
+## Before it counted
+
+All of this was changed on 31 Dec 2026, after the first draft and trials and before any counted run. The three marks are the same. A fresh agent was asked to break the test, and did:
+
+| What was wrong | How it could have fooled us | Now |
+|---|---|---|
+| Whatever had arrived was judged | 14 of 21 runs, one fault missing, still "passed" | Void unless complete |
+| Two failures that show nothing counted as the same | With a fault that does nothing it "passed" 2 times in 3 | They have nothing in common, and the verdict is void |
+| Our own measuring tools were compared too | The trace store's memory jumps by itself | The shop's 18 parts only |
+| The slowest 5% of 25 calls is one call | Checkout looked 7 times slower with nothing wrong, shipping 25 times | The cut depends on the traffic; three times the visitors |
+| One quote fault replaced the pod, the other didn't | The hard pair could be told apart by the touch, not the trouble | Both come with a new pod; harmless releases as a control |
+| Size was divided by the calm spread, then put on a log scale twice | 1 s and 10 s looked nearly alike | Plain doublings |
+| No measurements read as no customers | A stopped collector would look like a dead shop | Blank minutes stay blank; more than 2 and the run is void |
+| The draft said 2 stray cells in all, the judge allowed 2 per copy | An easier mark than the written one | As written |
 
 ## Results
 

@@ -28,6 +28,7 @@ WORK, DATA = Path("/tmp/pager/work"), Path("/tmp/pager/data")
 PROM, LOKI, TEMPO = (os.environ.get(k, v) for k, v in (("PROM", "http://localhost:30090"), ("LOKI", "http://localhost:30100"), ("TEMPO", "http://localhost:30200")))
 SERVED = 'span_kind=~"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER"'
 START = time.time()
+BLANK = 2           # minutes without any measurement that a run may have
 
 
 def say(*words):
@@ -52,14 +53,17 @@ def build(seed: int):
     WORK.mkdir(parents=True, exist_ok=True)
     DATA.mkdir(parents=True, exist_ok=True)
     say("cluster"); sh(f"kind create cluster --config {BENCH / 'kind.yaml'} --wait 120s")
-    # Both releases are built on every run, whatever the fault, so that no machine is busier than another.
+    # Every release is built on every run, whatever the fault, so that no machine is busier than another.
     for service, theirs, ours in (("payment", "payment/charge.js", "/usr/src/app/charge.js"), ("quote", "quote/app/routes.php", "/var/www/app/routes.php")):
         folder = WORK / service
         folder.mkdir(exist_ok=True)
         name = Path(ours).name
-        (folder / name).write_text(sh(f"python3 {FAULTS / 'releases.py'} {service}", stdin=get(SOURCE + theirs)))
-        (folder / "Dockerfile").write_text(f"FROM {IMAGE}{service}\nCOPY {name} {ours}\n")
-        sh(f"docker build -q -t shop/{service}:3.2.1 {folder} && kind load docker-image shop/{service}:3.2.1 --name shop")
+        original = get(SOURCE + theirs)
+        # 3.2.1 has the bug. "same" is a release that changes nothing: it tells "somebody touched it" from "it is broken".
+        for tag, text in (("3.2.1", sh(f"python3 {FAULTS / 'releases.py'} {service}", stdin=original)), ("same", original)):
+            (folder / name).write_text(text)
+            (folder / "Dockerfile").write_text(f"FROM {IMAGE}{service}\nCOPY {name} {ours}\n")
+            sh(f"docker build -q -t shop/{service}:{tag} {folder} && kind load docker-image shop/{service}:{tag} --name shop")
     say("releases built")
     visitors = sh(f"python3 {FAULTS / 'visitors.py'}", stdin=get(SOURCE + "load-generator/locustfile.py"))
     (WORK / "locustfile.py").write_text(visitors + "\n")
@@ -94,12 +98,18 @@ def node(cmd: str) -> str:
     return done.stdout.strip()
 
 
-def pod(app: str, field: str) -> str:
-    return sh(f"kubectl get pod -l app.kubernetes.io/component={app} --field-selector=status.phase=Running -o jsonpath='{{.items[0].{field}}}'")
+def pod(app: str) -> dict:
+    """The one that serves now: not one on its way out."""
+    found = json.loads(sh(f"kubectl get pod -l app.kubernetes.io/component={app} -o json"))["items"]
+    return max((p for p in found if not p["metadata"].get("deletionTimestamp") and p["status"]["phase"] == "Running"), key=lambda p: p["metadata"]["creationTimestamp"])["status"]
 
 
 def box(app: str) -> str:
-    return pod(app, "status.containerStatuses[0].containerID").split("//")[1]
+    return pod(app)["containerStatuses"][0]["containerID"].split("//")[1]
+
+
+def release(app: str, tag: str):
+    sh(f"kubectl set image deploy/{app} {app}=shop/{app}:{tag} && kubectl rollout status deploy/{app} --timeout=120s")
 
 
 def network(app: str, cmd: str):
@@ -107,8 +117,13 @@ def network(app: str, cmd: str):
     node(f"nsenter -t {pid} -n {cmd}")
 
 
-def link(verb: str):
-    node(f"iptables -{verb} FORWARD -s {pod('checkout', 'status.podIP')} -d {pod('payment', 'status.podIP')} -j DROP")
+BLOCKED: list = []   # to open it again: both ends may have moved by then
+
+
+def link():
+    rule = f"FORWARD -s {pod('checkout')['podIP']} -d {pod('payment')['podIP']} -j DROP"
+    node(f"iptables -I {rule}")
+    BLOCKED.append(rule)
 
 
 def processor(app: str, share: str):
@@ -116,14 +131,21 @@ def processor(app: str, share: str):
     node(f'f=$(find /sys/fs/cgroup -type d -name "*{box(app)}*" | head -1); test -n "$f" && echo "{share}" > "$f/cpu.max"')
 
 
+def also(*steps):
+    for step in steps:
+        step()
+
+
 # name: (break it with this strength, undo it). The strengths of the counted runs are in STRENGTH and nowhere else.
+# A blocked link and too little processor come right after a harmless release of the same service, so that a new pod in itself gives nothing away.
 WAYS = {
-    "payment-release": (lambda _: sh("kubectl set image deploy/payment payment=shop/payment:3.2.1"), lambda: sh("kubectl rollout undo deploy/payment")),
-    "payment-link": (lambda _: link("I"), lambda: link("D")),
+    "payment-release": (lambda _: release("payment", "3.2.1"), lambda: sh("kubectl rollout undo deploy/payment")),
+    "payment-link": (lambda _: also(lambda: release("payment", "same"), link), lambda: also(lambda: node(f"iptables -D {BLOCKED.pop()}"), lambda: sh("kubectl rollout undo deploy/payment"))),
     "recommendation-memory": (lambda mb: sh(f"kubectl set resources deploy/recommendation --limits=memory={mb}Mi"), lambda: sh("kubectl rollout undo deploy/recommendation")),
     "database-slow": (lambda ms: network("astronomy-db", f"tc qdisc add dev eth0 root netem delay {ms}ms {ms // 6}ms"), lambda: network("astronomy-db", "tc qdisc del dev eth0 root")),
-    "quote-release": (lambda _: sh("kubectl set image deploy/quote quote=shop/quote:3.2.1"), lambda: sh("kubectl rollout undo deploy/quote")),
-    "quote-cpu": (lambda us: processor("quote", f"{us} 1000000"), lambda: processor("quote", "max 100000")),
+    "quote-release": (lambda _: release("quote", "3.2.1"), lambda: sh("kubectl rollout undo deploy/quote")),
+    "quote-cpu": (lambda us: also(lambda: release("quote", "same"), lambda: processor("quote", f"{us} 1000000")), lambda: sh("kubectl rollout undo deploy/quote")),
+    "quote-same": (lambda _: release("quote", "same"), lambda: sh("kubectl rollout undo deploy/quote")),
     "none": (lambda _: None, lambda: None),
 }
 STRENGTH = {"recommendation-memory": 110, "database-slow": 120, "quote-cpu": 2000}
@@ -146,7 +168,7 @@ def owner(pod_name: str) -> str:
 QUERIES = {
     "calls": ("service_name", f"sum by (service_name) (increase(traces_span_metrics_calls_total{{{SERVED}}}[1m]))"),
     "failed": ("service_name", f'sum by (service_name) (increase(traces_span_metrics_calls_total{{{SERVED},status_code="STATUS_CODE_ERROR"}}[1m]))'),
-    "p95": ("service_name", f"histogram_quantile(0.95, sum by (service_name, le) (increase(traces_span_metrics_duration_milliseconds_bucket{{{SERVED}}}[1m])))"),
+    **{f"p{round(100 * cut)}": ("service_name", f"histogram_quantile({cut}, sum by (service_name, le) (increase(traces_span_metrics_duration_milliseconds_bucket{{{SERVED}}}[1m])))") for cut in (.95, .75, .5)},
     "memory": ("k8s_pod_name", "sum by (k8s_pod_name) (k8s_pod_memory_working_set_bytes)"),
     "cpu": ("k8s_pod_name", "sum by (k8s_pod_name) (k8s_pod_cpu_usage)"),
     "restarts": ("k8s_pod_name", "sum by (k8s_pod_name) (k8s_container_restarts)"),
@@ -160,20 +182,22 @@ def minutes(fault_at: int, calm: int, trouble: int) -> dict:
     start, end = fault_at - 60 * calm, fault_at + 60 * trouble
     raw = {name: series(q, start + 60, end, 60, by) for name, (by, q) in QUERIES.items()}
     ticks = [start + 60 * (i + 1) for i in range(calm + trouble)]
-    if not any(t in v for v in raw["calls"].values() for t in ticks):
-        raise RuntimeError("no measurements in the window: the clock or the recording is off")
+    # A minute in which nobody was called at all is a hole in the recording, not an empty shop.
+    blank = {t for t in ticks if not any(v.get(t) for v in raw["calls"].values())}
+    if len(blank) > BLANK:
+        raise RuntimeError(f"{len(blank)} of {len(ticks)} minutes have no measurements: the clock or the recording is off")
     out: dict = {}
 
     def put(service, signal, values):
         out.setdefault(service, {})[signal] = {"calm": values[:calm], "trouble": values[calm:]}
 
     for service, calls in raw["calls"].items():
-        seen = [calls.get(t, 0.0) for t in ticks]
+        seen = [None if t in blank else calls.get(t, 0.0) for t in ticks]
         bad = [raw["failed"].get(service, {}).get(t, 0.0) for t in ticks]
-        slow = raw["p95"].get(service, {})
         put(service, "traffic", seen)
-        put(service, "errors", [b / c if c >= 1 else None for b, c in zip(bad, seen)])
-        put(service, "slowness", [slow.get(t) if c >= 1 else None for t, c in zip(ticks, seen)])
+        put(service, "errors", [b / c if c and c >= 1 else None for b, c in zip(bad, seen)])
+        for cut in ("p95", "p75", "p50"):
+            put(service, cut, [raw[cut].get(service, {}).get(t) if c and c >= 1 else None for t, c in zip(ticks, seen)])
     for signal, how in (("memory", max), ("cpu", sum), ("restarts", sum)):
         parts: dict = {}
         for name, values in raw[signal].items():
@@ -277,7 +301,7 @@ def trial(out: Path, steps: list):
         say(f"--- {step}")
         for service, signals in sorted(now.items()):
             row = []
-            for signal in ("errors", "slowness", "traffic", "memory", "cpu", "restarts"):
+            for signal in ("errors", "p95", "p50", "traffic", "memory", "cpu", "restarts"):
                 part = signals.get(signal)
                 if part:
                     f = {"memory": lambda x: f"{x / 1048576:.0f}M"}.get(signal, lambda x: f"{x:.2f}" if x < 10 else f"{x:.0f}")

@@ -10,7 +10,8 @@ from statistics import median
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[3] / "packages" / "pager-proof"))
-from pager_proof.pattern import FLOOR, LIMIT, LOG, SIGNALS, distance, pattern, cell_gap  # noqa: E402
+from pager_proof.pattern import CUTS, FEW, FLOOR, LIMIT, SIGNALS, _scale, cell_gap, distance, pattern  # noqa: E402
+from pager_proof.repeat import shop_only  # noqa: E402
 
 SHOP = json.loads((HERE.parent / "shop.json").read_text(encoding="utf8"))
 PARTS = list(SHOP["parts"])
@@ -35,7 +36,9 @@ def fine(run: Path) -> dict:
     for part in PARTS:
         calls = dict(map(tuple, raw["calls"].get(part, [])))
         failed = dict(map(tuple, raw["failed"].get(part, [])))
-        p95 = dict(map(tuple, raw["p95"].get(part, [])))
+        calm_calls = [v for t, v in calls.items() if t <= 0]
+        cut = next((name for least, name in CUTS if calm_calls and median(calm_calls) >= least and name in raw), None)
+        slow = dict(map(tuple, raw[cut].get(part, []))) if cut else {}
         mem = {}
         for pod, values in raw["memory"].items():
             if pod_owner(pod) == part:
@@ -43,13 +46,13 @@ def fine(run: Path) -> dict:
                     mem[t] = max(mem.get(t, 0), v)
         plain = {
             "traffic": [round(calls[t], 1) if t in calls else (0 if calls else None) for t in ticks],
-            "errors": [round(failed.get(t, 0) / calls[t], 4) if calls.get(t, 0) >= 1 else None for t in ticks],
-            "slowness": [round(p95[t], 1) if t in p95 and calls.get(t, 0) >= 1 else None for t in ticks],
+            "errors": [round(failed.get(t, 0) / calls[t], 4) if calls.get(t, 0) >= FEW else None for t in ticks],
+            "slowness": [round(slow[t], 1) if t in slow and calls.get(t, 0) >= FEW else None for t in ticks],
             "memory": [round(mem[t] / 1048576, 1) if t in mem else None for t in ticks],
         }
         hurt = [0.0] * len(ticks)
         for signal, values in plain.items():
-            f = (lambda x: log2(max(x, 1e-6))) if signal in LOG else (lambda x: x)
+            f = lambda x, signal=signal: _scale(signal, x)
             calm = [f(v) for t, v in zip(ticks, values) if t <= 0 and v is not None]
             if len(calm) < 5 or signal == "memory":
                 continue
@@ -60,14 +63,14 @@ def fine(run: Path) -> dict:
                     z = abs(f(v) - mid) / spread
                     if z >= LIMIT:
                         hurt[i] = max(hurt[i], min(1.0, log2(1 + z) / 6))
-        out[part] = {**plain, "hurt": [round(h, 3) for h in hurt]}
+        out[part] = {**plain, "slownessIs": cut, "hurt": [round(h, 3) for h in hurt]}
     return {"ticks": ticks, "parts": out}
 
 
 def run(folder: Path, name: str) -> dict:
     where = next(p.parent for p in folder.rglob("label.json") if json.loads(p.read_text())["run"] == name)
     series = json.loads((where / "signals.json").read_text(encoding="utf8"))["minutes"]
-    cells = {k: c for k, c in pattern(series).items() if k[0] in PARTS}
+    cells = {k: c for k, c in pattern(shop_only(series)).items() if k[0] in PARTS}
     return {"name": name, "cells": cells, **fine(where), "at": json.loads((where / "label.json").read_text())["at"]}
 
 
@@ -86,7 +89,7 @@ def main(folder, out, real, *suspects):
         fault = name.rsplit("-", 1)[0]
         part, words, kind = NAMES[fault]
         both = base["cells"].keys() | r["cells"].keys()
-        held = [k for k in both if cell_gap(base["cells"].get(k), r["cells"].get(k)) < 0.5]
+        held = [k for k in both if cell_gap(k[1], base["cells"].get(k), r["cells"].get(k)) < 0.5]
         result["suspects"].append({
             "run": name, "part": part, "words": words, "kind": kind, "distance": round(distance(base["cells"], r["cells"]), 3),
             "held": len(held), "of": len(both), "cells": shown(r["cells"]), "ticks": r["ticks"], "parts": r["parts"],
