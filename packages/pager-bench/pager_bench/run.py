@@ -60,7 +60,7 @@ def build(seed: int):
         name = Path(ours).name
         original = get(SOURCE + theirs)
         # 3.2.1 has the bug. "same" is a release that changes nothing: it tells "somebody touched it" from "it is broken".
-        for tag, text in (("3.2.1", sh(f"python3 {FAULTS / 'releases.py'} {service}", stdin=original)), ("same", original)):
+        for tag, text in (("3.2.1", sh(f"python3 {FAULTS / 'releases.py'} {service} {STRENGTH.get(service + '-release', '')}", stdin=original)), ("same", original)):
             (folder / name).write_text(text)
             (folder / "Dockerfile").write_text(f"FROM {IMAGE}{service}\nCOPY {name} {ours}\n")
             sh(f"docker build -q -t shop/{service}:{tag} {folder} && kind load docker-image shop/{service}:{tag} --name shop")
@@ -148,7 +148,9 @@ WAYS = {
     "quote-same": (lambda _: release("quote", "same"), lambda: sh("kubectl rollout undo deploy/quote")),
     "none": (lambda _: None, lambda: None),
 }
-STRENGTH = {"recommendation-memory": 110, "database-slow": 120, "quote-cpu": 2000}
+# MB, milliseconds, microseconds of work a second, and microseconds a quote's item takes to look up.
+# Both quote faults are strong enough that orders fail, so that how bad it is can't tell them apart.
+STRENGTH = {"recommendation-memory": 110, "database-slow": 120, "quote-cpu": 1500, "quote-release": 150000}
 
 
 # ---- what happened ---------------------------------------------------------------------------------------------------
@@ -336,7 +338,10 @@ def main():
         up = time.time() - START
         say(f"it sells, {up:.0f} s after the start")
         trial(a.out, a.trial) if a.trial else counted(a, a.out)
-        pack(a.out)
+        try:
+            pack(a.out)
+        except Exception as e:                               # noqa: BLE001 - the measurements are saved: this run is finished and must not be started again
+            say("NOT PACKED:", str(e)[-1500:])
     except Exception:
         print(sh("kubectl get pods -o wide; kubectl top nodes; free -m; df -h /", check=False), file=sys.stderr)
         raise

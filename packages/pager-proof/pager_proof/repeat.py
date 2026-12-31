@@ -15,9 +15,10 @@ from .pattern import pattern, distance, readable, signals
 MARK = 0.90
 SHUFFLES = 10_000
 COPIES = 3
-# Each fault, and the service that must show it. The database itself reports no calls, so whoever reads products from it does.
+# Each fault, and the service that must show it: its own, or its caller where it can't see its own trouble. The database reports no calls,
+# and a quote service short of processor answers quickly once it gets to a call: the queue is outside, where only shipping feels it.
 TARGET = {"payment-release": "payment", "payment-link": "checkout", "recommendation-memory": "recommendation",
-          "database-slow": "product-catalog", "quote-release": "quote", "quote-cpu": "quote"}
+          "database-slow": "product-catalog", "quote-release": "quote", "quote-cpu": "shipping"}
 ALONE, TOUCHED = "none", "quote-same"         # nothing done; a new release of quote that changes nothing
 CUSTOMER = ("frontend", "frontend-proxy", "checkout")     # where customers would notice
 CALM_CELLS = 2                                # the copies left alone may have this many stray cells between them, none of them the customers'
@@ -55,7 +56,7 @@ def judge(runs: list, shuffles: int = SHUFFLES, seed: int = 2, target: dict = TA
     count = Counter(r[1] for r in runs)
     short = {f: count[f] for f in (*target, ALONE) if count[f] != copies}
     silent = [n for n, f, p in broken if not any(s == target[f] for s, _ in p)]
-    void = [f"{f}: {n} runs, not {copies}" for f, n in short.items()] + [f"{n}: the fault doesn't show in its own service" for n in silent]
+    void = [f"{f}: {n} runs, not {copies}" for f, n in short.items()] + [f"{n}: the fault doesn't show where it must" for n in silent]
 
     pairs = list(combinations(range(len(broken)), 2))
     gaps = {(i, j): distance(broken[i][2], broken[j][2]) for i, j in pairs}

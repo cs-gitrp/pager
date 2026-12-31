@@ -13,18 +13,19 @@ We break fresh copies of the shop in six ways, three copies each, and leave thre
 |---|---|---|
 | `payment-release` | A release of payment that forgets one range of card numbers. A third of the cards are turned away | buggy release |
 | `payment-link` | Everything from checkout to payment is dropped, right after a harmless release of payment | blocked link |
-| `recommendation-memory` | recommendation gets too little memory | limit too low |
-| `database-slow` | Every answer of the product database comes late | slow store |
-| `quote-release` | A release of quote that looks up a surcharge item by item, slowly | two different troubles |
-| `quote-cpu` | quote gets too little processor, right after a harmless release of quote. Done on the machine underneath, where nothing inside the shop shows it | in one service |
+| `recommendation-memory` | recommendation gets 110 MB of memory; it needs about 160 | limit too low |
+| `database-slow` | Every answer of the product database comes 120 ms late | slow store |
+| `quote-release` | A release of quote that looks up a surcharge item by item, 150 ms each | two different troubles |
+| `quote-cpu` | quote gets 1.5 ms of processor a second, right after a harmless release of quote. Done on the machine underneath, where nothing inside the shop shows it | in one service |
 | `none` | Nothing | left alone |
 | `quote-same` | A release of quote that changes nothing | touched, not broken |
 
 Each run is a fresh machine: 4 minutes to warm up, 10 calm, then the fault, 12 of trouble. Same strength every time, other traffic every time (its own seed, 90 visitors). Strengths are set on trials and a rehearsal that don't count, so that each fault bites.
 The rehearsal has one copy of each fault, so nobody can have seen how alike two of them come out.
 
-**Runs that go wrong.** A run that stops with an error (the shop never sold, more than 2 minutes without any measurement) is started again with the same seed. A run that finished is never started again. The verdict is *void*, not passed, unless there are exactly three finished
-runs of every fault and three left alone, and every broken run shows its fault in the service it was aimed at. The database reports no calls itself, so there it is `product-catalog`, which reads from it; for the blocked link it is `checkout`.
+**Runs that go wrong.** A run that stops before its measurements are saved (the shop never sold, or more than 2 minutes have no measurement) is started again with the same seed. A run that finished is never started again. The verdict is *void*, not passed, unless there are exactly three finished
+runs of every fault and three left alone, and every broken run shows its fault where it must: in the service it was aimed at, or in its caller where that service can't see its own trouble. The database reports no calls, so there it is `product-catalog`, which reads from it. A quote service short of processor answers quickly once it gets to a call; the queue
+forms outside it, so there it is `shipping`. For the blocked link it is `checkout`.
 
 ## The measure
 
@@ -74,6 +75,7 @@ All of this was changed on 31 Dec 2026, after the first draft and trials and bef
 | One quote fault replaced the pod, the other didn't | The hard pair could be told apart by the touch, not the trouble | Both come with a new pod; harmless releases as a control |
 | Size was divided by the calm spread, then put on a log scale twice | 1 s and 10 s looked nearly alike | Plain doublings |
 | No measurements read as no customers | A stopped collector would look like a dead shop | Blank minutes stay blank; more than 2 and the run is void |
+| One quote fault made orders slow, the other made them fail | Size alone would tell the hard pair apart | Both strong enough that orders fail |
 | The draft said 2 stray cells in all, the judge allowed 2 per copy | An easier mark than the written one | As written |
 
 ## Results

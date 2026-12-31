@@ -46,3 +46,16 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **What changed:** strengths are set by trial, on runs that never count. The marks stay.
 - **Pass bar affected:** none.
 
+### F-0004 · 31 Dec 2026 · Our first test of step 2 could have passed without proving anything
+- **What happened:** a fresh agent, asked to break the test before it ran, found eight holes. The worst: with 14 of 21 runs and one fault missing it still said "passed"; two failures that show nothing counted as the same.
+- **Expected:** a test that can only be passed by the thing it tests.
+- **Why:** checked, each one reproduced or read in the code. The same person wrote the test and hoped for its answer.
+- **What changed:** the list is in [REPEAT.md](../proof/REPEAT.md#before-it-counted). The marks are the same.
+- **Pass bar affected:** none moved. From now on every judge is attacked by a fresh agent before it judges.
+
+### F-0005 · 31 Dec 2026 · A starved service says it is fine
+- **What happened:** in the rehearsal, quote got too little processor. Three of four of its answers took under 2 ms by its own measure, while shipping waited 6 to 8 seconds for them and orders failed.
+- **Expected:** quote itself looks slow.
+- **Why:** checked: it handles one request at a time, and the queue forms before its clock starts.
+- **What changed:** where the fault must show is the caller. For the proof later: the service that looks innocent can be the cause, and its caller the first to complain.
+- **Pass bar affected:** none.
