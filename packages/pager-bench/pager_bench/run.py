@@ -183,6 +183,15 @@ def minutes(fault_at: int, calm: int, trouble: int) -> dict:
     return out
 
 
+def quarter_minutes(fault_at: int, calm: int, trouble: int) -> dict:
+    """The same questions every 15 seconds, for pictures: {question: {service: [[seconds after the fault, value], ...]}}."""
+    out = {}
+    for name, (by, q) in QUERIES.items():
+        found = series(q, fault_at - 60 * calm, fault_at + 60 * trouble, 15, by)
+        out[name] = {who: [[t - fault_at, round(v, 4)] for t, v in sorted(values.items())] for who, values in found.items()}
+    return out
+
+
 def watch_machine(out: list, stop: threading.Event):
     while not stop.is_set():
         mem = dict(line.split(":") for line in Path("/proc/meminfo").read_text().splitlines())
@@ -240,6 +249,7 @@ def counted(a, out: Path):
     say(f"trouble {a.trouble} min (took {time.time() - fault_at:.1f} s to begin)")
     time.sleep(max(0, fault_at + 60 * a.trouble + 20 - time.time()))   # 20 s for the last numbers to arrive
     (out / "signals.json").write_text(json.dumps({"calm": a.calm, "trouble": a.trouble, "minutes": minutes(fault_at, a.calm, a.trouble)}))
+    (out / "fine.json").write_text(json.dumps(quarter_minutes(fault_at, a.calm, a.trouble)))
     (out / "label.json").write_text(json.dumps({"run": f"{a.fault}-{a.copy}", "fault": a.fault, "copy": a.copy, "seed": a.seed, "at": int(fault_at)}))
     (out / "manifest.json").write_text(json.dumps({"shop": SHOP, "chart": CHART, "start": int(fault_at - 60 * a.calm), "end": int(fault_at + 60 * a.trouble)}))
 
