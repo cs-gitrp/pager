@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pager: still water</title>
+<link rel="icon" href="data:,"><link rel="preload" href="./fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-mode="film">
+<canvas id="water" aria-hidden="true"></canvas>
+<header>
+  <a class="mark" href="#" aria-label="Pager, from the start">Pager</a>
+  <div class="outages" role="group" aria-label="What goes wrong"></div>
+  <nav aria-label="Views"><a href="#" data-go="film">From the start</a><a href="#incident" data-go="incident">The incident</a><a href="#quiet" data-go="quiet">All well</a></nav>
+  <p class="rec"></p>
+  <button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
+</header>
+<main>
+  <section id="film" aria-label="What happened">
+    <p class="tag" id="tagReal"></p><p class="tag" id="tagCopy"></p>
+    <div class="say"><div aria-live="polite"><h1></h1><p></p></div><a class="open" href="#incident">Open the incident</a></div>
+    <div class="turn"><p>What else could it have been?</p><div class="picks" role="group" aria-label="Suspects"></div></div>
+    <div class="strip" id="strip1"></div>
+  </section>
+  <section id="incident" aria-label="The incident">
+    <div class="work">
+      <div class="wrong"><h1></h1><p></p></div>
+      <div class="tray" id="tray"></div>
+      <div class="when"><div class="strip" id="strip2"></div></div>
+      <p class="order"></p>
+      <div class="signs"></div>
+    </div>
+    <aside>
+      <h2>What it could have been</h2>
+      <div class="suspects" role="radiogroup" aria-label="Suspects"></div>
+      <p class="small made"></p>
+      <form class="ask"><h2>May I?</h2><p class="what"></p><div class="answers"><button type="submit" value="yes">Yes, go ahead</button><button type="submit" value="no">No, leave it</button></div><p class="small"></p></form>
+    </aside>
+  </section>
+  <section id="quiet" aria-label="All well"><div class="wrong"><h1></h1><p></p></div><div class="tray" id="trayQ"></div><p class="small"></p></section>
+<button id="edge" type="button" role="slider" aria-label="Pull the copy over the real one" aria-valuemin="0" aria-valuemax="100"><i></i><span class="tabs" aria-hidden="true"><span>real</span><span>minus the copy</span></span></button>
+<div id="parts" role="group" aria-label="Parts of the shop"></div>
+</main>
+<div id="card" hidden></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
