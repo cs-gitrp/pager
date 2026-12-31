@@ -90,8 +90,8 @@ Distill, Svara and CardioSense each found theirs in this kind of way. Don't skip
 2. **Three worlds, moving.** The same ten seconds in three truly different worlds: *a failure spreads, the copy is broken the same way, the two
    match.* Real recorded data if it exists, otherwise a shape clearly marked as a stand-in. Each world also gets **one working product screen**,
    because a hero that can't become a tool is a poster. If two could swap logos, one of them goes.
-3. **Chandan plays with all three and picks.** This is the one design decision to wait for. Ideas from other AIs (made with
-   the brief Chandan keeps in `private/`) may enter here, judged by the same rules.
+3. **Chandan plays with all three and picks.** This is the one design decision to wait for. References and material that other AIs gather
+   (with the brief Chandan keeps in `private/`) join step 1's study, judged like the rest.
 4. **The chosen world, finished in one place:** the opening and the incident screen, both themes, desktop and phone, every state.
 5. **Then page by page.** Each is one act that can only belong to Pager. Finish one before starting the next.
 6. **Last, one pass over everything,** by fresh agents who haven't seen the plan: *what is this? would you trust it? what looks cheap?*
