@@ -1,6 +1,6 @@
 name: HolmesGPT behind the gate
 on:
-  push: { branches: [main, replay-smoke], paths: ["packages/pager-holmes/**", ".github/workflows/holmes.yml"] }
+  push: { branches: [main], paths: ["packages/pager-holmes/**", ".github/workflows/holmes.yml"] }
   pull_request: { paths: ["packages/pager-holmes/**"] }
 permissions: { contents: read }
 jobs:
