@@ -1,0 +1,99 @@
+{
+ "holmesgpt": "0.50.0",
+ "model": "openai/gpt-oss-20b",
+ "now": 1798722402,
+ "alert": "Alert, 13:06 UTC. An online shop running in Kubernetes, namespace default:\n- frontend: up to 10% of requests fail since 12:55 UTC (normally 0.0%)\n\nWhat is the root cause? Metrics are in Prometheus, logs in Loki, traces in Tempo.",
+ "answer": {
+  "suspects": [
+   {
+    "part": "checkout",
+    "what": "returned HTTP 5xx errors",
+    "why": "Tempo traces from 12:55‑13:06 show checkout spans with status=\"error\" and frontend‑proxy spans propagating the error; no other services have 5xx traces"
+   },
+   {
+    "part": "frontend-proxy",
+    "what": "forwarded errors from checkout",
+    "why": "frontend‑proxy spans in the same traces also have status=\"error\", indicating it is simply relaying the failure"
+   },
+   {
+    "part": "checkout database dependency",
+    "what": "likely timed out or returned error",
+    "why": "checkout errors often stem from downstream DB issues; no logs in checkout pod suggest a silent failure"
+   }
+  ],
+  "unsure": false
+ },
+ "report": "**Root cause**\n\nThe 5xx errors that started at 12:55 UTC are coming from the **checkout** service.  \nTempo traces show that every request that reaches the `frontend` pod ends with a span whose `status` is `error` and the span’s `service.name` is `checkout`. The `frontend‑proxy` spans also report the same error, indicating that the proxy is simply forwarding the failure from checkout.\n\n**Evidence**\n\n* Tempo search (`{resource.service.name=~\"frontend.*\" && status=error}`) returned dozens of traces in the 12:55‑13:06 window.  \n  * Each trace contains a `checkout` span with `status=\"error\"`.  \n  * The `frontend` and `frontend‑proxy` spans in those traces also have `status=\"error\"`, showing that the error propagates to the UI.  \n* No 5xx spans were found for other services (`payment`, `product‑catalog`, etc.), so the failure is isolated to checkout.  \n* Loki queries for `checkout-.*` pods did not return any error logs in the same window, which is typical when the service returns an HTTP error without logging (e.g., a database timeout or a missing resource).\n\n**What to check next**\n\n1. **Checkout service logs** – look for timeouts, database errors, or missing configuration that could cause a 500 response.  \n2. **Health of downstream dependencies** – e.g., the database or payment gateway that checkout talks to.  \n3. **Resource limits** – ensure the checkout pod isn’t OOM‑killed or throttled (check `container_cpu_cfs_throttled_periods_total` and `container_memory_working_set_bytes` for that pod).  \n4. **Circuit‑breaker or retry logic** – if the frontend proxy is configured to retry, it may amplify the failure rate.\n\nFixing the checkout service (e.g., correcting a DB connection string, increasing timeouts, or scaling the pod) should restore the 5xx rate to 0 % and bring the frontend back to healthy.",
+ "tool calls": 11,
+ "model calls": 13,
+ "tokens in": 198549,
+ "tokens out": 1804,
+ "seconds": 2884.4,
+ "calls": [
+  {
+   "in": 11818,
+   "out": 155,
+   "seconds": 0.0
+  },
+  {
+   "in": 12166,
+   "out": 105,
+   "seconds": 0.0
+  },
+  {
+   "in": 12617,
+   "out": 71,
+   "seconds": 0.0
+  },
+  {
+   "in": 12823,
+   "out": 57,
+   "seconds": 0.0
+  },
+  {
+   "in": 12984,
+   "out": 85,
+   "seconds": 0.0
+  },
+  {
+   "in": 13286,
+   "out": 63,
+   "seconds": 0.0
+  },
+  {
+   "in": 14000,
+   "out": 136,
+   "seconds": 0.0
+  },
+  {
+   "in": 14319,
+   "out": 119,
+   "seconds": 0.0
+  },
+  {
+   "in": 14617,
+   "out": 118,
+   "seconds": 0.0
+  },
+  {
+   "in": 20798,
+   "out": 129,
+   "seconds": 0.0
+  },
+  {
+   "in": 21104,
+   "out": 118,
+   "seconds": 0.0
+  },
+  {
+   "in": 21400,
+   "out": 496,
+   "seconds": 0.0
+  },
+  {
+   "in": 16617,
+   "out": 152,
+   "seconds": 0.0
+  }
+ ]
+}

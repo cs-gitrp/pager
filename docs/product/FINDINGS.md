@@ -87,3 +87,10 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **Why:** checked in the code: the block names two addresses, and a restarted part gets a new one.
 - **What changed:** faults for the exam (steps 14, 15, 18) must hold through a restart where the real thing would, and the choice between fixes that all heal needs a second question: does it take away the cause?
 - **Pass bar affected:** none.
+
+### F-0010 · 31 Dec 2026 · The first investigation named a cause its own evidence never mentions
+- **What happened:** HolmesGPT 0.50.0, unchanged, behind our gate, asked a recorded outage with a small open model (gpt-oss-20b on a free machine: 11 questions, 48 minutes). Suggestions had run out of memory. It answered *checkout*, without a doubt (`"unsure": false`), "because every trace has a checkout span with an error" ([answer](../../results/holmes/first-gpt-oss-20b.json)).
+- **Expected:** a weak model to be unsure, or slow.
+- **Why:** checked in the evidence file: the one trace search it leans on holds the word *checkout* 0 times and *recommendation* 10 times, once for each trace. The model made the reason up; the tools and the gate gave it the right data.
+- **What changed:** nothing in HolmesGPT, and this says little about it with a strong model. It is one run on one incident with a small one. But it is what Pager exists for: a sure answer isn't a proof. The second model (Qwen3.5-9B) gave no answer at all: 30 questions, 11 of them badly written, and then it ran into our limit of 600,000 tokens.
+- **Pass bar affected:** none. Step 5 chooses the model, and counts badly written questions.
