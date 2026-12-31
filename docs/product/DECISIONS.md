@@ -28,6 +28,7 @@ and it is the only reason anyone would let an AI work alone at night. The proof 
 | 11 | **Nobody else is needed.** Checks by fresh agents, never called people | Chandan labels 60 explanations | Chandan's rule of 29 Dec for every project | |
 | 12 | **The railway look is gone.** The look is chosen by Chandan from three moving worlds | "The signal box" | [DESIGN](DESIGN.md) says why | |
 | 13 | **The repository goes public when step 2 starts** (Chandan, 30 Dec) | Private until launch | The free 16 GB machines are for public repositories only | |
+| 14 | **Open source, Apache License 2.0** (Chandan, 31 Dec) | All rights reserved | Whoever lets Pager near a live system will want to read it and run it first. HolmesGPT and the shop have the same licence. The fonts keep their own | [NOTICE](../../NOTICE) |
 
 **Words that changed.** What older pages call a *siding* is now **the copy**. *Siding gate* is **the fix test**. *Main line* is **production**.
 

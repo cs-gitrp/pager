@@ -1,0 +1,9 @@
+Pager
+Copyright 2026 Chandan Singh
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Not ours, and under their own licences:
+- The fonts in web/worlds/*/fonts: SIL Open Font License 1.1, each named beside its files.
+- What Pager installs and works with is not part of this repository, among them
+  HolmesGPT and the OpenTelemetry Demo, both under the Apache License 2.0.

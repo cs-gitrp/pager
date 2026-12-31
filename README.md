@@ -32,3 +32,7 @@ The question that decides whether ours is worth anything: *the same HolmesGPT, o
 | [UPSTREAM](docs/product/UPSTREAM.md), [CONTRIBUTIONS](docs/CONTRIBUTIONS.md) | Giving back, and the ledger of whose work is whose |
 | [adr/](adr/) | One page per decision |
 | [docs/proof/](docs/proof/), [results/](results/) | The sums behind the plan, and what they gave |
+
+## Licence
+
+Open source under the [Apache License 2.0](LICENSE): read it, run it, change it, use it in your own work, and keep the notice. The fonts have licences of their own; see [NOTICE](NOTICE). HolmesGPT and the shop are not copied here.
