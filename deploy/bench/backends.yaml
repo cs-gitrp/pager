@@ -23,6 +23,7 @@ data:
     schema_config:
       configs:
         - { from: "2024-04-01", store: tsdb, object_store: filesystem, schema: v13, index: { prefix: index_, period: 24h } }
+    ingester: { wal: { disk_full_threshold: 0 } }   # by default Loki turns every log away once the disk is 90% full, and a GitHub machine starts near that
     limits_config: { allow_structured_metadata: true, ingestion_rate_mb: 32, ingestion_burst_size_mb: 64 }
     analytics: { reporting_enabled: false }
   tempo.yaml: |

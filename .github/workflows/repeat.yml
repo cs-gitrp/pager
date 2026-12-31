@@ -17,6 +17,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { steps: "${{ fromJSON(inputs.steps) }}" } }
     steps:
       - uses: actions/checkout@v7
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
       - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --trial $STEPS --out out
         env: { STEPS: "${{ matrix.steps }}" }
       - uses: actions/upload-artifact@v7
@@ -34,6 +35,7 @@ jobs:
         copy: ${{ fromJSON(inputs.copies) }}
     steps:
       - uses: actions/checkout@v7
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
       - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --fault ${{ matrix.fault }} --copy ${{ matrix.copy }} --out out
       - uses: actions/upload-artifact@v7
         if: always()
