@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pager: in balance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(12 16 12)'%3E%3Cpath d='M2 11h28c-2 9-8 13-14 13S4 20 2 11z' fill='%23cf2f34'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#c3cfc2">
+<link rel="preload" href="./fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<body data-mode="opening">
+<main>
+<div id="stage">
+  <canvas id="room" aria-hidden="true"></canvas>
+  <svg id="flat" hidden role="img" aria-label="The shop as a hanging mobile, seen from the front"></svg>
+  <div id="names"></div>
+  <div id="was" hidden><i></i><span>recorded</span></div>
+  <p id="tag-copy" class="tag" hidden></p>
+  <p id="tag-weight" class="tag" hidden><b></b><span></span></p>
+</div>
+<div id="card" hidden></div>
+
+<header>
+  <a class="brand" href="./" aria-label="Pager, play the opening again">Pager</a>
+  <nav aria-label="Views"><button data-go="incident">Incident</button><button data-go="quiet">Quiet</button><button data-go="opening">Opening</button></nav>
+  <div class="set"><button id="theme"></button></div>
+</header>
+
+<section id="choose" aria-label="What goes wrong"></section>
+
+<section id="say"><h1></h1><p></p><div class="acts"></div></section>
+
+<div id="dock">
+  <div class="clock"><button id="play" aria-label="Play the recording"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p" d="M4 2.5 13 8l-9 5.5z"/><path class="s" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button><b id="now"></b><span id="speed"></span></div>
+  <div id="track" role="slider" tabindex="0" aria-label="Time in the recording"><div class="marks real"></div><div class="line"></div><div class="marks copy"></div><div class="ticks"></div><div id="knob"><svg viewBox="0 0 28 40" aria-hidden="true"><path class="w" d="M14 0V24"/><path d="M1 24H27C25 34 20 39 14 39S3 34 1 24Z"/></svg></div></div>
+</div>
+
+</main>
+
+<aside id="sheet" aria-label="The incident">
+  <section id="suspects"><h2></h2><ul></ul></section>
+  <section id="signs"><div class="head"><h2>Signs, side by side</h2><div class="where" role="group" aria-label="Where the copy hangs"><button data-slide="1">On it</button><button data-slide="0">Beside it</button></div></div><p class="first"></p><table><thead><tr><th scope="col"><span class="off">Lean</span></th><th scope="col">In a bad minute</th><th scope="col">Real</th><th scope="col">Copy</th></tr></thead><tbody></tbody></table><p class="key"></p></section>
+  <section id="ask"><h2></h2><p class="change"></p><div class="acts"><button class="yes">Yes, go ahead</button><button class="no">No, leave it</button></div><p class="small" role="status"></p></section>
+</aside>
+<p id="word" role="status" hidden></p>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

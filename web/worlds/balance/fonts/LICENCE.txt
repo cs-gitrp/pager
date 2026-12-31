@@ -1,0 +1,3 @@
+Both are under the SIL Open Font License 1.1 (https://openfontlicense.org). Files are the Latin subsets served by Fontsource.
+familjen-grotesk.woff2  Familjen Grotesk, variable weight. Copyright The Familjen Grotesk Project Authors (github.com/Familjen/Familjen-Grotesk)
+commissioner.woff2      Commissioner, variable weight. Copyright The Commissioner Project Authors (github.com/kosbarts/Commissioner)

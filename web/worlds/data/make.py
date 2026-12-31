@@ -16,9 +16,9 @@ from pager_proof.repeat import shop_only  # noqa: E402
 SHOP = json.loads((HERE.parent / "shop.json").read_text(encoding="utf8"))
 PARTS = list(SHOP["parts"])
 NAMES = {
-    "payment-release": ("payment", "a new release of payment", "change"), "payment-link": ("payment", "the line from checkout to payment is blocked", "link"),
-    "recommendation-memory": ("recommendation", "recommendation has too little memory", "limit"), "database-slow": ("astronomy-db", "the product database is slow", "store"),
-    "quote-release": ("quote", "a new release of quote", "change"), "quote-cpu": ("quote", "quote has too little processor", "limit"),
+    "payment-release": ("payment", "a new release of card payments", "change"), "payment-link": ("payment", "the line from checkout to card payments is blocked", "link"),
+    "recommendation-memory": ("recommendation", "you may like has too little memory", "limit"), "database-slow": ("astronomy-db", "the product database is slow", "store"),
+    "quote-release": ("quote", "a new release of shipping prices", "change"), "quote-cpu": ("quote", "shipping prices has too little processor", "limit"),
 }
 
 
