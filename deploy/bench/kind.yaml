@@ -1,0 +1,13 @@
+# One machine, one shop. Prometheus, Loki and Tempo write to the machine's own disk so a run can be packed up whole.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: shop
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: /tmp/pager/data
+        containerPath: /data
+    extraPortMappings:
+      - { containerPort: 30090, hostPort: 30090, listenAddress: 127.0.0.1 }   # Prometheus
+      - { containerPort: 30100, hostPort: 30100, listenAddress: 127.0.0.1 }   # Loki
+      - { containerPort: 30200, hostPort: 30200, listenAddress: 127.0.0.1 }   # Tempo

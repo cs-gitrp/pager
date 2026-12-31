@@ -1,0 +1,48 @@
+# Plan step 2: does the same fault fail the same way twice?
+# A push that touches the rig runs one trial. The 21 counted runs start by hand.
+name: Same fault, same failure?
+on:
+  workflow_dispatch:
+    inputs:
+      what: { description: "trial (every fault once) or counted (21 fresh machines)", type: choice, options: [trial, counted], default: trial }
+      copies: { description: "Which copies, as a list", default: "[1, 2, 3]" }
+permissions: { contents: read }
+concurrency: { group: "repeat-${{ inputs.what }}", cancel-in-progress: false }
+jobs:
+  trial:
+    if: inputs.what == 'trial'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --trial --out out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: trial, path: out, retention-days: 5 }
+  run:
+    if: inputs.what == 'counted'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        fault: [payment-release, payment-link, recommendation-memory, database-slow, quote-release, quote-cpu, none]
+        copy: ${{ fromJSON(inputs.copies) }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --fault ${{ matrix.fault }} --copy ${{ matrix.copy }} --out out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "run-${{ matrix.fault }}-${{ matrix.copy }}", path: out, retention-days: 60 }
+  judge:
+    if: inputs.what == 'counted' && !cancelled()
+    needs: run
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: run-*, path: runs }
+      - run: PYTHONPATH=packages/pager-proof python3 -m pager_proof.repeat runs repeat.json
+      - uses: actions/upload-artifact@v7
+        with: { name: verdict, path: repeat.json, retention-days: 90 }

@@ -1,0 +1,57 @@
+# Astronomy Shop 3.2.0 (chart 0.43.1), without the parts nothing here needs: AI helpers, docs, profiler, dashboards.
+# Jaeger and OpenSearch are replaced by Tempo and Loki (backends.yaml), which is what HolmesGPT asks.
+components:
+  agent: { enabled: false }
+  chatbot: { enabled: false }
+  mcp: { enabled: false }
+  telemetry-docs: { enabled: false }
+  opamp-server: { enabled: false }
+  firepit: { enabled: false }
+  cart:
+    envOverrides: [{ name: OPAMP_SERVER_ENDPOINT, value: "" }]
+  product-catalog:
+    envOverrides: [{ name: OPAMP_SERVER_ENDPOINT, value: "" }]
+  load-generator:
+    envOverrides:
+      - { name: LOCUST_BROWSER_TRAFFIC_ENABLED, value: "false" }
+      - { name: LOCUST_USERS, value: "30" }
+    additionalVolumes:
+      - name: visitors
+        configMap: { name: visitors }
+    additionalVolumeMounts:
+      - { name: visitors, mountPath: /usr/src/app/locustfile.py, subPath: locustfile.py }
+      - { name: visitors, mountPath: /usr/src/app/seed.py, subPath: seed.py }
+
+jaeger: { enabled: false }
+grafana: { enabled: false }
+opensearch: { enabled: false }
+prometheus: { enabled: false }
+
+opentelemetry-collector:
+  resources:
+    limits: { memory: 600Mi }
+  config:
+    receivers:
+      kubeletstats: { insecure_skip_verify: true }
+    exporters:
+      otlp_grpc/tempo:
+        endpoint: tempo:4317
+        tls: { insecure: true }
+        sending_queue: { batch: {} }
+      otlp_http/loki:
+        endpoint: http://loki:3100/otlp
+        tls: { insecure: true }
+        sending_queue: { batch: {} }
+    connectors:
+      span_metrics:
+        metrics_flush_interval: 15s
+        histogram:
+          explicit:
+            buckets: [2ms, 5ms, 10ms, 20ms, 35ms, 50ms, 75ms, 100ms, 150ms, 200ms, 300ms, 450ms, 700ms, 1s, 1500ms, 2s, 3s, 5s, 8s, 12s, 20s, 30s, 60s]
+    service:
+      extensions: [health_check]
+      pipelines:
+        traces: { exporters: [otlp_grpc/tempo, span_metrics] }
+        metrics: { exporters: [otlp_http/prometheus] }
+        logs: { exporters: [otlp_http/loki] }
+        profiles: { exporters: [debug] }

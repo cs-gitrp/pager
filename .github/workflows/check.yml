@@ -1,0 +1,11 @@
+name: Checks
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: PYTHONPATH=packages/pager-proof python3 -m unittest discover -s packages/pager-proof/tests
+      - run: python3 -m compileall -q packages
