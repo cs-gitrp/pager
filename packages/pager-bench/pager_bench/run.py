@@ -1,7 +1,7 @@
 """One run on one fresh machine: build the shop, let it sell, break it (or not), write down what happened.
 
     python -m pager_bench.run --fault payment-link --copy 1 --out out/          one counted run
-    python -m pager_bench.run --trial --out out/                                every fault once, one after the other, to set strengths
+    python -m pager_bench.run --trial payment-link quote-cpu=1000 --out out/    a few faults one after the other, to set strengths
 
 Standard library only. Needs docker, kind, kubectl and helm, as on GitHub's Ubuntu machines.
 The label goes into a file of its own (label.json); nothing in the recording says what was done.
@@ -9,6 +9,7 @@ The label goes into a file of its own (label.json); nothing in the recording say
 from __future__ import annotations
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -24,7 +25,7 @@ SHOP, CHART = "3.2.0", "0.43.1"
 IMAGE = "ghcr.io/open-telemetry/demo:" + SHOP + "-"
 SOURCE = f"https://raw.githubusercontent.com/open-telemetry/opentelemetry-demo/{SHOP}/src/"
 WORK, DATA = Path("/tmp/pager/work"), Path("/tmp/pager/data")
-PROM, LOKI, TEMPO = "http://localhost:30090", "http://localhost:30100", "http://localhost:30200"
+PROM, LOKI, TEMPO = (os.environ.get(k, v) for k, v in (("PROM", "http://localhost:30090"), ("LOKI", "http://localhost:30100"), ("TEMPO", "http://localhost:30200")))
 SERVED = 'span_kind=~"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER"'
 START = time.time()
 
@@ -85,41 +86,53 @@ def wait_ready(limit: int):
 
 # ---- the six ways to break it ----------------------------------------------------------------------------------------
 
-def node(cmd: str, check=True) -> str:
-    return sh(f"docker exec shop-control-plane sh -c \"{cmd}\"", check)
+def node(cmd: str) -> str:
+    """On the machine underneath the shop, where nobody inside the shop can see it."""
+    done = subprocess.run(["docker", "exec", "shop-control-plane", "sh", "-c", cmd], capture_output=True, text=True)
+    if done.returncode:
+        raise RuntimeError(f"{cmd}\n{done.stdout[-1000:]}\n{done.stderr[-2000:]}")
+    return done.stdout.strip()
 
 
 def pod(app: str, field: str) -> str:
     return sh(f"kubectl get pod -l app.kubernetes.io/component={app} --field-selector=status.phase=Running -o jsonpath='{{.items[0].{field}}}'")
 
 
-def inside(app: str, cmd: str, check=True):
-    """Run a network command where this part lives, from the machine underneath."""
-    box = pod(app, "status.containerStatuses[0].containerID").split("//")[1]
-    pid = json.loads(node(f"crictl inspect {box}"))["info"]["pid"]
-    return node(f"nsenter -t {pid} -n {cmd}", check)
+def box(app: str) -> str:
+    return pod(app, "status.containerStatuses[0].containerID").split("//")[1]
+
+
+def network(app: str, cmd: str):
+    pid = json.loads(node(f"crictl inspect {box(app)}"))["info"]["pid"]
+    node(f"nsenter -t {pid} -n {cmd}")
 
 
 def link(verb: str):
     node(f"iptables -{verb} FORWARD -s {pod('checkout', 'status.podIP')} -d {pod('payment', 'status.podIP')} -j DROP")
 
 
-# name: (break it, undo it)
+def processor(app: str, share: str):
+    """share: microseconds of work allowed in each period, as the kernel writes it."""
+    node(f'f=$(find /sys/fs/cgroup -type d -name "*{box(app)}*" | head -1); test -n "$f" && echo "{share}" > "$f/cpu.max"')
+
+
+# name: (break it with this strength, undo it). The strengths of the counted runs are in STRENGTH and nowhere else.
 WAYS = {
-    "payment-release": (lambda: sh("kubectl set image deploy/payment payment=shop/payment:3.2.1"), lambda: sh("kubectl rollout undo deploy/payment")),
-    "payment-link": (lambda: link("I"), lambda: link("D")),
-    "recommendation-memory": (lambda: sh("kubectl set resources deploy/recommendation --limits=memory=170Mi"), lambda: sh("kubectl rollout undo deploy/recommendation")),
-    "database-slow": (lambda: inside("astronomy-db", "tc qdisc add dev eth0 root netem delay 120ms 20ms"), lambda: inside("astronomy-db", "tc qdisc del dev eth0 root")),
-    "quote-release": (lambda: sh("kubectl set image deploy/quote quote=shop/quote:3.2.1"), lambda: sh("kubectl rollout undo deploy/quote")),
-    "quote-cpu": (lambda: sh("kubectl set resources deploy/quote --limits=cpu=15m"), lambda: sh("kubectl rollout undo deploy/quote")),
-    "none": (lambda: None, lambda: None),
+    "payment-release": (lambda _: sh("kubectl set image deploy/payment payment=shop/payment:3.2.1"), lambda: sh("kubectl rollout undo deploy/payment")),
+    "payment-link": (lambda _: link("I"), lambda: link("D")),
+    "recommendation-memory": (lambda mb: sh(f"kubectl set resources deploy/recommendation --limits=memory={mb}Mi"), lambda: sh("kubectl rollout undo deploy/recommendation")),
+    "database-slow": (lambda ms: network("astronomy-db", f"tc qdisc add dev eth0 root netem delay {ms}ms {ms // 6}ms"), lambda: network("astronomy-db", "tc qdisc del dev eth0 root")),
+    "quote-release": (lambda _: sh("kubectl set image deploy/quote quote=shop/quote:3.2.1"), lambda: sh("kubectl rollout undo deploy/quote")),
+    "quote-cpu": (lambda us: processor("quote", f"{us} 1000000"), lambda: processor("quote", "max 100000")),
+    "none": (lambda _: None, lambda: None),
 }
+STRENGTH = {"recommendation-memory": 110, "database-slow": 120, "quote-cpu": 2000}
 
 
 # ---- what happened ---------------------------------------------------------------------------------------------------
 
 def series(query: str, start: float, end: float, step: int, by: str) -> dict:
-    q = urllib.parse.urlencode({"query": query, "start": f"{start:.0f}", "end": f"{end:.0f}", "step": step})
+    q = urllib.parse.urlencode({"query": query, "start": round(start), "end": round(end), "step": step})
     out: dict = {}
     for s in json.loads(get(f"{PROM}/api/v1/query_range?{q}"))["data"]["result"]:
         out.setdefault(s["metric"].get(by, "?"), {}).update({int(t): float(v) for t, v in s["values"] if v not in ("NaN", "+Inf")})
@@ -140,11 +153,15 @@ QUERIES = {
 }
 
 
-def minutes(fault_at: float, calm: int, trouble: int) -> dict:
-    """service -> signal -> {calm: [...], trouble: [...]}, one value a minute, read at the end of each minute."""
+def minutes(fault_at: int, calm: int, trouble: int) -> dict:
+    """service -> signal -> {calm: [...], trouble: [...]}, one value a minute, read at the end of each minute.
+
+    Whole seconds only: Prometheus answers on whole steps, and half a second of difference once left every minute blank."""
     start, end = fault_at - 60 * calm, fault_at + 60 * trouble
     raw = {name: series(q, start + 60, end, 60, by) for name, (by, q) in QUERIES.items()}
-    ticks = [int(start + 60 * (i + 1)) for i in range(calm + trouble)]
+    ticks = [start + 60 * (i + 1) for i in range(calm + trouble)]
+    if not any(t in v for v in raw["calls"].values() for t in ticks):
+        raise RuntimeError("no measurements in the window: the clock or the recording is off")
     out: dict = {}
 
     def put(service, signal, values):
@@ -187,29 +204,39 @@ def pack(out: Path):
     time.sleep(10)
     for kind in ("events", "pods", "deployments", "replicasets"):
         (out / f"{kind}.json").write_text(sh(f"kubectl get {kind} -o json"))
-    sh(f"sudo tar --zstd -cf {out / 'metrics.tar.zst'} -C {DATA}/prometheus/snapshots {snap}")
-    sh(f"sudo tar --zstd -cf {out / 'logs.tar.zst'} -C {DATA} loki && sudo tar --zstd -cf {out / 'traces.tar.zst'} -C {DATA} tempo && sudo chmod a+r {out}/*")
+    sh(f"sudo tar -czf {out / 'metrics.tar.gz'} -C {DATA}/prometheus/snapshots {snap}")
+    sh(f"sudo tar -czf {out / 'logs.tar.gz'} -C {DATA} loki && sudo tar -czf {out / 'traces.tar.gz'} -C {DATA} tempo && sudo chmod a+r {out}/*")
     say("packed:", sh(f"du -shc {out}/* | tr '\\n' ' '"))
 
 
 def selling(limit=300):
-    """Up is not the same as selling: wait until orders go through."""
-    end = time.time() + limit
-    while time.time() < end:
+    """Up is not the same as working: wait until orders go through and measurements, logs and traces all arrive."""
+    def asked(url):
         try:
-            if series(QUERIES["calls"][1], time.time() - 60, time.time(), 30, "service_name").get("payment"):
-                return
-        except Exception:                                    # noqa: BLE001 - Prometheus may not be there yet
-            pass
+            return json.loads(get(url))
+        except Exception:                                    # noqa: BLE001 - not there yet
+            return {}
+    end, late = time.time() + limit, []
+    while time.time() < end:
+        now = round(time.time())
+        logs = urllib.parse.urlencode({"query": 'sum(count_over_time({service_name=~".+"}[2m]))', "time": now})
+        late = [name for name, there in {
+            "orders": any(r["metric"].get("service_name") == "payment" for r in asked(f"{PROM}/api/v1/query?" + urllib.parse.urlencode({"query": QUERIES["calls"][1]})).get("data", {}).get("result", [])),
+            "logs": asked(f"{LOKI}/loki/api/v1/query?{logs}").get("data", {}).get("result"),
+            "traces": asked(f"{TEMPO}/api/search?limit=1&start={now - 300}&end={now}").get("traces"),
+        }.items() if not there]
+        if not late:
+            return
         time.sleep(10)
-    raise RuntimeError("the shop is up but nobody buys")
+    print(sh("kubectl logs deploy/loki --tail=15; kubectl logs ds/otel-collector-agent --tail=15", check=False)[-6000:], flush=True)
+    raise RuntimeError("the shop is up, but these never arrived: " + ", ".join(late))
 
 
 def counted(a, out: Path):
     say(f"warming up {a.warm} min"); time.sleep(60 * a.warm)
     say(f"calm {a.calm} min"); time.sleep(60 * a.calm)
-    fault_at = time.time()
-    WAYS[a.fault][0]()
+    fault_at = round(time.time())
+    WAYS[a.fault][0](STRENGTH.get(a.fault))
     say(f"trouble {a.trouble} min (took {time.time() - fault_at:.1f} s to begin)")
     time.sleep(max(0, fault_at + 60 * a.trouble + 20 - time.time()))   # 20 s for the last numbers to arrive
     (out / "signals.json").write_text(json.dumps({"calm": a.calm, "trouble": a.trouble, "minutes": minutes(fault_at, a.calm, a.trouble)}))
@@ -217,23 +244,27 @@ def counted(a, out: Path):
     (out / "manifest.json").write_text(json.dumps({"shop": SHOP, "chart": CHART, "start": int(fault_at - 60 * a.calm), "end": int(fault_at + 60 * a.trouble)}))
 
 
-def trial(out: Path):
-    """Every fault once on the same shop, to see that each bites and what it costs. Doesn't count."""
+def trial(out: Path, steps: list):
+    """Faults one after the other on the same shop, to see that each bites and what it costs. Doesn't count.
+
+    A step is a fault's name, with another strength if wanted: quote-cpu=1000."""
     time.sleep(120)
     names = json.loads(get(f"{PROM}/api/v1/label/__name__/values"))["data"]
     (out / "metric-names.json").write_text(json.dumps(names, indent=0))
     say("metrics kept:", len(names), "| missing:", [q for q in QUERIES if not series(QUERIES[q][1], time.time() - 120, time.time(), 60, QUERIES[q][0])])
     shown = {}
-    for fault, (hurt, heal) in WAYS.items():
-        at = time.time()
+    for step in steps:
+        fault, _, other = step.partition("=")
+        hurt, heal = WAYS[fault]
+        at = round(time.time())
         try:
-            hurt()
+            hurt(int(other) if other else STRENGTH.get(fault))
         except Exception as e:                               # noqa: BLE001 - the others are still worth trying
-            say(fault, "DID NOT WORK:", str(e)[-600:]); continue
+            say(step, "DID NOT WORK:", str(e)[-600:]); continue
         time.sleep(200)
         now = minutes(at, 3, 3)
-        shown[fault] = now
-        say(f"--- {fault}")
+        shown[step] = {"at": at, "minutes": now}
+        say(f"--- {step}")
         for service, signals in sorted(now.items()):
             row = []
             for signal in ("errors", "slowness", "traffic", "memory", "cpu", "restarts"):
@@ -256,7 +287,7 @@ def main():
     p.add_argument("--warm", type=int, default=4)
     p.add_argument("--calm", type=int, default=10)
     p.add_argument("--trouble", type=int, default=12)
-    p.add_argument("--trial", action="store_true")
+    p.add_argument("--trial", nargs="+", metavar="FAULT[=STRENGTH]")
     p.add_argument("--out", type=Path, default=Path("out"))
     a = p.parse_args()
     a.seed = a.seed or 1000 * (1 + list(WAYS).index(a.fault)) + a.copy
@@ -268,7 +299,7 @@ def main():
         selling()
         up = time.time() - START
         say(f"it sells, {up:.0f} s after the start")
-        trial(a.out) if a.trial else counted(a, a.out)
+        trial(a.out, a.trial) if a.trial else counted(a, a.out)
         pack(a.out)
     except Exception:
         print(sh("kubectl get pods -o wide; kubectl top nodes; free -m; df -h /", check=False), file=sys.stderr)

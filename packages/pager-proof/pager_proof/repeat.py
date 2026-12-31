@@ -13,7 +13,7 @@ from .pattern import pattern, distance, readable
 
 MARK = 0.90
 SHUFFLES = 10_000
-CUSTOMER = ("frontend", "frontend-proxy")     # where customers would notice
+CUSTOMER = ("frontend", "frontend-proxy", "checkout")     # where customers would notice
 CALM_CELLS = 2                                # a copy left alone may have this many stray cells, none of them the customers'
 NEAR = {"same service (quote)": ("quote-release", "quote-cpu"), "same victims (payment)": ("payment-release", "payment-link")}
 

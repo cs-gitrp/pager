@@ -15,6 +15,7 @@ data:
     auth_enabled: false
     server: { http_listen_port: 3100, log_level: warn }
     common:
+      instance_addr: 127.0.0.1
       path_prefix: /data/loki
       replication_factor: 1
       ring: { kvstore: { store: inmemory } }

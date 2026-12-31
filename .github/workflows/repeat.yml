@@ -1,10 +1,11 @@
 # Plan step 2: does the same fault fail the same way twice?
-# A push that touches the rig runs one trial. The 21 counted runs start by hand.
+# Both start by hand. Trials set the strengths and never count.
 name: Same fault, same failure?
 on:
   workflow_dispatch:
     inputs:
-      what: { description: "trial (every fault once) or counted (21 fresh machines)", type: choice, options: [trial, counted], default: trial }
+      what: { description: "trial (faults one after the other) or counted (21 fresh machines)", type: choice, options: [trial, counted], default: trial }
+      steps: { description: "For a trial: one machine per line of faults", default: '["payment-release payment-link recommendation-memory", "database-slow quote-release quote-cpu none"]' }
       copies: { description: "Which copies, as a list", default: "[1, 2, 3]" }
 permissions: { contents: read }
 concurrency: { group: "repeat-${{ inputs.what }}", cancel-in-progress: false }
@@ -13,12 +14,14 @@ jobs:
     if: inputs.what == 'trial'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { steps: "${{ fromJSON(inputs.steps) }}" } }
     steps:
       - uses: actions/checkout@v7
-      - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --trial --out out
+      - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --trial $STEPS --out out
+        env: { STEPS: "${{ matrix.steps }}" }
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: trial, path: out, retention-days: 5 }
+        with: { name: "trial-${{ strategy.job-index }}", path: out, retention-days: 5 }
   run:
     if: inputs.what == 'counted'
     runs-on: ubuntu-24.04
