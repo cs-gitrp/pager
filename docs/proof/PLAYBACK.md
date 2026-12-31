@@ -6,7 +6,7 @@
 
 One folder holds the outage: metrics, logs, traces, and every key of the cluster's own database except secrets. On a machine **without Docker**, Prometheus, Loki, Tempo, etcd and a real Kubernetes API server start from it as plain programs, in the versions that recorded it ([`play.py`](../../packages/pager-replay/pager_replay/play.py)).
 
-- **What time is it?** The end of the recording. A question without a time gets that one ([`front.py`](../../packages/pager-replay/pager_replay/front.py)). `kubectl` and the API server write "5m ago" by the clock on the wall, so we build both with a clock that stands still at that second. Kubernetes itself isn't changed, only Go's own `time.Now` while building ([`clock/`](../../packages/pager-replay/clock)).
+- **What time is it?** The end of the recording. A question without a time gets that one ([`front.py`](../../packages/pager-replay/pager_replay/front.py)). `kubectl` and the API server write "5m ago" by the clock on the wall, so we build both with a clock that stands still at that second. Kubernetes itself isn't changed, only `time.Now` in the copy of Go that builds it ([`clock/`](../../packages/pager-replay/clock)).
 - **Nothing can be changed.** The reader's key can't write and can't see secrets. This is tried at every start, and it doesn't start if one attempt gets through.
 - **What isn't there:** `kubectl logs`, `exec` and `top` (there is no machine behind the recording). Logs come from Loki.
 
