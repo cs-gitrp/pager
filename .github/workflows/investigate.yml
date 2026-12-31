@@ -1,0 +1,57 @@
+# HolmesGPT answers one recorded incident, with an open model that runs on the same free machine. Slow, but it costs nothing and nobody's quota.
+name: Investigate a recording
+on:
+  workflow_dispatch:
+    inputs:
+      recording: { description: "Run that holds the recording", required: true }
+      artifact: { description: "Its name there", default: asked }
+      kube: { description: "Run that holds kubectl and kube-apiserver", required: true }
+      steps: { description: "Most steps", default: "25" }
+permissions: { contents: read, actions: read }
+jobs:
+  investigate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: qwen3.5-9b
+            file: unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf
+            sha: 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
+            say: '{"enable_thinking":false}'
+          - model: gpt-oss-20b
+            file: ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf
+            sha: 27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901
+            say: '{"reasoning_effort":"low"}'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env: { UV_PYTHON: "3.12", PYTHONPATH: "packages/pager-holmes:packages/pager-replay" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo systemctl stop docker.socket docker.service; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1; free -m; nproc
+      - uses: actions/download-artifact@v8
+        with: { name: "${{ inputs.artifact }}", path: recording, run-id: "${{ inputs.recording }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v8
+        with: { name: kube, path: kube, run-id: "${{ inputs.kube }}", github-token: "${{ github.token }}" }
+      - run: pipx install uv==0.14.0 && uv venv /tmp/holmes && uv pip install -q --python /tmp/holmes --require-hashes -r packages/pager-holmes/requirements.txt
+      - name: The model
+        env: { FILE: "${{ matrix.file }}", SHA: "${{ matrix.sha }}", SAY: "${{ matrix.say }}" }
+        run: |
+          curl -fsSL -o /tmp/llama.tgz https://github.com/ggml-org/llama.cpp/releases/download/b13855/llama-b13855-bin-ubuntu-x64.tar.gz
+          echo "5a4e12854444fdb50b095c83c4a7030526df5c60830e7c16e92a1289637bdf29  /tmp/llama.tgz" | sha256sum -c
+          mkdir /tmp/llama && tar xzf /tmp/llama.tgz -C /tmp/llama --strip-components 1
+          curl -fsSL --retry 3 -o /tmp/model.gguf "https://huggingface.co/$FILE" && echo "$SHA  /tmp/model.gguf" | sha256sum -c
+          LD_LIBRARY_PATH=/tmp/llama nohup /tmp/llama/llama-server -m /tmp/model.gguf -c 65536 -np 1 -t 4 --jinja --chat-template-kwargs "$SAY" --host 127.0.0.1 --port 8088 > /tmp/llama.log 2>&1 &
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8088/health && break; sleep 2; done || { tail -40 /tmp/llama.log; exit 1; }
+      - name: The recording
+        run: |
+          chmod +x kube/*; nohup python3 -m pager_replay.play recording --kube kube > where.json 2> /tmp/play.log &
+          for i in $(seq 180); do grep -q '^}' where.json 2>/dev/null && break; sleep 1; done; grep -q '^}' where.json || { cat /tmp/play.log; exit 1; }
+          mkdir -p out && /tmp/holmes/bin/python -m pager_holmes.alert where.json | tee out/alert.txt
+      - name: The investigation
+        env: { OVERRIDE_MAX_CONTENT_SIZE: "65536", OVERRIDE_MAX_OUTPUT_TOKEN: "6000", LLM_REQUEST_TIMEOUT: "3600", PAGER_MODEL_KEY: none, STEPS: "${{ inputs.steps }}" }
+        run: timeout 200m /tmp/holmes/bin/python -m pager_holmes.investigate where.json out/alert.txt out --model "openai/${{ matrix.model }}" --api-base http://127.0.0.1:8088/v1 --steps "$STEPS"
+      - if: always()
+        run: free -m; grep -E "prompt eval|eval time|error|failed" /tmp/llama.log | tail -60 | tee out/speed.txt; tail -5 /tmp/play.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "investigation-${{ matrix.model }}", path: out, retention-days: 90, overwrite: true }

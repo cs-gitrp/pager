@@ -119,7 +119,7 @@ def until(what: str, check, limit=180, proc=None, log: Path | None = None):
 
 @contextlib.contextmanager
 def playing(recording: Path, work: Path, kube: Path | None = None, port: int = 0):
-    """Everything started, filled and checked. Yields {prometheus, loki, tempo, now, kubeconfig}; stops it all afterwards. port: the first of 13 free ones."""
+    """Everything started, filled and checked. Yields {prometheus, loki, tempo, now, kubeconfig, kubectl}; stops it all afterwards. port: the first of 13 free ones."""
     work.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((recording / "manifest.json").read_text())
     now, port, running, fronts, logs = manifest["end"], port or 41000, [], [], work / "output"
@@ -153,7 +153,7 @@ def playing(recording: Path, work: Path, kube: Path | None = None, port: int = 0
             out[name], server = front(url, now, port + 10 + i)
             fronts.append(server)
         if kube and (recording / "kubernetes.jsonl.gz").exists():
-            out["kubeconfig"] = str(kubernetes(recording, work, kube, now, port + 6, start, bins))
+            out |= {"kubeconfig": str(kubernetes(recording, work, kube, now, port + 6, start, bins)), "kubectl": str((kube / "kubectl").resolve())}
         yield out
     finally:
         for server in fronts:
