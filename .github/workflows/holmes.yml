@@ -1,0 +1,15 @@
+name: HolmesGPT behind the gate
+on:
+  push: { branches: [main, replay-smoke], paths: ["packages/pager-holmes/**", ".github/workflows/holmes.yml"] }
+  pull_request: { paths: ["packages/pager-holmes/**"] }
+permissions: { contents: read }
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env: { UV_PYTHON: "3.12", PYTHONPATH: packages/pager-holmes }
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv==0.14.0
+      - run: uv venv /tmp/holmes && uv pip install --python /tmp/holmes --require-hashes -r packages/pager-holmes/requirements.txt
+      - run: /tmp/holmes/bin/python -m pytest -q -rP --tb=short packages/pager-holmes/tests
