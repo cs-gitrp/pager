@@ -10,7 +10,7 @@ Read where customers are: the front door, the shop pages and checkout; their fai
 
   back after        whole minutes from the fix until the first minute from which they all stay at their calm level (only for healed)
   hurt              what the fix cost on the way, the gravest kind only: minutes in which nobody got through at all, else the worst minute for failures, else for slowness
-  left              what is still away from calm at the end, with its calm level
+  left              what is still away from calm at the end, with its level just before the fix and in calm
 
 Changed after the first 16 runs (31 Dec 2026; docs/proof/FIXES.md says why, and results/fixes/first-rule.json holds what the first rule said): a call that fails at once is quick, so
 the speed of a part of which half the calls or more were failing says nothing, and is no longer compared. "better, not well" and "left" are new.
@@ -69,7 +69,7 @@ def outcome(minutes: dict, fix_minute: int) -> dict:
         now = median(known(end))
         if away(end):
             still.append(key)
-            left.append({"part": part, "signal": signal, "value": now, "calm": median(known(series["calm"]))})
+            left.append({"part": part, "signal": signal, "value": now, "before": was, "calm": median(known(series["calm"]))})
             if fair and clearly_worse(signal, was, now):
                 worse.append(key)
         if fair and clearly_better(signal, was, now):

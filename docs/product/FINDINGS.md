@@ -73,3 +73,17 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **Why:** checked: a shop this small passes a fault on within seconds.
 - **What changed:** nothing yet. The recordings hold 15-second readings and every trace, so the order can be measured finer. Until then no page may say that the order proved anything.
 - **Pass bar affected:** none.
+
+### F-0008 · 31 Dec 2026 · The fix everybody reaches for made both outages worse
+- **What happened:** 16 fixes were really tried on 16 broken shops ([FIXES](../proof/FIXES.md#results)). Restarting the whole shop left a checkout taking 3 s after one outage and 10 s after the other, with no sign of recovery in the ten minutes recorded.
+- **Expected:** we had written down that it would heal both.
+- **Why:** checked: a bug in the shop's own checkout (3.2.0). Any waiting order takes any confirmation from Kafka, so a few lost in the restart keep everyone waiting for good. Predicted: the number waiting never touches zero again. Found: it stays at 2 and at 7 for nine minutes; without a restart it touches 0 every minute ([numbers](../../results/fixes/waiting.json)). Fixed by its makers on 29 Dec, after our version.
+- **What changed:** nothing in the shop: a trap we didn't build is worth more than one we did. The screens show it as recorded.
+- **Pass bar affected:** none.
+
+### F-0009 · 31 Dec 2026 · Our blocked line is washed away by almost anything
+- **What happened:** five of eight fixes heal it, the wrong ones too: undoing an innocent release, restarting checkout, giving it more memory, running twice the payment services.
+- **Expected:** mostly this. We had written it down.
+- **Why:** checked in the code: the block names two addresses, and a restarted part gets a new one.
+- **What changed:** faults for the exam (steps 14, 15, 18) must hold through a restart where the real thing would, and the choice between fixes that all heal needs a second question: does it take away the cause?
+- **Pass bar affected:** none.

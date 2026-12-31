@@ -19,18 +19,21 @@
     "part": "frontend",
     "signal": "slowness",
     "value": 991.6552901023892,
+    "before": 1010.1562500000014,
     "calm": 23.7323190789473
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 990.4545454545454,
+    "before": 998.8079470198676,
     "calm": 24.72058823529413
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 872.5,
+    "before": 810.7142857142858,
     "calm": 26.294642857142858
    }
   ]
@@ -55,18 +58,21 @@
     "part": "frontend",
     "signal": "slowness",
     "value": 993.3385093167702,
+    "before": 1013.5135135135127,
     "calm": 18.223202001250783
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 993.653846153846,
+    "before": 995.6168831168827,
     "calm": 18.344125390817833
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 700.0,
+    "before": 718.7499999999999,
     "calm": 18.257653061224488
    }
   ]
@@ -97,18 +103,21 @@
     "part": "frontend",
     "signal": "slowness",
     "value": 423.74999999999795,
+    "before": 989.0210843373495,
     "calm": 25.063652832674574
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 337.4999999999904,
+    "before": 986.2931034482758,
     "calm": 26.656779661016945
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 3000.0,
+    "before": 800.0,
     "calm": 26.29635549872123
    }
   ]
@@ -137,18 +146,21 @@
     "part": "frontend",
     "signal": "slowness",
     "value": 987.4500000000002,
+    "before": 1030.3030303030296,
     "calm": 19.967461461336
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 984.6979865771809,
+    "before": 994.3877551020407,
     "calm": 21.647515527950272
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 694.7916666666666,
+    "before": 758.9285714285714,
     "calm": 18.822916666666664
    }
   ]
@@ -186,18 +198,21 @@
     "part": "frontend",
     "signal": "slowness",
     "value": 1037.288135593221,
+    "before": 999.8309859154929,
     "calm": 28.173930042722013
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 1033.8235294117642,
+    "before": 997.719298245614,
     "calm": 29.210952380952357
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 820.0,
+    "before": 730.0,
     "calm": 29.380172413793105
    }
   ]
@@ -222,18 +237,21 @@
     "part": "frontend",
     "signal": "slowness",
     "value": 999.366883116883,
+    "before": 1024.3902439024375,
     "calm": 18.280218855218855
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 996.9999999999998,
+    "before": 1008.7837837837827,
     "calm": 18.45397435897435
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 684.375,
+    "before": 656.2500000000001,
     "calm": 18.098837209302324
    }
   ]
@@ -287,36 +305,42 @@
     "part": "frontend",
     "signal": "errors",
     "value": 0.054479418886198554,
+    "before": 0.04831404126824359,
     "calm": 0.0
    },
    {
     "part": "frontend",
     "signal": "slowness",
     "value": 16.84361233480175,
+    "before": 16.904999999999983,
     "calm": 26.135656130268174
    },
    {
     "part": "frontend-proxy",
     "signal": "errors",
     "value": 0.04961411245865491,
+    "before": 0.04648760330578513,
     "calm": 0.0
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 17.587500000000002,
+    "before": 17.45544554455444,
     "calm": 27.465909090909058
    },
    {
     "part": "checkout",
     "signal": "errors",
     "value": 1.0,
+    "before": 1.0,
     "calm": 0.0
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 14.34782608695652,
+    "before": 14.605263157894736,
     "calm": 26.959558823529413
    }
   ]
@@ -347,18 +371,21 @@
     "part": "frontend",
     "signal": "slowness",
     "value": 3262.5000000000173,
+    "before": 15.170212765957446,
     "calm": 17.929857825997523
    },
    {
     "part": "frontend-proxy",
     "signal": "slowness",
     "value": 2750.000000000011,
+    "before": 15.188235294117653,
     "calm": 18.261309523809526
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 10000.0,
+    "before": 9.176136363636363,
     "calm": 17.88479705388105
    }
   ]
@@ -397,24 +424,28 @@
     "part": "frontend",
     "signal": "errors",
     "value": 0.05781584582441114,
+    "before": 0.05128205128205128,
     "calm": 0.0
    },
    {
     "part": "frontend-proxy",
     "signal": "errors",
     "value": 0.0559662090813094,
+    "before": 0.04776739356178608,
     "calm": 0.0
    },
    {
     "part": "checkout",
     "signal": "errors",
     "value": 1.0,
+    "before": 1.0,
     "calm": 0.0
    },
    {
     "part": "checkout",
     "signal": "slowness",
     "value": 9.35483870967742,
+    "before": 9.375,
     "calm": 17.913714574898783
    }
   ]

@@ -1,0 +1,363 @@
+{
+ "what": "docs/proof/waiting.py on four of the 16 recordings (GitHub run 52960761620), played back on GitHub run 52966890493",
+ "published in ms (median, max), last ten minutes, GitHub run 52966625361": {
+  "payment-link+restart-all-11": [
+   6415,
+   17386
+  ],
+  "database-slow+restart-all-11": [
+   1527,
+   17678
+  ]
+ },
+ "runs": {
+  "database-slow+restart-all-11": {
+   "-13": {
+    "orders": 72,
+    "fewest waiting": 0
+   },
+   "-12": {
+    "orders": 65,
+    "fewest waiting": 0
+   },
+   "-11": {
+    "orders": 63,
+    "fewest waiting": 0
+   },
+   "-10": {
+    "orders": 59,
+    "fewest waiting": 0
+   },
+   "-9": {
+    "orders": 74,
+    "fewest waiting": 0
+   },
+   "-8": {
+    "orders": 63,
+    "fewest waiting": 0
+   },
+   "-7": {
+    "orders": 70,
+    "fewest waiting": 0
+   },
+   "-6": {
+    "orders": 59,
+    "fewest waiting": 0
+   },
+   "-5": {
+    "orders": 66,
+    "fewest waiting": 0
+   },
+   "-4": {
+    "orders": 49,
+    "fewest waiting": 0
+   },
+   "-3": {
+    "orders": 60,
+    "fewest waiting": 0
+   },
+   "-2": {
+    "orders": 70,
+    "fewest waiting": 0
+   },
+   "-1": {
+    "orders": 59,
+    "fewest waiting": 0
+   },
+   "0": {
+    "orders": 13,
+    "fewest waiting": 0
+   },
+   "1": {
+    "orders": 17,
+    "fewest waiting": 2
+   },
+   "2": {
+    "orders": 46,
+    "fewest waiting": 2
+   },
+   "3": {
+    "orders": 71,
+    "fewest waiting": 2
+   },
+   "4": {
+    "orders": 78,
+    "fewest waiting": 2
+   },
+   "5": {
+    "orders": 75,
+    "fewest waiting": 2
+   },
+   "6": {
+    "orders": 65,
+    "fewest waiting": 2
+   },
+   "7": {
+    "orders": 70,
+    "fewest waiting": 2
+   },
+   "8": {
+    "orders": 60,
+    "fewest waiting": 2
+   },
+   "9": {
+    "orders": 68,
+    "fewest waiting": 2
+   }
+  },
+  "database-slow+nothing-11": {
+   "-13": {
+    "orders": 56,
+    "fewest waiting": 0
+   },
+   "-12": {
+    "orders": 68,
+    "fewest waiting": 0
+   },
+   "-11": {
+    "orders": 57,
+    "fewest waiting": 0
+   },
+   "-10": {
+    "orders": 70,
+    "fewest waiting": 0
+   },
+   "-9": {
+    "orders": 68,
+    "fewest waiting": 0
+   },
+   "-8": {
+    "orders": 66,
+    "fewest waiting": 0
+   },
+   "-7": {
+    "orders": 58,
+    "fewest waiting": 0
+   },
+   "-6": {
+    "orders": 73,
+    "fewest waiting": 0
+   },
+   "-5": {
+    "orders": 68,
+    "fewest waiting": 0
+   },
+   "-4": {
+    "orders": 59,
+    "fewest waiting": 0
+   },
+   "-3": {
+    "orders": 61,
+    "fewest waiting": 0
+   },
+   "-2": {
+    "orders": 73,
+    "fewest waiting": 0
+   },
+   "-1": {
+    "orders": 76,
+    "fewest waiting": 0
+   },
+   "0": {
+    "orders": 71,
+    "fewest waiting": 0
+   },
+   "1": {
+    "orders": 63,
+    "fewest waiting": 0
+   },
+   "2": {
+    "orders": 71,
+    "fewest waiting": 0
+   },
+   "3": {
+    "orders": 67,
+    "fewest waiting": 0
+   },
+   "4": {
+    "orders": 59,
+    "fewest waiting": 0
+   },
+   "5": {
+    "orders": 55,
+    "fewest waiting": 0
+   },
+   "6": {
+    "orders": 68,
+    "fewest waiting": 0
+   },
+   "7": {
+    "orders": 54,
+    "fewest waiting": 0
+   },
+   "8": {
+    "orders": 54,
+    "fewest waiting": 0
+   },
+   "9": {
+    "orders": 59,
+    "fewest waiting": 0
+   }
+  },
+  "payment-link+restart-all-11": {
+   "-13": {
+    "orders": 62,
+    "fewest waiting": 0
+   },
+   "-12": {
+    "orders": 79,
+    "fewest waiting": 0
+   },
+   "-11": {
+    "orders": 55,
+    "fewest waiting": 0
+   },
+   "-10": {
+    "orders": 68,
+    "fewest waiting": 0
+   },
+   "-9": {
+    "orders": 67,
+    "fewest waiting": 0
+   },
+   "-8": {
+    "orders": 88,
+    "fewest waiting": 0
+   },
+   "-7": {
+    "orders": 73,
+    "fewest waiting": 0
+   },
+   "-6": {
+    "orders": 71,
+    "fewest waiting": 0
+   },
+   "-5": {
+    "orders": 63,
+    "fewest waiting": 0
+   },
+   "-4": {
+    "orders": 3,
+    "fewest waiting": 0
+   },
+   "0": {
+    "orders": 60,
+    "fewest waiting": 2
+   },
+   "1": {
+    "orders": 48,
+    "fewest waiting": 7
+   },
+   "2": {
+    "orders": 52,
+    "fewest waiting": 7
+   },
+   "3": {
+    "orders": 67,
+    "fewest waiting": 7
+   },
+   "4": {
+    "orders": 72,
+    "fewest waiting": 7
+   },
+   "5": {
+    "orders": 63,
+    "fewest waiting": 7
+   },
+   "6": {
+    "orders": 66,
+    "fewest waiting": 7
+   },
+   "7": {
+    "orders": 70,
+    "fewest waiting": 7
+   },
+   "8": {
+    "orders": 59,
+    "fewest waiting": 7
+   },
+   "9": {
+    "orders": 58,
+    "fewest waiting": 7
+   }
+  },
+  "payment-link+undo-11": {
+   "-13": {
+    "orders": 70,
+    "fewest waiting": 0
+   },
+   "-12": {
+    "orders": 65,
+    "fewest waiting": 0
+   },
+   "-11": {
+    "orders": 69,
+    "fewest waiting": 0
+   },
+   "-10": {
+    "orders": 49,
+    "fewest waiting": 0
+   },
+   "-9": {
+    "orders": 77,
+    "fewest waiting": 0
+   },
+   "-8": {
+    "orders": 72,
+    "fewest waiting": 0
+   },
+   "-7": {
+    "orders": 60,
+    "fewest waiting": 0
+   },
+   "-6": {
+    "orders": 76,
+    "fewest waiting": 0
+   },
+   "-5": {
+    "orders": 60,
+    "fewest waiting": 0
+   },
+   "0": {
+    "orders": 58,
+    "fewest waiting": 0
+   },
+   "1": {
+    "orders": 61,
+    "fewest waiting": 0
+   },
+   "2": {
+    "orders": 78,
+    "fewest waiting": 0
+   },
+   "3": {
+    "orders": 74,
+    "fewest waiting": 0
+   },
+   "4": {
+    "orders": 76,
+    "fewest waiting": 0
+   },
+   "5": {
+    "orders": 65,
+    "fewest waiting": 0
+   },
+   "6": {
+    "orders": 66,
+    "fewest waiting": 0
+   },
+   "7": {
+    "orders": 76,
+    "fewest waiting": 0
+   },
+   "8": {
+    "orders": 64,
+    "fewest waiting": 0
+   },
+   "9": {
+    "orders": 83,
+    "fewest waiting": 0
+   }
+  }
+ }
+}
