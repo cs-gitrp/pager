@@ -1,0 +1,156 @@
+{
+ "counted": 500,
+ "same": 496,
+ "stores": {
+  "prometheus": {
+   "counted": 193,
+   "same": 193,
+   "empty": 18,
+   "unsure": 0
+  },
+  "kubernetes": {
+   "counted": 122,
+   "same": 122,
+   "empty": 1,
+   "unsure": 1
+  },
+  "loki": {
+   "counted": 106,
+   "same": 106,
+   "empty": 35,
+   "unsure": 0
+  },
+  "tempo": {
+   "counted": 79,
+   "same": 75,
+   "empty": 22,
+   "unsure": 4
+  }
+ },
+ "misses": [
+  {
+   "id": "tempo-073",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"ad\" && duration > 5s }",
+     "start": 1798724358,
+     "end": 1798724658,
+     "limit": 1000
+    }
+   ],
+   "why": "entries: 0 only live, 1 only recorded, 0 in both",
+   "empty": true
+  },
+  {
+   "id": "tempo-015",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"flagd\" && status = error }",
+     "start": 1798722858,
+     "end": 1798724658,
+     "limit": 20
+    }
+   ],
+   "why": "entries: 0 only live, 1 only recorded, 8 in both",
+   "empty": false
+  },
+  {
+   "id": "tempo-001",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"ad\" && duration > 5s }",
+     "start": 1798722858,
+     "end": 1798724658,
+     "limit": 20
+    }
+   ],
+   "why": "entries: 0 only live, 1 only recorded, 2 in both",
+   "empty": false
+  },
+  {
+   "id": "tempo-045",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"cart\" }",
+     "start": 1798724358,
+     "end": 1798724658,
+     "limit": 1000
+    }
+   ],
+   "why": "entries: 331 only live, 331 only recorded, 669 in both",
+   "empty": false
+  }
+ ],
+ "live itself unsure": [
+  {
+   "id": "tempo-029",
+   "asked": [
+    "/api/v2/search/tag/span.messaging.message.body.size/values",
+    {
+     "start": 1798722858,
+     "end": 1798724658
+    }
+   ],
+   "why": "entries: 0 only live, 1 only recorded, 113 in both"
+  },
+  {
+   "id": "kubernetes-012",
+   "asked": [
+    "describe",
+    "node"
+   ],
+   "why": "live: RenewTime: Thu, 31 Dec 2026 13:44:05 +0000 | recorded: RenewTime: Thu, 31 Dec 2026 13:44:15 +0000"
+  },
+  {
+   "id": "tempo-018",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"load-generator\" } >> { resource.service.name = \"checkout\" && status = error }",
+     "start": 1798722858,
+     "end": 1798724658,
+     "limit": 20
+    }
+   ],
+   "why": "entries: 8 only live, 8 only recorded, 12 in both"
+  },
+  {
+   "id": "tempo-037",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"frontend\" }",
+     "start": 1798722858,
+     "end": 1798724658,
+     "limit": 20
+    }
+   ],
+   "why": "entries: 20 only live, 20 only recorded, 0 in both"
+  },
+  {
+   "id": "tempo-031",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"cart\" }",
+     "start": 1798722858,
+     "end": 1798724658,
+     "limit": 20
+    }
+   ],
+   "why": "entries: 18 only live, 18 only recorded, 2 in both"
+  }
+ ],
+ "refused live": [],
+ "score": 0.992,
+ "with something in it": {
+  "counted": 424,
+  "same": 421,
+  "score": 0.9929
+ },
+ "passed": true
+}

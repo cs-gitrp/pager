@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from pager_replay.front import with_now
+from pager_replay.front import not_later, with_now
 from pager_replay.play import packed_keys
 from pager_replay.same import judge, lines, numbers, same, words
 
@@ -54,6 +54,14 @@ class Playing(unittest.TestCase):
         self.assertEqual(with_now("/loki/api/v1/query_range", {}, 7200)["start"], [str(3600 * 10**9)])
         self.assertEqual(with_now("/api/search", {"q": ["{}"]}, 7200)["end"], ["7200"])
         self.assertNotIn("start", with_now("/api/v2/traces/ab", {}, 7200))
+
+    def test_nobody_looks_past_the_end(self):
+        now = 1798724658
+        for late in (str(now + 90), f"{now + 90}.5", "2026-12-31T13:50:00Z", "2026-12-31T13:50:00+00:00"):
+            self.assertEqual(not_later({"end": [late]}, now)["end"], [str(now)], late)
+        self.assertEqual(not_later({"end": [str((now + 90) * 10**9)]}, now)["end"], [str(now * 10**9)])
+        for fine in ("2026-12-31T13:44:18Z", str(now - 5), str((now - 5) * 10**9), "yesterday"):
+            self.assertEqual(not_later({"end": [fine], "query": ["up"]}, now), {"end": [fine], "query": ["up"]}, fine)
 
     def test_no_secret_is_packed(self):
         import base64

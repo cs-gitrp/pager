@@ -1,9 +1,11 @@
 """What time is it? The one thing a played-back store gets wrong.
 
 A question without a time means "now", and for the store that is today, long after the recording ended. This front stands before Prometheus, Loki and
-Tempo, puts the end of the recording where a time is missing, and passes everything else on untouched. It only reads: whatever would write is refused.
+Tempo, puts the end of the recording where a time is missing or lies after it, and passes everything else on untouched. It only reads: whatever would
+write is refused.
 """
 from __future__ import annotations
+import datetime
 import threading
 import urllib.error
 import urllib.parse
@@ -38,6 +40,27 @@ def with_now(path: str, asked: dict, now: int) -> dict:
     return q
 
 
+def seconds(said: str) -> float | None:
+    """A moment as the three stores take it: seconds, nanoseconds (Loki) or written out."""
+    try:
+        t = float(said)
+        return t / NANO if t > 1e14 else t
+    except ValueError:
+        try:
+            return datetime.datetime.fromisoformat(said.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            return None
+
+
+def not_later(asked: dict, now: int) -> dict:
+    """Nobody looks past the end. The recording went on a little while it was being packed, and that is the future."""
+    q = dict(asked)
+    for key in ("time", "end", "start"):
+        if key in q and (t := seconds(q[key][0])) is not None and t > now:
+            q[key] = [str(now * NANO) if q[key][0].isdigit() and int(q[key][0]) > 1e14 else str(now)]
+    return q
+
+
 def front(store: str, now: int, port: int = 0) -> tuple[str, ThreadingHTTPServer]:
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -54,7 +77,7 @@ def front(store: str, now: int, port: int = 0) -> tuple[str, ThreadingHTTPServer
 
         def pass_on(self, asked):
             path = urllib.parse.urlsplit(self.path).path
-            url = f"{store}{path}?{urllib.parse.urlencode(with_now(path, asked, now), doseq=True)}"
+            url = f"{store}{path}?{urllib.parse.urlencode(not_later(with_now(path, asked, now), now), doseq=True)}"
             headers = {k: self.headers[k] for k in ("Accept",) if self.headers.get(k)}
             try:
                 with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as r:

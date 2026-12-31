@@ -31,4 +31,19 @@ Rehearsals on `recommendation-memory` until the machinery works; they don't coun
 
 ## Results
 
-None yet.
+**Passed: 496 of 500 (99.2%), the mark was 475.** Of the 424 answers with something in them, 421 (99.3%). The one counted run, `payment-release` on a new machine, 31 Dec 2026: [run 52970896119](https://github.com/cs-gitrp/pager/actions/runs/52970896119), [numbers](../../results/playback/playback.json).
+
+| | counted | the same | not counted: the shop itself answered differently the second time |
+|---|---|---|---|
+| Numbers (Prometheus) | 193 | 193 | 0 |
+| The cluster (`kubectl`) | 122 | 122 | 1 |
+| Logs (Loki) | 106 | 106 | 0 |
+| Traces (Tempo) | 79 | **75** | 4 |
+
+**The four misses, all traces:**
+- **Three times the same connection.** The adverts service keeps a line open for ten minutes at a time, and a trace is written down when it closes. This one closed 104 seconds after "now", while the recording was still being packed. So the recording knew one thing the shop couldn't know yet.
+- **Once a search cut off at its limit of 1,000.** Tempo doesn't always hand out the same thousand of more.
+
+**What follows:** traces are the weak spot, and "now" has to hold for everything. Since this run the front also cuts questions that ask past the end (after the count, so not part of it). The one trace that closed too late stays in this recording; recordings for the exam must drop whatever ended after "now" (step 16).
+
+The rehearsal before it, on `recommendation-memory`: 499 of 500 ([numbers](../../results/playback/rehearsal.json)). It doesn't count.

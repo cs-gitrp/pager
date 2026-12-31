@@ -13,8 +13,9 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
   **Passed 31 Dec 2026** ([REPEAT.md](../proof/REPEAT.md#results)): 0.958 against a mark of 0.90, best shuffle 0.807, copies left alone calm. **Missed:** the two troubles in one service (0.796), so there Pager says *can't tell* for now. Naming the parts that moved already gives 0.905, so nothing
   is claimed yet for the finer measure. 24 runs, not 21: three harmless releases were added as a control.
   *Where:* public GitHub machines (16 GB, free). **Chandan said yes to a public repository on 30 Dec 2026.** Make it public when this step starts: `private/` stays out, scan for secrets first.
-- [ ] **3. Record and play back** (B2). One incident in a folder; Prometheus, Loki and Tempo answer from it as plain programs, no Docker, and so does a **read-only Kubernetes** (`kube-apiserver` and `etcd` as plain programs, filled from the recording, with events and rollout
+- [x] **3. Record and play back** (B2). One incident in a folder; Prometheus, Loki and Tempo answer from it as plain programs, no Docker, and so does a **read-only Kubernetes** (`kube-apiserver` and `etcd` as plain programs, filled from the recording, with events and rollout
   history), because investigators ask it too. "Now" is always the end of the recording, set by our wrapper. *Proof:* 95% of 500 questions get the live answer: same lines and series, numbers within 1%.
+  **Passed 31 Dec 2026** ([PLAYBACK.md](../proof/PLAYBACK.md#results)): 496 of 500 (99.2%) on a machine without Docker; numbers, logs and the cluster without a miss, traces 75 of 79.
 - [ ] **4. HolmesGPT behind our wrapper.** Its own loop, untouched, but every tool's answer passes through our code first (TRD §1). *Proof:* it answers the recorded incident, and it refuses to start if one tool isn't wrapped, `bash` and `internet` included.
 - [ ] **5. What can we afford?** Three open models on Kaggle (T4 x2), the best that fit on that day; start with Qwen3.5-9B and gpt-oss-20b. *Proof:* investigations per GPU hour, tokens each, valid tool calls (95% or more, or the model is out); one chosen; the whole exam's cost
   written down against 30 GPU hours a week, shared with other projects. Also: may Claude Code be an examinee under its terms, and how many a night.
@@ -34,7 +35,7 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 - [ ] **13. A shop that gives nothing away:** plain flag names and messages, patched and built in Actions, credited. And its renamed twin.
 - [ ] **14. Breaking things unseen** (B1, ADR 0011). *Proof:* from the agent's rights and data there is no trace of how it was done.
 - [ ] **15. The 30 open kinds of fault** (B3, B9, B10): about 18 changes, 12 troubles from outside. *Proof:* each bites, its undo restores.
-- [ ] **16. Recording in bulk.** 20 machines at once. Labels go into a separate locked file, never into the recording.
+- [ ] **16. Recording in bulk.** 20 machines at once. Labels go into a separate locked file, never into the recording. Drop every trace that ended after "now" ([PLAYBACK](../proof/PLAYBACK.md#results)).
 - [ ] **17. The cheater,** the plain rules and the known methods (M7, B4). *Proof:* the cheater does no better than guessing. Then simulate the open chances in EVALS §5 and **freeze the pass marks.**
 - [ ] **18. The sealed 30,** by a fresh session (EVALS §2). *Proof:* fingerprint committed, key put away, each kind bites, and each has its true experiment and three wrong suspects, according to a yes/no report only.
 - [ ] **19. Scoring and result files** (B7). *Proof:* hand-made answers get the right score. The page *Proof* (D5) reads them.

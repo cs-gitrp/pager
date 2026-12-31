@@ -1,0 +1,80 @@
+{
+ "counted": 500,
+ "same": 499,
+ "stores": {
+  "prometheus": {
+   "counted": 192,
+   "same": 192,
+   "empty": 20,
+   "unsure": 0
+  },
+  "kubernetes": {
+   "counted": 122,
+   "same": 122,
+   "empty": 3,
+   "unsure": 0
+  },
+  "loki": {
+   "counted": 106,
+   "same": 106,
+   "empty": 42,
+   "unsure": 0
+  },
+  "tempo": {
+   "counted": 80,
+   "same": 79,
+   "empty": 33,
+   "unsure": 2
+  }
+ },
+ "misses": [
+  {
+   "id": "tempo-002",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"flagd\" }",
+     "start": 1798720602,
+     "end": 1798722402,
+     "limit": 20
+    }
+   ],
+   "why": "entries: 13 only live, 13 only recorded, 7 in both",
+   "empty": false
+  }
+ ],
+ "live itself unsure": [
+  {
+   "id": "tempo-071",
+   "asked": [
+    "/api/search",
+    {
+     "q": "{ resource.service.name = \"frontend-proxy\" && status = error }",
+     "start": 1798720602,
+     "end": 1798722402,
+     "limit": 20
+    }
+   ],
+   "why": "entries: 9 only live, 9 only recorded, 11 in both"
+  },
+  {
+   "id": "tempo-014",
+   "asked": [
+    "/api/v2/search/tag/span.demo.order.amount/values",
+    {
+     "start": 1798720602,
+     "end": 1798722402
+    }
+   ],
+   "why": "entries: 0 only live, 18 only recorded, 1066 in both"
+  }
+ ],
+ "refused live": [],
+ "score": 0.998,
+ "with something in it": {
+  "counted": 402,
+  "same": 401,
+  "score": 0.9975
+ },
+ "passed": true
+}
