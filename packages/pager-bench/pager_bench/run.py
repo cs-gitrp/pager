@@ -19,6 +19,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from .fixes import fixes
+
 ROOT = Path(__file__).resolve().parents[3]
 BENCH, FAULTS = ROOT / "deploy" / "bench", ROOT / "packages" / "pager-bench" / "faults"
 SHOP, CHART = "3.2.0", "0.43.1"
@@ -177,7 +179,7 @@ QUERIES = {
 }
 
 
-def minutes(fault_at: int, calm: int, trouble: int) -> dict:
+def minutes(fault_at: int, calm: int, trouble: int, blanks: int = BLANK) -> dict:
     """service -> signal -> {calm: [...], trouble: [...]}, one value a minute, read at the end of each minute.
 
     Whole seconds only: Prometheus answers on whole steps, and half a second of difference once left every minute blank."""
@@ -186,7 +188,7 @@ def minutes(fault_at: int, calm: int, trouble: int) -> dict:
     ticks = [start + 60 * (i + 1) for i in range(calm + trouble)]
     # A minute in which nobody was called at all is a hole in the recording, not an empty shop.
     blank = {t for t in ticks if not any(v.get(t) for v in raw["calls"].values())}
-    if len(blank) > BLANK:
+    if len(blank) > blanks:
         raise RuntimeError(f"{len(blank)} of {len(ticks)} minutes have no measurements: the clock or the recording is off")
     out: dict = {}
 
@@ -285,6 +287,30 @@ def counted(a, out: Path):
         say("no fine copy:", e)
 
 
+def fixed(a, out: Path):
+    """Break it, wait, try one fix, and go on recording. Four minutes of trouble first, then ten to see what the fix does."""
+    words, kind, do = fixes(sys.modules[__name__])[a.fault][a.fix]
+    say(f"warming up {a.warm} min"); time.sleep(60 * a.warm)
+    say(f"calm {a.calm} min"); time.sleep(60 * a.calm)
+    fault_at = round(time.time())
+    WAYS[a.fault][0](STRENGTH.get(a.fault))
+    say(f"broken; the fix comes at {a.wait} min"); time.sleep(max(0, fault_at + 60 * a.wait - time.time()))
+    fix_at, went = round(time.time()), "done"
+    try:
+        do()
+    except Exception as e:                                   # noqa: BLE001 - a fix that can't be carried out is an answer too
+        went = "could not be carried out: " + str(e)[-600:]
+    took = round(time.time() - fix_at, 1)
+    say(f"{words}: {went} ({took} s)")
+    total = a.wait + a.after
+    time.sleep(max(0, fault_at + 60 * total + 20 - time.time()))
+    # A fix may close the shop for a while. Minutes without a single call are then the finding, not a broken recording.
+    (out / "signals.json").write_text(json.dumps({"calm": a.calm, "trouble": total, "minutes": minutes(fault_at, a.calm, total, blanks=total)}))
+    (out / "fine.json").write_text(json.dumps(quarter_minutes(fault_at, a.calm, total)))
+    (out / "label.json").write_text(json.dumps({"run": f"{a.fault}+{a.fix}-{a.copy}", "fault": a.fault, "copy": a.copy, "seed": a.seed, "at": fault_at,
+                                                "fix": a.fix, "words": words, "kind": kind, "fix_at": fix_at - fault_at, "fix_took": took, "fix_went": went}))
+
+
 def trial(out: Path, steps: list):
     """Faults one after the other on the same shop, to see that each bites and what it costs. Doesn't count.
 
@@ -329,6 +355,9 @@ def main():
     p.add_argument("--calm", type=int, default=10)
     p.add_argument("--trouble", type=int, default=12)
     p.add_argument("--trial", nargs="+", metavar="FAULT[=STRENGTH]")
+    p.add_argument("--fix", help="try this fix on the broken copy (fixes.py)")
+    p.add_argument("--wait", type=int, default=4, help="minutes of trouble before the fix")
+    p.add_argument("--after", type=int, default=10, help="minutes recorded after the fix")
     p.add_argument("--out", type=Path, default=Path("out"))
     a = p.parse_args()
     a.seed = a.seed or 1000 * (1 + list(WAYS).index(a.fault)) + a.copy
@@ -340,7 +369,7 @@ def main():
         selling()
         up = time.time() - START
         say(f"it sells, {up:.0f} s after the start")
-        trial(a.out, a.trial) if a.trial else counted(a, a.out)
+        trial(a.out, a.trial) if a.trial else fixed(a, a.out) if a.fix else counted(a, a.out)
         try:
             pack(a.out)
         except Exception as e:                               # noqa: BLE001 - the measurements are saved: this run is finished and must not be started again

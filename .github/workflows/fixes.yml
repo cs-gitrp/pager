@@ -1,0 +1,35 @@
+# Every fix, really tried: one fresh machine per fix. The same two outages as in step 2, broken the same way and at the same strength.
+name: Every fix, really tried
+on:
+  workflow_dispatch:
+    inputs:
+      runs: { description: "Which: a JSON list of fault+fix", default: '["database-slow undo", "database-slow nothing", "database-slow restart-database", "database-slow restart-products", "database-slow two-products", "database-slow memory-products", "database-slow restart-checkout", "database-slow restart-all", "payment-link undo", "payment-link nothing", "payment-link undo-release", "payment-link restart-checkout", "payment-link two-payments", "payment-link memory-checkout", "payment-link restart-queue", "payment-link restart-all"]' }
+      copy: { description: "Copy number (also its traffic's seed)", default: "11" }
+permissions: { contents: read }
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy: { fail-fast: false, max-parallel: 20, matrix: { run: "${{ fromJSON(inputs.runs) }}" } }
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
+      - run: |
+          set -- $RUN
+          echo "NAME=$1+$2-$COPY" >> "$GITHUB_ENV"
+          PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --fault "$1" --fix "$2" --copy "$COPY" --out out
+        env: { RUN: "${{ matrix.run }}", COPY: "${{ inputs.copy }}" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "fix-${{ env.NAME }}", path: out, retention-days: 60, overwrite: true }
+  judge:
+    if: ${{ !cancelled() }}
+    needs: fix
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: fix-*, path: runs }
+      - run: PYTHONPATH=packages/pager-proof python3 -m pager_proof.fixed runs fixes.json
+      - uses: actions/upload-artifact@v7
+        with: { name: fixes-verdict, path: fixes.json, retention-days: 90, overwrite: true }
