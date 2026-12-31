@@ -17,7 +17,7 @@ jobs:
       - run: |
           set -- $RUN
           echo "NAME=$1+$2-$COPY" >> "$GITHUB_ENV"
-          PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --fault "$1" --fix "$2" --copy "$COPY" --out out
+          PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --fault "$1" --fix "$2" --copy "$COPY" --out out
         env: { RUN: "${{ matrix.run }}", COPY: "${{ inputs.copy }}" }
       - uses: actions/upload-artifact@v7
         if: always()

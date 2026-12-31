@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
-      - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --trial $STEPS --out out
+      - run: PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --trial $STEPS --out out
         env: { STEPS: "${{ matrix.steps }}" }
       - uses: actions/upload-artifact@v7
         if: always()
@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
-      - run: PYTHONPATH=packages/pager-bench python3 -m pager_bench.run --fault ${{ matrix.fault }} --copy ${{ matrix.copy }} --out out
+      - run: PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --fault ${{ matrix.fault }} --copy ${{ matrix.copy }} --out out
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "${{ inputs.what == 'counted' && 'run' || 'rehearsal' }}-${{ matrix.fault }}-${{ matrix.copy }}", path: out, retention-days: 60, overwrite: true }

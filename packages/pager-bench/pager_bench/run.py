@@ -8,6 +8,7 @@ The label goes into a file of its own (label.json); nothing in the recording say
 """
 from __future__ import annotations
 import argparse
+import gzip
 import json
 import os
 import re
@@ -248,6 +249,18 @@ def pack(out: Path):
     say("packed:", sh(f"du -shc {out}/* | tr '\\n' ' '"))
 
 
+def cluster(out: Path) -> int:
+    """The cluster's own database, every key as it is at this second, so that a real API server can play it back. No secrets. Says which second."""
+    from pager_replay.play import packed_keys
+    now, keys = round(time.time()), "/etc/kubernetes/pki/etcd/"
+    found = json.loads(sh("kubectl -n kube-system exec etcd-shop-control-plane -- etcdctl --cacert=" + keys + "ca.crt --cert=" + keys + "server.crt --key=" + keys + "server.key get /registry --prefix -w json"))
+    lines = packed_keys(found)
+    with gzip.open(out / "kubernetes.jsonl.gz", "wt") as f:
+        f.writelines(json.dumps(kv) + "\n" for kv in lines)
+    say(f"the cluster's state: {len(lines)} keys")
+    return now
+
+
 def selling(limit=300):
     """Up is not the same as working: wait until orders go through and measurements, logs and traces all arrive."""
     def asked(url):
@@ -280,7 +293,19 @@ def counted(a, out: Path):
     time.sleep(max(0, fault_at + 60 * a.trouble + 20 - time.time()))   # 20 s for the last numbers to arrive
     (out / "signals.json").write_text(json.dumps({"calm": a.calm, "trouble": a.trouble, "minutes": minutes(fault_at, a.calm, a.trouble)}))
     (out / "label.json").write_text(json.dumps({"run": f"{a.fault}-{a.copy}", "fault": a.fault, "copy": a.copy, "seed": a.seed, "at": int(fault_at)}))      # from here on the run is finished
-    (out / "manifest.json").write_text(json.dumps({"shop": SHOP, "chart": CHART, "start": int(fault_at - 60 * a.calm), "end": int(fault_at + 60 * a.trouble)}))
+    end = int(fault_at + 60 * a.trouble)
+    try:
+        if a.ask:
+            from pager_replay.ask import live
+            end = live(out, {"prometheus": PROM, "loki": LOKI, "tempo": TEMPO}, a.seed, lambda: cluster(out))
+        else:
+            end = cluster(out)
+    except Exception as e:                                   # noqa: BLE001 - the measurements are saved; only the playing back needs this
+        if a.ask:
+            raise
+        say("no copy of the cluster:", str(e)[-600:])
+    (out / "manifest.json").write_text(json.dumps({"shop": SHOP, "chart": CHART, "start": int(fault_at - 60 * a.calm), "end": end,
+                                                   "kubernetes": json.loads(sh("kubectl version -o json"))["serverVersion"]["gitVersion"]}))
     try:
         (out / "fine.json").write_text(json.dumps(quarter_minutes(fault_at, a.calm, a.trouble)))
     except Exception as e:                                   # noqa: BLE001 - only the pictures need it
@@ -354,6 +379,7 @@ def main():
     p.add_argument("--warm", type=int, default=4)
     p.add_argument("--calm", type=int, default=10)
     p.add_argument("--trouble", type=int, default=12)
+    p.add_argument("--ask", action="store_true", help="ask the live shop 580 questions at the end, to compare with the recording (docs/proof/PLAYBACK.md)")
     p.add_argument("--trial", nargs="+", metavar="FAULT[=STRENGTH]")
     p.add_argument("--fix", help="try this fix on the broken copy (fixes.py)")
     p.add_argument("--wait", type=int, default=4, help="minutes of trouble before the fix")
