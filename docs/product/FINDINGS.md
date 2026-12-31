@@ -1,6 +1,6 @@
 # Pager: Findings ledger
 
-**Empty until real runs exist.** One entry per surprise, failure, missed bar or deviation from the plan. Entries are
+One entry per surprise, failure, missed bar or deviation from the plan. Entries are
 never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draws from here.
 
 ## Entry format
@@ -25,4 +25,24 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 
 ## Entries
 
-None yet.
+### F-0001 · 31 Dec 2026 · Half the minutes would have been blank
+- **What happened:** in the first trial, half of the per-minute tables came back empty. The question to Prometheus started at a rounded second and the answers were cut to another one, so whether a run had numbers depended on the half second in which its fault went in.
+- **Expected:** every minute filled.
+- **Why:** checked: the same recording, asked again with whole seconds, is complete.
+- **What changed:** the moment of the fault is a whole second, and a run whose window is empty now stops with an error instead of saving blanks.
+- **Pass bar affected:** none. Found before any counted run; it would have spoiled about half of the 21.
+
+### F-0002 · 31 Dec 2026 · The log store ran, said it was ready, and kept nothing
+- **What happened:** Loki took no lines at all in trial 1: 20,349 refused, none kept. Nothing else complained.
+- **Expected:** logs beside metrics and traces.
+- **Why:** its log said "Ingester is shutting down", and its manual (3.7.11) says it stops taking logs when the disk is 90% full. The small free runner is likely that full once the shop's images are on it.
+- **What changed:** that limit is off, unused tools are deleted from the runner first, and a run refuses to start until one order, its logs and its traces have all really arrived.
+- **Pass bar affected:** none.
+
+### F-0003 · 31 Dec 2026 · Two of the six faults did not bite
+- **What happened:** recommendation lived happily with 170 MB, and quote with 15 thousandths of a processor was hardly slower: on a machine with time to spare, both limits have room.
+- **Expected:** both to hurt.
+- **Why:** likely: the shop gets about 20 orders a minute, far below what either part can do.
+- **What changed:** strengths are set by trial, on runs that never count. The marks stay.
+- **Pass bar affected:** none.
+
