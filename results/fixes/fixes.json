@@ -1,0 +1,461 @@
+{
+ "database-slow+memory-products-11": {
+  "fault": "database-slow",
+  "fix": "memory-products",
+  "words": "Give products more memory",
+  "kind": "limit",
+  "fix_took": 1.3,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null,
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 991.6552901023892,
+    "calm": 23.7323190789473
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 990.4545454545454,
+    "calm": 24.72058823529413
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 872.5,
+    "calm": 26.294642857142858
+   }
+  ]
+ },
+ "database-slow+nothing-11": {
+  "fault": "database-slow",
+  "fix": "nothing",
+  "words": "Do nothing",
+  "kind": "nothing",
+  "fix_took": 0.0,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null,
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 993.3385093167702,
+    "calm": 18.223202001250783
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 993.653846153846,
+    "calm": 18.344125390817833
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 700.0,
+    "calm": 18.257653061224488
+   }
+  ]
+ },
+ "database-slow+restart-all-11": {
+  "fault": "database-slow",
+  "fix": "restart-all",
+  "words": "Restart the whole shop",
+  "kind": "restart",
+  "fix_took": 16.3,
+  "fix_went": "done",
+  "result": "worse",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": {
+   "part": "frontend-proxy",
+   "signal": "errors",
+   "minute": 1,
+   "value": 0.567741935483871,
+   "before": 0.0
+  },
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 423.74999999999795,
+    "calm": 25.063652832674574
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 337.4999999999904,
+    "calm": 26.656779661016945
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 3000.0,
+    "calm": 26.29635549872123
+   }
+  ]
+ },
+ "database-slow+restart-checkout-11": {
+  "fault": "database-slow",
+  "fix": "restart-checkout",
+  "words": "Restart checkout",
+  "kind": "restart",
+  "fix_took": 2.0,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": {
+   "part": "checkout",
+   "signal": "shut",
+   "minutes": 2
+  },
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 987.4500000000002,
+    "calm": 19.967461461336
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 984.6979865771809,
+    "calm": 21.647515527950272
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 694.7916666666666,
+    "calm": 18.822916666666664
+   }
+  ]
+ },
+ "database-slow+restart-database-11": {
+  "fault": "database-slow",
+  "fix": "restart-database",
+  "words": "Restart the product database",
+  "kind": "restart",
+  "fix_took": 0.6,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 1,
+  "still": [],
+  "hurt": null,
+  "left": []
+ },
+ "database-slow+restart-products-11": {
+  "fault": "database-slow",
+  "fix": "restart-products",
+  "words": "Restart products",
+  "kind": "restart",
+  "fix_took": 1.5,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null,
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 1037.288135593221,
+    "calm": 28.173930042722013
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 1033.8235294117642,
+    "calm": 29.210952380952357
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 820.0,
+    "calm": 29.380172413793105
+   }
+  ]
+ },
+ "database-slow+two-products-11": {
+  "fault": "database-slow",
+  "fix": "two-products",
+  "words": "Run twice as many copies of products",
+  "kind": "scale",
+  "fix_took": 1.7,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null,
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 999.366883116883,
+    "calm": 18.280218855218855
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 996.9999999999998,
+    "calm": 18.45397435897435
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 684.375,
+    "calm": 18.098837209302324
+   }
+  ]
+ },
+ "database-slow+undo-11": {
+  "fault": "database-slow",
+  "fix": "undo",
+  "words": "Put the product database's settings back",
+  "kind": "undo",
+  "fix_took": 0.2,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 0,
+  "still": [],
+  "hurt": null,
+  "left": []
+ },
+ "payment-link+memory-checkout-11": {
+  "fault": "payment-link",
+  "fix": "memory-checkout",
+  "words": "Give checkout more memory",
+  "kind": "limit",
+  "fix_took": 1.7,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 0,
+  "still": [],
+  "hurt": null,
+  "left": []
+ },
+ "payment-link+nothing-11": {
+  "fault": "payment-link",
+  "fix": "nothing",
+  "words": "Do nothing",
+  "kind": "nothing",
+  "fix_took": 0.0,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend errors",
+   "frontend slowness",
+   "frontend-proxy errors",
+   "frontend-proxy slowness",
+   "checkout errors",
+   "checkout slowness"
+  ],
+  "hurt": null,
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "errors",
+    "value": 0.054479418886198554,
+    "calm": 0.0
+   },
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 16.84361233480175,
+    "calm": 26.135656130268174
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "errors",
+    "value": 0.04961411245865491,
+    "calm": 0.0
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 17.587500000000002,
+    "calm": 27.465909090909058
+   },
+   {
+    "part": "checkout",
+    "signal": "errors",
+    "value": 1.0,
+    "calm": 0.0
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 14.34782608695652,
+    "calm": 26.959558823529413
+   }
+  ]
+ },
+ "payment-link+restart-all-11": {
+  "fault": "payment-link",
+  "fix": "restart-all",
+  "words": "Restart the whole shop",
+  "kind": "restart",
+  "fix_took": 9.2,
+  "fix_went": "done",
+  "result": "worse",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": {
+   "part": "frontend",
+   "signal": "slowness",
+   "minute": 4,
+   "value": 4209.374999999989,
+   "before": 15.170212765957446
+  },
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "slowness",
+    "value": 3262.5000000000173,
+    "calm": 17.929857825997523
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "slowness",
+    "value": 2750.000000000011,
+    "calm": 18.261309523809526
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 10000.0,
+    "calm": 17.88479705388105
+   }
+  ]
+ },
+ "payment-link+restart-checkout-11": {
+  "fault": "payment-link",
+  "fix": "restart-checkout",
+  "words": "Restart checkout",
+  "kind": "restart",
+  "fix_took": 1.1,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 0,
+  "still": [],
+  "hurt": null,
+  "left": []
+ },
+ "payment-link+restart-queue-11": {
+  "fault": "payment-link",
+  "fix": "restart-queue",
+  "words": "Restart the order queue",
+  "kind": "restart",
+  "fix_took": 0.6,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend errors",
+   "frontend-proxy errors",
+   "checkout errors",
+   "checkout slowness"
+  ],
+  "hurt": null,
+  "left": [
+   {
+    "part": "frontend",
+    "signal": "errors",
+    "value": 0.05781584582441114,
+    "calm": 0.0
+   },
+   {
+    "part": "frontend-proxy",
+    "signal": "errors",
+    "value": 0.0559662090813094,
+    "calm": 0.0
+   },
+   {
+    "part": "checkout",
+    "signal": "errors",
+    "value": 1.0,
+    "calm": 0.0
+   },
+   {
+    "part": "checkout",
+    "signal": "slowness",
+    "value": 9.35483870967742,
+    "calm": 17.913714574898783
+   }
+  ]
+ },
+ "payment-link+two-payments-11": {
+  "fault": "payment-link",
+  "fix": "two-payments",
+  "words": "Run twice as many copies of card payments",
+  "kind": "scale",
+  "fix_took": 0.7,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 2,
+  "still": [],
+  "hurt": null,
+  "left": []
+ },
+ "payment-link+undo-11": {
+  "fault": "payment-link",
+  "fix": "undo",
+  "words": "Open the line from checkout to card payments",
+  "kind": "undo",
+  "fix_took": 0.0,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 1,
+  "still": [],
+  "hurt": null,
+  "left": []
+ },
+ "payment-link+undo-release-11": {
+  "fault": "payment-link",
+  "fix": "undo-release",
+  "words": "Undo the last release of card payments",
+  "kind": "undo",
+  "fix_took": 1.0,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 1,
+  "still": [],
+  "hurt": null,
+  "left": []
+ }
+}

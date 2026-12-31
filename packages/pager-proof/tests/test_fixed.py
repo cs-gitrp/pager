@@ -42,3 +42,13 @@ def test_comes_back_only_if_it_stays():
 
 def test_nothing_measured_is_no_answer():
     assert outcome({}, 4)["result"] == "void"
+
+
+def test_the_speed_of_failing_is_no_measure():
+    r = outcome(shop(errors=[1.0] * 4 + [0.0] * 10, slow=[9] * 4 + [300] * 10), 4)          # failing took 9 ms, working takes 300: better, though not well
+    assert r["result"] == "better, not well" and r["hurt"] is None and r["left"][0]["value"] == 300
+
+
+def test_minutes_nobody_got_through_are_the_gravest_cost():
+    r = outcome(shop(slow=[1000] * 14, errors=[0.0] * 4 + [None] * 2 + [0.0] * 8), 4)
+    assert r["result"] == "no change" and r["hurt"] == {"part": r["hurt"]["part"], "signal": "shut", "minutes": 2}

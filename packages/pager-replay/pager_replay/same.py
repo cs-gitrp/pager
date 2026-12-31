@@ -3,7 +3,7 @@
 The rules, written before the counted run (docs/proof/PLAYBACK.md):
 
   counted      a question counts if the live shop answered it, and gave the same answer again half a minute later. If it didn't, no recording can be right.
-               The first 500 that count, in the fixed order below, make the score.
+               The first 500 that count, in the fixed order below, make the score. Many honest answers are "nothing": the mark must also hold without those.
   same         numbers: the same series at the same moments, each number within 1%
                logs: the same lines with the same labels at the same moments. If the answer was cut off at the limit, the last moment may be cut elsewhere
                traces: the same traces, and inside a trace the same spans
@@ -157,13 +157,14 @@ def judge(asked: dict, one: list, two: list, back: list) -> dict:
         differs = same(q, b, c, b["at"] - now)
         out["counted"] += 1; row["counted"] += 1; row["empty"] += empty(q, b)
         if differs:
-            out["misses"].append(what | {"why": differs})
+            out["misses"].append(what | {"why": differs, "empty": empty(q, b)})
         else:
             out["same"] += 1; row["same"] += 1
     full = out["counted"] - sum(r["empty"] for r in out["stores"].values())
     out["score"] = round(out["same"] / max(1, out["counted"]), 4)
-    out["passed"] = out["counted"] == COUNT and out["same"] >= MARK * COUNT
-    out["answers with something in them"] = full
+    missed_full = sum(not m["empty"] for m in out["misses"])
+    out["with something in it"] = {"counted": full, "same": full - missed_full, "score": round(1 - missed_full / max(1, full), 4)}
+    out["passed"] = out["counted"] == COUNT and out["same"] >= MARK * COUNT and full - missed_full >= MARK * full
     return out
 
 
@@ -172,7 +173,7 @@ if __name__ == "__main__":
     read = lambda p: json.load(gzip.open(p, "rt", encoding="utf8"))
     verdict = judge(json.loads((folder / "questions.json").read_text()), read(folder / "live-1.json.gz"), read(folder / "live-2.json.gz"), read(sys.argv[2]))
     Path(sys.argv[3]).write_text(json.dumps(verdict, indent=1))
-    print(f"{verdict['same']} of {verdict['counted']} the same ({verdict['score']:.1%}); passed: {verdict['passed']}")
+    print(f"{verdict['same']} of {verdict['counted']} the same ({verdict['score']:.1%}); with something in it: {verdict['with something in it']}; passed: {verdict['passed']}")
     for store, r in verdict["stores"].items():
         print(f"  {store:11}", r)
     for m in verdict["misses"][:60]:

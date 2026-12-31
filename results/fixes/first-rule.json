@@ -1,0 +1,258 @@
+{
+ "database-slow+memory-products-11": {
+  "fault": "database-slow",
+  "fix": "memory-products",
+  "words": "Give products more memory",
+  "kind": "limit",
+  "fix_took": 1.3,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null
+ },
+ "database-slow+nothing-11": {
+  "fault": "database-slow",
+  "fix": "nothing",
+  "words": "Do nothing",
+  "kind": "nothing",
+  "fix_took": 0.0,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null
+ },
+ "database-slow+restart-all-11": {
+  "fault": "database-slow",
+  "fix": "restart-all",
+  "words": "Restart the whole shop",
+  "kind": "restart",
+  "fix_took": 16.3,
+  "fix_went": "done",
+  "result": "worse",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": {
+   "part": "frontend",
+   "signal": "slowness",
+   "minute": 2,
+   "value": 60000.0,
+   "before": 989.0210843373495
+  }
+ },
+ "database-slow+restart-checkout-11": {
+  "fault": "database-slow",
+  "fix": "restart-checkout",
+  "words": "Restart checkout",
+  "kind": "restart",
+  "fix_took": 2.0,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": {
+   "part": "frontend",
+   "signal": "slowness",
+   "minute": 2,
+   "value": 28899.999999999953,
+   "before": 1030.3030303030296
+  }
+ },
+ "database-slow+restart-database-11": {
+  "fault": "database-slow",
+  "fix": "restart-database",
+  "words": "Restart the product database",
+  "kind": "restart",
+  "fix_took": 0.6,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 1,
+  "still": [],
+  "hurt": null
+ },
+ "database-slow+restart-products-11": {
+  "fault": "database-slow",
+  "fix": "restart-products",
+  "words": "Restart products",
+  "kind": "restart",
+  "fix_took": 1.5,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null
+ },
+ "database-slow+two-products-11": {
+  "fault": "database-slow",
+  "fix": "two-products",
+  "words": "Run twice as many copies of products",
+  "kind": "scale",
+  "fix_took": 1.7,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": null
+ },
+ "database-slow+undo-11": {
+  "fault": "database-slow",
+  "fix": "undo",
+  "words": "Put the product database's settings back",
+  "kind": "undo",
+  "fix_took": 0.2,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 0,
+  "still": [],
+  "hurt": null
+ },
+ "payment-link+memory-checkout-11": {
+  "fault": "payment-link",
+  "fix": "memory-checkout",
+  "words": "Give checkout more memory",
+  "kind": "limit",
+  "fix_took": 1.7,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 0,
+  "still": [],
+  "hurt": null
+ },
+ "payment-link+nothing-11": {
+  "fault": "payment-link",
+  "fix": "nothing",
+  "words": "Do nothing",
+  "kind": "nothing",
+  "fix_took": 0.0,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend errors",
+   "frontend slowness",
+   "frontend-proxy errors",
+   "frontend-proxy slowness",
+   "checkout errors",
+   "checkout slowness"
+  ],
+  "hurt": null
+ },
+ "payment-link+restart-all-11": {
+  "fault": "payment-link",
+  "fix": "restart-all",
+  "words": "Restart the whole shop",
+  "kind": "restart",
+  "fix_took": 9.2,
+  "fix_went": "done",
+  "result": "worse",
+  "back_after": null,
+  "still": [
+   "frontend slowness",
+   "frontend-proxy slowness",
+   "checkout slowness"
+  ],
+  "hurt": {
+   "part": "checkout",
+   "signal": "slowness",
+   "minute": 1,
+   "value": 11800.0,
+   "before": 9.176136363636363
+  }
+ },
+ "payment-link+restart-checkout-11": {
+  "fault": "payment-link",
+  "fix": "restart-checkout",
+  "words": "Restart checkout",
+  "kind": "restart",
+  "fix_took": 1.1,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 0,
+  "still": [],
+  "hurt": {
+   "part": "checkout",
+   "signal": "slowness",
+   "minute": 4,
+   "value": 23.75,
+   "before": 10.714285714285715
+  }
+ },
+ "payment-link+restart-queue-11": {
+  "fault": "payment-link",
+  "fix": "restart-queue",
+  "words": "Restart the order queue",
+  "kind": "restart",
+  "fix_took": 0.6,
+  "fix_went": "done",
+  "result": "no change",
+  "back_after": null,
+  "still": [
+   "frontend errors",
+   "frontend-proxy errors",
+   "checkout errors",
+   "checkout slowness"
+  ],
+  "hurt": null
+ },
+ "payment-link+two-payments-11": {
+  "fault": "payment-link",
+  "fix": "two-payments",
+  "words": "Run twice as many copies of card payments",
+  "kind": "scale",
+  "fix_took": 0.7,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 2,
+  "still": [],
+  "hurt": null
+ },
+ "payment-link+undo-11": {
+  "fault": "payment-link",
+  "fix": "undo",
+  "words": "Open the line from checkout to card payments",
+  "kind": "undo",
+  "fix_took": 0.0,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 1,
+  "still": [],
+  "hurt": null
+ },
+ "payment-link+undo-release-11": {
+  "fault": "payment-link",
+  "fix": "undo-release",
+  "words": "Undo the last release of card payments",
+  "kind": "undo",
+  "fix_took": 1.0,
+  "fix_went": "done",
+  "result": "healed",
+  "back_after": 1,
+  "still": [],
+  "hurt": null
+ }
+}

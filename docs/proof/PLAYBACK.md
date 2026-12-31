@@ -23,7 +23,7 @@ The living shop is asked everything **twice**. Where it doesn't give the same an
 - **Traces:** the same traces, and inside a trace the same spans.
 - **The cluster:** the same words. An age may differ by the time that passed between question and recording. One internal counter (`resourceVersion`) is left out.
 
-**The mark: 475 of 500 (95%).** The full rules are in [`same.py`](../../packages/pager-replay/pager_replay/same.py).
+**The mark: 475 of 500 (95%)**, and also 95% of those whose answer isn't simply "nothing". The full rules are in [`same.py`](../../packages/pager-replay/pager_replay/same.py).
 
 ## The runs
 
