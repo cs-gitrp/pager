@@ -30,7 +30,9 @@ jobs:
         if: hashFiles('recording.ready') != ''
         with: { name: recording, path: recording, retention-days: 30 }
       - name: Wait for a Yes, apply it, watch
-        run: while kill -0 "$(cat pid)" 2>/dev/null; do sleep 5; done; tail -60 production.log; ! grep -q "phase: the machine failed" production.log
+        run: |
+          while kill -0 "$(cat pid)" 2>/dev/null; do sleep 5; done; tail -60 production.log
+          ! grep -q "the machine failed" production.log
   wake:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
