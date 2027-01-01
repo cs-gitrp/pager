@@ -1,0 +1,31 @@
+# Plays a recording and lends the tools to an examinee on another machine. Only for a private copy of this repository: its letters are the comments of an issue there.
+name: Lend the tools
+on: { push: { branches: [examinee] } }
+permissions: { contents: read, issues: write }
+env: { RECORDING: "52965677039", KUBE: "52970896119" }
+jobs:
+  lend:
+    if: github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env: { UV_PYTHON: "3.12", PYTHONPATH: "packages/pager-holmes:packages/pager-replay:packages/pager-examinees", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo systemctl stop docker.socket docker.service; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1; free -m; nproc
+      - name: The recording, from the public repository
+        run: |
+          for x in "$RECORDING asked recording" "$KUBE kube kube"; do set -- $x
+            id=$(gh api "repos/cs-gitrp/pager/actions/runs/$1/artifacts" --jq ".artifacts[]|select(.name==\"$2\").id")
+            gh api "repos/cs-gitrp/pager/actions/artifacts/$id/zip" > "$3.zip" && mkdir -p "$3" && unzip -q "$3.zip" -d "$3" && rm "$3.zip"; done; chmod +x kube/*; ls recording
+      - run: pipx install uv==0.14.0 && uv venv /tmp/holmes && uv pip install -q --python /tmp/holmes --require-hashes -r packages/pager-holmes/requirements.txt
+      - run: |
+          nohup python3 -m pager_replay.play recording --kube kube > where.json 2> /tmp/play.log &
+          for i in $(seq 180); do grep -q '^}' where.json 2>/dev/null && break; sleep 1; done; grep -q '^}' where.json || { cat /tmp/play.log; exit 1; }
+          mkdir -p out && /tmp/holmes/bin/python -m pager_holmes.alert where.json > out/alert.txt
+          gh label create examinee --force >/dev/null; gh issue create --title "Examinee, run $GITHUB_RUN_ID" --label examinee --body "Letters between two machines. See packages/pager-examinees." | tee out/issue.txt
+      - run: GITHUB_TOKEN="$GH_TOKEN" /tmp/holmes/bin/python -m pager_examinees.lend where.json out/alert.txt out "$GITHUB_REPOSITORY" "$(basename "$(cat out/issue.txt)")"
+      - if: always()
+        run: gh issue close "$(cat out/issue.txt)" || true; free -m; tail -5 /tmp/play.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: lent, path: out, retention-days: 90 }
