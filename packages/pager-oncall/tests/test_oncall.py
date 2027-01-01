@@ -149,6 +149,17 @@ class Decisions(unittest.TestCase):
         world.copies["copy-1"]["state"] |= {"phase": "lost"}
         self.assertEqual(world.play().phase, "asking")
 
+    def test_the_copy_that_proved_it_may_go_quiet_for_a_moment(self):
+        """Found by the type check: the fixes are planned from that copy's own minutes, and without them Pager itself went down."""
+        world = World()
+        while not world.case.cause:
+            world.play(looks=1)
+        world.case.fixes, quiet = [], world.copies.pop(world.case.cause["copies"][0])
+        world.case.try_fixes({}, world.copies, {})
+        self.assertEqual(world.case.fixes, [])
+        world.copies[world.case.cause["copies"][0]] = quiet
+        self.assertEqual(world.play().phase, "asking")
+
     def test_too_few_copies_still_come_to_an_end(self):
         self.assertIn(World(n=3).play(looks=30).phase, ("asking", "stopped"))
 
@@ -179,7 +190,7 @@ class Comparing(unittest.TestCase):
 
     def test_a_sign_just_under_the_line_is_not_its_opposite(self):
         """The first live run: accounts lost the same third of their calls in both, but the real shop's quiet minutes were bumpier, so only the copy's loss left its normal."""
-        calls = lambda calm, then: {"accounting": {"traffic": {"calm": calm, "trouble": then}}}                       # noqa: E731
+        calls = lambda calm, then: {"accounting": {"traffic": {"calm": calm, "trouble": then}}}
         bumpy, even = calls([56, 60, 60, 81, 77, 72, 72, 56], [33, 40, 37, 49, 40, 51, 60, 55]), calls([64, 69, 68, 64, 72, 68, 67, 64], [36, 44, 32, 42, 41, 41, 43, 44])
         both = compare(bumpy, even)
         self.assertEqual((both["signs"][0]["real"], both["of"], both["held"]), (None, 1, 1))
@@ -234,7 +245,7 @@ class Hands(unittest.TestCase):
 
     def test_a_part_the_shop_does_not_have_is_called_out(self):
         """The first live run: the small model blamed a database this shop has never had."""
-        why = lambda part, **e: experiments.checked({"kind": "none"} | e, SHOP["state"]["changes"], {}, part)[1]           # noqa: E731
+        why = lambda part, **e: experiments.checked({"kind": "none"} | e, SHOP["state"]["changes"], {}, part)[1]
         self.assertEqual(why("orders-db"), "the shop has no part called “orders-db”")
         self.assertIn("not what could have caused it", why("checkout-service"))
         self.assertEqual(experiments.checked({"kind": "change", "part": "Payment service"}, SHOP["state"]["changes"], {})[0]["part"], "payment")
@@ -258,13 +269,16 @@ class Hands(unittest.TestCase):
             [remedies.checked(f) for f in fixes]
 
     def test_what_changed(self):
-        rs = lambda n, at, **c: {"metadata": {"ownerReferences": [{"uid": "u"}], "annotations": {changes.REVISION: str(n)}, "creationTimestamp": at}, "spec": {"template": {"spec": {"containers": [{"name": "payment", **c}]}}}}  # noqa: E731
+        rs = lambda n, at, **c: {"metadata": {"ownerReferences": [{"uid": "u"}], "annotations": {changes.REVISION: str(n)}, "creationTimestamp": at}, "spec": {"template": {"spec": {"containers": [{"name": "payment", **c}]}}}}
         d = {"items": [{"metadata": {"name": "payment", "uid": "u"}, "status": {}}]}
         got = changes.changes(d, {"items": [rs(2, "2027-01-01T10:09:00Z", image="shop/payment:3.2.1"), rs(1, "2027-01-01T09:00:00Z", image="demo:3.2.0-payment")]}, changes.when("2027-01-01T10:00:00Z"))
         self.assertEqual([(c["words"], c["patch"]["fields"]) for c in got], [("release 3.2.1 of card payments", {"image": "shop/payment:3.2.1"})])
-        limits = lambda mb: {"resources": {"limits": {"memory": mb}}}                                          # noqa: E731
+        limits = lambda mb: {"resources": {"limits": {"memory": mb}}}
         got = changes.changes(d, {"items": [rs(1, "2027-01-01T09:00:00Z", image="a", **limits("500Mi")), rs(2, "2027-01-01T10:09:00Z", image="a", **limits("110Mi"))]}, 0)
         self.assertEqual((got[0]["words"], got[0]["detail"]), ("the new memory limit of card payments", "500 MB to 110 MB"))
+        env = lambda **e: {"env": [{"name": k, "value": v} for k, v in e.items()]}
+        got = changes.changes(d, {"items": [rs(1, "2027-01-01T09:00:00Z", image="a", **env(RETRIES="3", URL="x")), rs(2, "2027-01-01T10:09:00Z", image="a", **env(URL="x"))]}, 0)
+        self.assertEqual([(c["words"], c["patch"]["fields"]) for c in got], [("the new setting of card payments", {"env": [{"name": "RETRIES", "$patch": "delete"}]})])      # one that is gone is a change too
 
     def test_the_shelf_gives_nothing_away(self):
         kinds = {outages.shelf(str(r))["payment"]["3.2.1"] for r in range(40)}

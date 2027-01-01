@@ -17,6 +17,7 @@ import traceback
 import urllib.request
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from pager_bench import run as bench
 from pager_holmes.alert import alert as rule
@@ -36,8 +37,9 @@ class Shop:
         self.out, self.run, self.name = out, run, outages.pick(wanted)
         self.seal, self.letter = outages.seal(self.name)
         self.wire = here("production", run)
-        self.state = {"phase": "opening", "started": round(time.time()), "chosen": self.name if wanted in outages.OUTAGES else None, "seal": self.seal, "log": []}
-        self.extra, self.arrived = {}, None
+        self.state: dict[str, Any] = {"phase": "opening", "started": round(time.time()), "chosen": self.name if wanted in outages.OUTAGES else None, "seal": self.seal, "log": []}
+        self.extra: dict[str, Any] = {}
+        self.arrived: int | None = None
         self.teller = Teller(self.wire, self.snap, 60)
         self.teller.start()
 
@@ -77,7 +79,7 @@ class Shop:
         start += -start % measure.STEP
         self.mark("selling", selling=start)
         beside = outages.beside(bench, self.name, self.run)
-        for minute, harmless in zip((6, 9), beside):
+        for minute, harmless in zip((6, 9), beside, strict=True):
             time.sleep(max(0, start + 60 * minute - time.time()))
             harmless()
         time.sleep(max(0, start + 60 * 12 - time.time()))
@@ -119,7 +121,7 @@ class Shop:
         """What each part normally uses, and its typical call before and since: to fit how hard an experiment breaks a copy."""
         from statistics import median
         raw, mid = measure.raw(bench, start, round(time.time())), lambda v: median(v) if v else None
-        part = lambda name, p, calm: mid([v for t, v in raw.get(name, {}).get(p, {}).items() if (t <= at) == calm])          # noqa: E731
+        part = lambda name, p, calm: mid([v for t, v in raw.get(name, {}).get(p, {}).items() if (t <= at) == calm])
         return {p: {"memory": part("memory", p, True), "cpu": part("cpu", p, True), "p50": [part("p50", p, True), part("p50", p, False)]} for p in measure.PARTS}
 
     # ---- the gate

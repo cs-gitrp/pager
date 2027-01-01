@@ -26,7 +26,7 @@ def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = No
 
     changed: changes.seen(); seen: {part: {"memory": typical bytes, "cpu": typical cores, "p50": [calm, now]}} from the real shop, before any copy is broken."""
     kind, asked = said.get("kind"), said.get("part") or blamed
-    part, to = known(asked), known(said.get("to"))
+    part, to = known(asked), known(said.get("to")) or ""
     if asked and not part:
         return None, f"the shop has no part called “{str(asked)[:40]}”"
     if kind not in KINDS or not part:
@@ -48,7 +48,7 @@ def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = No
         e = {"kind": kind, "part": part, "how": how, "words": f"the {name(part)} is {how}"}
         return (e | {"ms": extra(seen, caller)} if how == "slow" else e), ""
     if kind == "limit":
-        what = said.get("what") if said.get("what") in ("memory", "processor") else "memory"
+        what = "processor" if said.get("what") == "processor" else "memory"
         usual = seen.get(part, {}).get({"memory": "memory", "processor": "cpu"}[what])
         if not usual:
             return None, f"how much {what} {name(part)} normally needs was never measured"

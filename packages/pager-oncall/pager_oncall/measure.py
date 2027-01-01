@@ -50,7 +50,7 @@ def picture(raw: dict, start: int, end: int, calm_until: float) -> dict:
 
 def away(signal: str, values: list, calm: list) -> list:
     """Each reading in spreads from the middle of the calm ones, or nothing where nothing can be said."""
-    known = [_scale(signal, v) for v, c in zip(values, calm) if c and v is not None]
+    known = [_scale(signal, v) for v, c in zip(values, calm, strict=True) if c and v is not None]
     if len(known) < 5:
         return [None] * len(values)
     mid = median(known)

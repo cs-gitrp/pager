@@ -22,7 +22,7 @@ def shelf(run: str) -> dict:
     for service in ("payment", "quote"):
         kinds = ["bug", "harmless"]
         rng.shuffle(kinds)
-        out[service] = dict(zip(("3.2.1", "3.2.2"), kinds))
+        out[service] = dict(zip(("3.2.1", "3.2.2"), kinds, strict=True))
     return out
 
 
@@ -37,7 +37,7 @@ def seal(outage: str) -> tuple[str, dict]:
 
 
 def arrive(bench, outage: str, run: str) -> None:
-    tag = lambda service, what: next(t for t, w in shelf(run)[service].items() if w == what)                      # noqa: E731
+    tag = lambda service, what: next(t for t, w in shelf(run)[service].items() if w == what)
     {
         "release-payments": lambda: bench.release("payment", tag("payment", "bug")),
         "release-shipping": lambda: bench.release("quote", tag("quote", "bug")),
@@ -51,7 +51,7 @@ def arrive(bench, outage: str, run: str) -> None:
 def beside(bench, outage: str, run: str) -> list:
     """Two harmless changes, in the order in which they arrive. An outage that leaves no trace in the cluster gets a harmless release of the very service it hits:
     otherwise "nothing changed there" would give it away."""
-    tag = lambda service: next(t for t, w in shelf(run)[service].items() if w == "harmless")                     # noqa: E731
+    tag = lambda service: next(t for t, w in shelf(run)[service].items() if w == "harmless")
     pool = {
         "payment": lambda: bench.release("payment", tag("payment")),
         "quote": lambda: bench.release("quote", tag("quote")),

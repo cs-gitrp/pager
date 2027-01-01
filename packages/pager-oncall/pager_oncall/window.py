@@ -20,7 +20,7 @@ REPO, FLOW = "cs-gitrp/pager", "oncall.yml"
 
 
 def gh(*args: str, body: dict | None = None):
-    done = subprocess.run(["gh", "api", *args, *(["--input", "-"] if body is not None else [])], input=json.dumps(body) if body is not None else None, capture_output=True, text=True, encoding="utf8", timeout=40)
+    done = subprocess.run(["gh", "api", *args, *(["--input", "-"] if body is not None else [])], input=json.dumps(body) if body is not None else None, capture_output=True, text=True, encoding="utf8", timeout=40, check=False)
     if done.returncode:
         raise RuntimeError(done.stderr.strip()[-300:] or "GitHub didn't answer")
     return json.loads(done.stdout) if done.stdout.strip() else None
@@ -28,7 +28,9 @@ def gh(*args: str, body: dict | None = None):
 
 class Window:
     def __init__(self, folder: Path):
-        self.folder, self.wires, self.lock, self.runs_ = folder, {}, threading.Lock(), (0.0, [])
+        self.folder, self.lock = folder, threading.Lock()
+        self.wires: dict[str, dict] = {}
+        self.runs_: tuple[float, list[dict]] = (0.0, [])
 
     def runs(self, fresh=False) -> list[dict]:
         if fresh or time.time() - self.runs_[0] > 15:

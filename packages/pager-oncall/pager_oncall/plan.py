@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import time
+from typing import Any
 
 from pager_proof.fixed import outcome
 
@@ -42,15 +43,23 @@ def cost(fix: dict) -> tuple:
     """Which of the fixes that helped is asked for: the lowest. First what customers lose on the way, then whether it takes the cause away, and only then how fast it is.
     A way round that heals a minute sooner leaves the cause in the shop, and it comes back."""
     h = fix.get("hurt") or {}
-    lost = {"shut": 1000, "errors": 100}.get(h.get("signal"), 0) * (h.get("minutes") or h.get("value") or 0)
+    lost = {"shut": 1000, "errors": 100}.get(h.get("signal", ""), 0) * (h.get("minutes") or h.get("value") or 0)
     return round(lost), fix["id"] != "undo", (fix.get("backAfter") or 0) + (1 if h.get("signal") == "slowness" else 0)
 
 
 class Case:
     def __init__(self, run: str, expected: int = 0):
         self.expected, self.v = expected, verdicts({})           # how many copies were sent for
-        self.run, self.suspects, self.orders, self.found, self.control = run, [], {}, {}, None
-        self.cause, self.fixes, self.lost, self.taken, self.log, self.phase, self.plan, self.why = None, [], set(), False, [], "waiting", None, ""
+        self.run, self.taken, self.phase, self.why = run, False, "waiting", ""
+        self.suspects: list[dict] = []
+        self.orders: dict[str, list[dict]] = {}
+        self.found: dict[str, list[dict]] = {}
+        self.fixes: list[dict] = []
+        self.lost: set[str] = set()
+        self.log: list[list] = []
+        self.control: dict[str, Any] | None = None
+        self.cause: dict[str, Any] | None = None
+        self.plan: dict[str, Any] | None = None
         self.unopened: list[str] = []
         self.usual: dict = {}
 
@@ -70,8 +79,9 @@ class Case:
 
     def free(self, copies: dict) -> list[str]:
         out = [c for c in sorted(copies, key=lambda c: (len(c), c)) if c not in self.orders and c not in self.lost and copies[c].get("state", {}).get("phase") == "ready"]
-        alone = (self.control or {}).get("copy")                 # the one that was left alone is as good as new
-        return out + [alone] if alone and self.control.get("calm") and len(self.orders[alone]) == 1 and alone not in self.lost else out
+        control = self.control or {}
+        alone = control.get("copy")                              # the one that was left alone is as good as new
+        return [*out, alone] if alone and control.get("calm") and len(self.orders[alone]) == 1 and alone not in self.lost else out
 
     def give(self, copy: str, *orders: dict):
         self.orders.setdefault(copy, []).extend(orders)
@@ -173,11 +183,11 @@ class Case:
     def try_fixes(self, real: dict, copies: dict, shop: dict):
         if not self.cause:
             return
-        if not self.fixes:
+        broken = self.result(copies, self.cause["copies"][0], f"{self.cause['id']}-")
+        if not self.fixes and broken:                                                # not heard from that copy just now: the next round tries again
             hurt = [s["part"] for s in self.cause.get("signs", []) if s["real"]]
             self.fixes = [{"id": r["id"], "remedy": r, "words": r["words"], "copy": None, "result": None} for r in remedies.tries(self.cause["experiment"], hurt)]
-            r = self.result(copies, self.cause["copies"][0], f"{self.cause['id']}-")
-            left = outcome(r["minutes"], max(1, length(r["minutes"]) - 4))           # the same copy, left broken: does it heal by itself?
+            left = outcome(broken["minutes"], max(1, length(broken["minutes"]) - 4))           # the same copy, left broken: does it heal by itself?
             self.fixes.append({"id": "nothing", "remedy": None, "words": "Do nothing", "copy": self.cause["copies"][0], **self.read(left)})
             proof = self.fixes[0]
             proof["copy"] = self.cause["copies"][0]                                 # taking the cause away again, on the very copy that proved it

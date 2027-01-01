@@ -17,7 +17,8 @@ from pathlib import Path
 
 class Wire:
     def __init__(self, run: str, who: str | None, remote: str, token: str | None = None, folder: Path | None = None):
-        self.run, self.who, self.remote, self.last = str(run), who, remote, None
+        self.run, self.who, self.remote = str(run), who, remote
+        self.last: str | None = None
         self.folder = Path(folder or tempfile.mkdtemp(prefix="pager-wire-"))
         self.env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_AUTHOR_NAME": "pager", "GIT_AUTHOR_EMAIL": "pager@localhost", "GIT_COMMITTER_NAME": "pager", "GIT_COMMITTER_EMAIL": "pager@localhost"}
         if token:       # through the environment, so that the key is never in a list of running commands
@@ -29,7 +30,7 @@ class Wire:
             self.git("init", "-q", "--bare", str(self.folder))
 
     def git(self, *args: str, stdin: bytes | None = None, timeout=60) -> bytes:
-        done = subprocess.run(["git", "-C", str(self.folder), *args], input=stdin, capture_output=True, env=self.env, timeout=timeout)
+        done = subprocess.run(["git", "-C", str(self.folder), *args], input=stdin, capture_output=True, env=self.env, timeout=timeout, check=False)
         if done.returncode:
             raise RuntimeError(f"git {args[0]}: {done.stderr.decode(errors='replace')[-600:]}")
         return done.stdout

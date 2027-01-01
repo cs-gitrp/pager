@@ -13,10 +13,11 @@ def when(text: str) -> int:
 
 
 def difference(old: dict, new: dict) -> dict:
-    """The fields of a container that are not as they were, with their new values."""
+    """The fields of a container that are not as they were, with their new values. A setting that was taken away carries the word Kubernetes wants for that."""
     out = {k: new.get(k) for k in ("image", "resources", "command", "args") if new.get(k) != old.get(k)}
     was = {e["name"]: e for e in old.get("env", [])}
-    if env := [e for e in new.get("env", []) if was.get(e["name"]) != e]:
+    gone = was.keys() - {e["name"] for e in new.get("env", [])}
+    if env := [*(e for e in new.get("env", []) if was.get(e["name"]) != e), *({"name": n, "$patch": "delete"} for n in sorted(gone))]:
         out["env"] = env
     return out
 
@@ -56,7 +57,7 @@ def changes(deployments: dict, replicasets: dict, since: float) -> list[dict]:
         if at < since:
             at = max((when(c["lastUpdateTime"]) for c in d["status"].get("conditions", []) if c["type"] == "Progressing"), default=at)
         if at >= since and (diff := difference(old, new)):
-            out.append({"part": part, "at": at, "revision": now, **dict(zip(("words", "detail"), words(part, old, new, diff))), "patch": {"container": new["name"], "fields": diff}})
+            out.append({"part": part, "at": at, "revision": now, **dict(zip(("words", "detail"), words(part, old, new, diff), strict=True)), "patch": {"container": new["name"], "fields": diff}})
     return sorted(out, key=lambda c: c["at"])
 
 

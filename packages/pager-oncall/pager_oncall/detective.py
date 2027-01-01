@@ -8,7 +8,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal
 
 from holmes.core.llm import DefaultLLM
 from pager_holmes.investigate import investigate
@@ -19,10 +19,10 @@ from .words import CALLS, PARTS, STORES
 
 class Experiment(BaseModel):
     kind: Literal["change", "link", "store", "limit", "down", "none"]
-    part: Optional[str] = Field(None, description="the part it is done to; for a link, the part that calls")
-    to: Optional[str] = Field(None, description="only for link: the part that is called")
-    how: Optional[Literal["closed", "slow", "down"]] = Field(None, description="link: closed or slow. store: slow or down")
-    what: Optional[Literal["memory", "processor"]] = Field(None, description="only for limit")
+    part: str | None = Field(None, description="the part it is done to; for a link, the part that calls")
+    to: str | None = Field(None, description="only for link: the part that is called")
+    how: Literal["closed", "slow", "down"] | None = Field(None, description="link: closed or slow. store: slow or down")
+    what: Literal["memory", "processor"] | None = Field(None, description="only for limit")
 
 
 class Experiments(BaseModel):
@@ -73,7 +73,7 @@ def main():
     suspects = result["answer"]["suspects"][:3]
     if suspects:
         said = llm.completion(messages=[{"role": "user", "content": menu(suspects, json.loads(a.changes.read_text(encoding="utf8")))}], tools=None, response_format={"type": "json_object"}, temperature=0.0)
-        for s, e in zip(suspects, chosen(said.choices[0].message.content or "", len(suspects))):
+        for s, e in zip(suspects, chosen(said.choices[0].message.content or "", len(suspects)), strict=False):       # a model wrote one of the two
             s["experiment"] = e
     (a.out / "answer.json").write_text(json.dumps({"suspects": suspects, "unsure": result["answer"].get("unsure", True), "report": result["report"], "seconds": result["seconds"],
                                                    "questions": result["tool calls"], "tokens": [result["tokens in"], result["tokens out"]]}, ensure_ascii=False), encoding="utf8")

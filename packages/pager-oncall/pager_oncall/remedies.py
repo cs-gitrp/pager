@@ -9,7 +9,7 @@ from .words import CALLS, NAMES, cap, name
 
 VERBS = ("undo", "restart", "scale", "memory", "open", "reset")
 # What restarting everything touches: the shop's own parts, not the visitors and not our measuring.
-ALL = [p for p in NAMES]
+ALL = list(NAMES)
 
 
 def tries(cause: dict, hurt: list[str]) -> list[dict]:

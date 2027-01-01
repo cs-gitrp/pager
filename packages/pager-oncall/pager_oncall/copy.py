@@ -13,6 +13,7 @@ import os
 import sys
 import time
 import traceback
+from typing import Any
 
 from pager_bench import run as bench
 
@@ -27,8 +28,11 @@ class Copy:
     def __init__(self, who: str):
         self.who, self.run = who, os.environ["GITHUB_RUN_ID"]
         self.wire = here(who, self.run)
-        self.state = {"phase": "opening", "started": round(time.time()), "done": {}}
-        self.results, self.at, self.start, self.last = {}, None, None, {}
+        self.state: dict[str, Any] = {"phase": "opening", "started": round(time.time()), "done": {}}
+        self.results: dict[str, Any] = {}
+        self.last: dict[str, Any] = {}
+        self.at = 0                                              # when it was broken, 0 before that
+        self.start = 0.0
         self.teller = Teller(self.wire, self.snap, 150)
         self.teller.start()
 

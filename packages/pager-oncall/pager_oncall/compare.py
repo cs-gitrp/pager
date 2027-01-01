@@ -54,12 +54,12 @@ def moved(signal: str, v: dict) -> tuple[float, bool] | None:
 
 def answers(signals: dict) -> dict:
     """How one part answers its callers: its errors, and its slowness at every cut that rests on enough calls, in minutes with enough calls."""
-    calls = signals.get("traffic")
-    known = [c for c in (calls or {}).get("calm", []) if c is not None]
+    calls = signals.get("traffic") or {}
+    known = [c for c in calls.get("calm", []) if c is not None]
     if not known:
         return {}
     usual = median(known)
-    keep = lambda v: {k: [x if c is not None and c >= FEW else None for x, c in zip(v[k], calls[k])] for k in ("calm", "trouble")}          # noqa: E731
+    keep = lambda v: {k: [x if c is not None and c >= FEW else None for x, c in zip(v[k], calls[k], strict=True)] for k in ("calm", "trouble")}
     return {s: keep(signals[s]) for s in ("errors", *(name for least, name in CUTS if usual >= least)) if s in signals}
 
 
@@ -82,14 +82,14 @@ def compare(real: dict, copy: dict, take: int | None = None, accused: list[str] 
     take = min(length(real), length(copy), take or 99)
     x, y = series(real, take), series(copy, take)
     a, b, signs = pattern(x), pattern(y), []
-    show = lambda c: c and {"way": c.direction, "size": round(c.size, 3), "minute": c.onset}                       # noqa: E731
+    show = lambda c: c and {"way": c.direction, "size": round(c.size, 3), "minute": c.onset}
     for part, signal in sorted(a.keys() | b.keys(), key=lambda k: (min(c.onset for c in (a.get(k), b.get(k)) if c), k)):
         p, q = a.get((part, signal)), b.get((part, signal))
         sign = {"part": part, "signal": signal, "real": show(p), "copy": show(q), "gap": cell_gap(signal, p, q)}
-        if p is None or q is None:                            # it left its normal on one side only: how much of that did the other side show?
-            there = shown(signal, (x if p is None else y).get(part, {}).get(signal), p or q)
+        if (c := p or q) and not (p and q):                   # it left its normal on one side only: how much of that did the other side show?
+            there = shown(signal, (x if p is None else y).get(part, {}).get(signal), c)
             if there is not None:
-                sign["gap"] = 1 - max(0.0, min(1.0, there / (p or q).size))
+                sign["gap"] = 1 - max(0.0, min(1.0, there / c.size))
                 sign["faint"] = round(there, 3)
         signs.append(sign)
     far = sum(s["gap"] for s in signs) / len(signs) + swapped(a, b) if signs else 1.0
@@ -107,7 +107,7 @@ def verdicts(found: dict[str, list[dict]]) -> dict:
     far = {s: median(c["distance"] for c in them) for s, them in found.items() if them}
     apart = {s: median(known) if (known := [c["apart"] for c in found[s] if c.get("apart") is not None]) else 0.0 for s in far}
     each = {s: "calm" if all(c["calm"] for c in found[s]) else "other" if d > CLOSE else "part" if apart[s] > OWN else "same" if d <= SAME else "close" for s, d in far.items()}
-    order = sorted((s for s in far if each[s] != "part"), key=far.get)
+    order = sorted((s for s in far if each[s] != "part"), key=lambda s: far[s])
     if not order or each[order[0]] != "same":
         why = "close" if order and each[order[0]] == "close" else "part" if "part" in each.values() else "none"
         return {"cause": None, "why": why, "each": each, "far": far, "lead": None}
