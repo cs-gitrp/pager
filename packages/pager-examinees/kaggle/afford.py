@@ -117,10 +117,10 @@ def speed(url: str, slots: int) -> dict:
     def one(k, got):
         text = " ".join(f"{k}{i}: the order {i * 7919 % 10007} waited {i * 31 % 977} ms in the queue." for i in range(420))
         got.append(get(url + "/v1/chat/completions", {"messages": [{"role": "user", "content": text + "\nWrite 300 words about these orders."}], "max_tokens": 300})["timings"])
-    out = {}
-    for together in sorted({1, slots}):
+    out: dict = {}
+    for together in [1, *sorted({1, slots})]:                # the first round only warms the card up (about a minute, once), and the next one replaces it
         got = []
-        threads = [threading.Thread(target=one, args=(f"{together}{k}", got)) for k in range(together)]
+        threads = [threading.Thread(target=one, args=(f"{together}{k}{len(out)}", got)) for k in range(together)]
         [t.start() for t in threads]; [t.join() for t in threads]
         out[str(together)] = [{"read": round(t["prompt_per_second"], 1), "read tokens": t["prompt_n"], "write": round(t["predicted_per_second"], 1)} for t in got]
     return out
