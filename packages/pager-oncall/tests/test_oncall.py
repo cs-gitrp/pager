@@ -223,6 +223,22 @@ class Decisions(unittest.TestCase):
         alone.case.look(recorded, {}, alone.copies, now=101 + plan.THINK)
         self.assertEqual(alone.case.phase, "stopped")
 
+    def test_a_copy_that_was_never_ill_proves_no_fix(self):
+        """Breaking it failed, nobody noticed, and the healthy copy then counted as healed by the fix."""
+        world = World(heals=("undo",))
+        obey = world.obey
+
+        def half():
+            obey()
+            for files in world.copies.values():
+                for k in [k for k in files if k.endswith("+restart")]:
+                    files[k] = {"went": "could not be done: x", "minutes": minutes({}, 4)}
+                    files[k.replace("+", ":")]["minutes"] = minutes({}, 12)
+        world.obey = half
+        case = world.play(looks=30)
+        self.assertNotEqual(next(f for f in case.fixes if f["id"] == "restart")["result"], "helped")
+        self.assertEqual((case.phase, case.plan["recommended"]), ("asking", "undo"))
+
     def test_a_lost_copy_is_not_a_fix_that_failed(self):
         """The copy that proved it dies, and no other is ready yet: Pager used to stop with "taking it away doesn't heal the copy". """
         def lost():
@@ -519,6 +535,21 @@ class Hands(unittest.TestCase):
         with mock.patch.object(production, "bench", Bench()), mock.patch.object(production.changes, "seen", lambda *_: SHOP["state"]["changes"]), mock.patch.object(clock, "sleep", lambda _: None):
             shop.wait_and_apply()
         self.assertEqual(told[-3:], ["watching", "undoing", "undone"])
+        # Prometheus doesn't answer once: the fix mustn't stay in because of that. If it never answers, a fix nobody saw heal is taken out too.
+        for silent in (1, 10 ** 6):
+            told.clear()
+            left = [silent]
+
+            def judged(_, left=left):
+                left[0] -= 1
+                if left[0] >= 0:
+                    raise OSError("timed out")
+                return {"result": "no change"}
+            shop.judged = judged
+            with mock.patch.object(production, "bench", Bench()), mock.patch.object(production.changes, "seen", lambda *_: SHOP["state"]["changes"]), mock.patch.object(clock, "sleep", lambda _: None):
+                shop.wait_and_apply()
+            self.assertEqual(told[-3:], ["watching", "undoing", "undone"])
+            self.assertEqual(shop.state["outcome"]["result"], "void" if silent > 1 else "no change")
         self.assertIn("could not be carried out", shop.state["fix"]["went"])
         self.assertIn("kubectl rollout undo deploy/payment --to-revision=5", ran[-1])
         for r in remedies.tries({"kind": "change", "part": "payment", "words": "x"}, []):
@@ -587,6 +618,11 @@ class Telling(unittest.TestCase):
             {"command": ["/usr/bin/redis-server", "--port=6380", "--verbose"]})]
         self.assertEqual([c.get("kept") for c in got], [["DB_PASSWORD"], ["GREETING"], ["args"], ["DB"], None, ["args"], ["args"], ["command"], ["PGPASSWORD", "DBPASS", "dbPassword", "clientSecret", "accessToken", "SSH_KEY"], None])
         keys += ["83114027", "sesame"]
+        from pager_oncall.hush import harmless, plain
+        for command in (["mysqladmin", "ping", "-pq8Zr5tPwXy19"], ["mysql", "-psesame"], ["tool", "-k", "sesame"], ["tool", "--sig=sesame"], ["tool", "--mode", "sesame"], ["tool", "--mode=sesame"]):
+            self.assertFalse(harmless(command), command)
+        self.assertTrue(harmless(["node", "--port", "8080", "--verbose", "--addr=quote:8090", "serve"]))
+        self.assertFalse(any(plain(n, v) for n, v in (("SALT", "sesame"), ("HASH_SALT", "83114027"), ("DBPIN", "1234"), ("USERPIN", "sesame"))))
         notes = ["Loki: login failed for postgres://shop:q8Zr5tPw@db:5432", f"Authorization: Bearer {keys[4]}", f"using {keys[3]}", {"password": "correct horse"}, f"password={keys[0]} refused"]
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             there = Path(d) / "there.git"

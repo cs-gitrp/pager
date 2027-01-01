@@ -68,7 +68,7 @@ def outcome(minutes: dict, fix_minute: int) -> dict:
         if len(known(end)) < 2:                       # nobody could call at all: that is not health
             still.append(key); worse.append(key); continue
         now = median(known(end))
-        if away(end) or sum(away([v, v]) for v in end) > 1:
+        if away(end) or sum(away([v, v]) or (v is None and signal == "errors") for v in end) > 1:      # a minute in which nobody got through is a bad one
             still.append(key)
             left.append({"part": part, "signal": signal, "value": now, "before": was, "calm": median(known(series["calm"]))})
             if fair and clearly_worse(signal, was, now):

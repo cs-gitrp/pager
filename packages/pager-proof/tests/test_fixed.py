@@ -61,3 +61,4 @@ def test_bad_good_bad_is_not_healed():
     assert outcome(shop([0.0, 0.0, 0.0]), 4)["result"] == "healed"
     assert outcome(shop([0.0, .3, 0.0]), 4)["result"] == "healed"          # one bad minute alone is luck
     assert outcome(shop([.3, 0.0, .3]), 4)["result"] != "healed"
+    assert outcome(shop([0.0, None, .3]), 4)["result"] != "healed"         # a minute in which nobody got through is a bad one

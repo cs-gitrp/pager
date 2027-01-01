@@ -21,6 +21,7 @@ from .words import name
 MOST = 3                       # suspects from each side
 TROUBLE, BEFORE, AFTER = 8, 4, 8      # minutes: of a broken copy to compare; of trouble before a fix; after it
 SILENT, SLOW = 15 * 60, 30 * 60       # seconds: a copy that has an order and says nothing for so long is lost, and so is one that isn't ready by then. After SLOW nobody waits for one that never spoke
+STUCK = 25 * 60                       # seconds: one order takes 17 minutes at most. A copy still at it after so long hangs, however often it says that it is there
 THINK = 100 * 60                      # seconds after the recording: an investigator that hasn't answered by then doesn't any more (its own limit is 80 minutes)
 SPARE, FEW = 3, 1              # copies kept free for what the investigator may still name; once the cause is sure, the fixes need them more
 RESULT = {"healed": "helped", "worse": "worse", "no change": "nothing", "better, not well": "nothing", "void": None}
@@ -122,7 +123,8 @@ class Case:
         for c, files in copies.items():
             state = files.get("state", {})
             late = state.get("phase") in ("opening", "warming") and now - state.get("started", now) > SLOW
-            quiet = late or state.get("phase") == "lost" or (self.busy(c, files) and now - max(state.get("sent", 0), self.given.get(c, now)) > SILENT)
+            given = self.given.get(c, now)
+            quiet = late or state.get("phase") == "lost" or (self.busy(c, files) and (now - max(state.get("sent", 0), given) > SILENT or now - max([given, *state.get("done", {}).values()]) > STUCK))
             first = next((v for k, v in files.items() if k.startswith("result-")), None)
             # Too few minutes of trouble to compare: after two of them, two troubles can look the same. (A copy broken to try a fix on needs fewer.)
             short = any(v["went"] == "done" and length(v["minutes"]) < LEAST for k, v in files.items() if re.fullmatch(r"result-(s\d+-\d+|alone)", k))
@@ -219,9 +221,11 @@ class Case:
                 proof["copy"] = self.cause["copies"][0]
                 self.give(proof["copy"], {"id": f"{self.cause['id']}:undo", "do": "fix", "remedy": proof["remedy"], "minutes": AFTER})
             self.note("fixing", suspect=self.cause["id"])
-        if any(s["experiment"] and not s["copies"] for s in self.suspects):          # suspects first
-            return
-        for f in self.fixes:
+        for f in self.fixes:                                                        # suspects have had their pick of the free copies already (break_copies)
+            if f["copy"] and f["result"] is None and (ill := self.result(copies, f["copy"], f"{self.cause['id']}+{f['id']}")) and (ill["went"] != "done" or outcome(ill["minutes"], 1)["result"] in ("healed", "void")):
+                self.lost.add(f["copy"])                                            # it never fell ill, so its health says nothing about the fix
+                self.note("copy never ill", copy=f["copy"])
+                f["copy"] = None
             free = self.free(copies)
             if f["remedy"] and not f["copy"] and not f.get("void") and f["result"] is None and len(free) > (0 if self.taken or f is self.fixes[0] else FEW if self.sure() else SPARE):
                 f["copy"] = free[0]
@@ -254,6 +258,8 @@ class Case:
             return self.stop("no copy was like the shop to begin with")
         if not self.cause and not self.found and any(s["experiment"] for s in self.suspects):
             return self.stop("no copy lasted long enough to compare")
+        if not self.cause and self.v["why"] == "none" and any(s["experiment"] and s["id"] not in self.found for s in self.suspects):
+            return self.stop("not every suspect could be tried on a copy")
         if not self.cause:
             return self.stop({"two": "two causes look the same", "close": "nearly, but not enough", "part": "the right part, but another trouble"}.get(self.v["why"], "none of them fails like the real shop"))
         if not self.fixes:
@@ -277,6 +283,8 @@ class Case:
         nothing = next(f for f in self.fixes if f["id"] == "nothing")
         if nothing["result"] == "helped":
             return self.stop("the copy heals by itself")
+        if not good and any(f["remedy"] and not f["remedy"].get("only") and f["result"] is None for f in self.fixes):
+            return self.stop("not every fix could be tried on a copy")
         if not good:
             return self.stop("nothing that could be done in the shop heals the copy")
         best = min(good, key=cost)
@@ -286,7 +294,7 @@ class Case:
             "cause": {"id": c["id"], "part": c["experiment"]["part"], "words": c["experiment"]["words"], "experiment": experiments.key(c["experiment"]), "proven": True,
                       "distance": c["distance"], "lead": self.v["lead"], "held": c["held"], "of": c["of"], "by": c["by"], "own": c["own"],
                       # It happened in the shop, and done to a copy it does the same: then the trouble itself may be named. Otherwise only the part: what the copy got was made up by us.
-                      "named": "changed" in c["by"],
+                      "named": c["experiment"]["kind"] == "change",
                       # Another trouble in the same part can look just like this one (step 2's hard pair). Was one tried? If not, the question says so.
                       "beside": [s["id"] for s in self.suspects if s["id"] in self.found and s is not c and s["experiment"] and s["experiment"]["part"] == c["experiment"]["part"]]},
             "fixes": [{k: f.get(k) for k in ("id", "words", "remedy", "result", "backAfter", "hurt", "copy")} for f in self.fixes],

@@ -7,9 +7,10 @@ from __future__ import annotations
 import re
 
 KEPT = "(kept back)"
-NAMED = re.compile(r"pass|pwd|secret|token|credential|(?:api|access|private|signing|encryption|master|ssh)[_-]?key|(?:^|[^a-z])(?:pw|pin|dsn|cookie)(?:$|[^a-z])|auth(?!or)", re.I)      # anywhere in the name: DBPASS, clientSecret
+NAMED = re.compile(r"pass|pwd|secret|token|credential|(?:api|access|private|signing|encryption|master|ssh)[_-]?key|(?:^|[^a-z])(?:pw|dsn|cookie|sig|salt)(?:$|[^a-z])|pin$|signature|auth(?!or)", re.I)      # anywhere in the name: DBPASS, clientSecret
 FLAG = re.compile(r"--?[a-z][a-z0-9-]*", re.I)
-PLAIN = re.compile(r"-?[\d.]{1,20}[a-zA-Z%]{0,3}|true|false|(?:[a-z]{2,10}://)?[a-z0-9.-]{1,80}:\d{1,5}(?:/[a-z/]{0,40})?|[a-z]{1,20}", re.I)
+AMOUNT = r"-?[\d.]{1,20}[a-zA-Z%]{0,3}|true|false|(?:[a-z]{2,10}://)?[a-z0-9.-]{1,80}:\d{1,5}(?:/[a-z/]{0,40})?"
+PLAIN, AMOUNTS = re.compile(AMOUNT + r"|[a-z]{1,20}", re.I), re.compile(AMOUNT + r"|(?:/[a-z0-9._-]{1,30}){1,8}", re.I)
 SHAPES = [re.compile(s) for s in (
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)",
     r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*",                                                        # a signed pass (JWT)
@@ -26,16 +27,19 @@ def plain(name: str, value: str) -> bool:
 
 
 def harmless(words: list[str] | None) -> bool:
-    """May this command be said aloud? Only if every word of it is plain: a key can stand anywhere in a command, also right after the option that names it."""
+    """May this command be said aloud? A key can stand anywhere in one: glued to a letter (-pSECRET), or as the next word. So what belongs to an option has to be a number, an address or a path,
+    nothing may belong to a one-letter option, and only words that stand alone may be words."""
     before = ""
     for word in words or []:
         option, _, value = word.partition("=")
         if FLAG.fullmatch(option):
-            if NAMED.search(option) or (value and not plain(option, value)):
+            if NAMED.search(option) or (value and not AMOUNTS.fullmatch(value)) or (option[1] != "-" and len(word) > 2):
                 return False
-        elif not (plain(before, word) or re.fullmatch(r"(?:/[a-z0-9._-]{1,30}){1,8}", word, re.I)):
+            before = "" if value else option
+        elif (len(before) == 2) or not (AMOUNTS if before else re.compile(PLAIN.pattern + "|" + AMOUNTS.pattern, re.I)).fullmatch(word):
             return False
-        before = option if FLAG.fullmatch(option) else ""
+        else:
+            before = ""
     return True
 
 

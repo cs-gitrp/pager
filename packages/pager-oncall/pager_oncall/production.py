@@ -176,6 +176,17 @@ class Shop:
         total = (round(time.time()) - 20 - at) // 60
         return outcome(bench.minutes(at, CALM, total, blanks=999), max(1, total - 4))["result"] != "healed"
 
+    @staticmethod
+    def patient(read, minutes=5):
+        """What `read` says, asked again for some minutes if it can't be read just now; then nothing."""
+        for again in range(3 * minutes, -1, -1):
+            try:
+                return read()
+            except Exception as e:                               # noqa: BLE001 - one lost measurement must not decide what happens to the shop
+                print("couldn't measure:", str(e)[-300:], flush=True)
+                time.sleep(20 if again else 0)
+        return None
+
     def wait_and_apply(self):
         end, answer, asked = time.time() + 60 * PATIENCE, None, False
         while time.time() < end and not answer:
@@ -197,7 +208,11 @@ class Shop:
         if verdict != "approved":
             self.mark("refused", answer=review); time.sleep(90)
             return
-        if not self.still_broken():
+        broken = self.patient(self.still_broken)
+        if broken is None:
+            self.mark("not allowed", answer=review, why="the shop couldn't be measured, so nobody would see what the fix does"); time.sleep(60)
+            return
+        if not broken:
             self.mark("healed by itself", answer=review); time.sleep(60)
             return
         try:
@@ -214,14 +229,21 @@ class Shop:
             went = "could not be carried out: " + str(e)[-300:]
         self.mark("watching", fix={**self.state["fix"], "at": fix_at, "took": round(time.time() - fix_at, 1), "went": went, "back": back and back["words"]})
         time.sleep(max(0, fix_at + 60 * WATCH + 25 - time.time()))
-        result = self.judged(fix_at)
+        result = self.patient(lambda: self.judged(fix_at)) or {"result": "void", "why": "the shop couldn't be measured after the fix"}       # not seen to heal counts as not healed
         if result["result"] == "healed":
             self.mark("healed", outcome=result)
         elif not back:
             self.mark("didn't help", outcome=result)
         else:
             self.mark("undoing", outcome=result)
-            remedies.do(bench, back)
+            try:
+                remedies.do(bench, back)
+            except Exception as e:                               # noqa: BLE001 - it names the exact state to go back to, so saying it twice does no harm
+                print("the way back didn't finish, once more:", str(e)[-300:], flush=True)
+                try:
+                    remedies.do(bench, back)
+                except Exception as e2:
+                    raise RuntimeError("the fix didn't help, and putting it back didn't finish either: " + str(e2)[-200:]) from e2
             self.mark("undone", undone=round(time.time())); time.sleep(240)
         time.sleep(90)
 
