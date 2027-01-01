@@ -1,4 +1,4 @@
-"""Is it the same failure? The real shop beside a copy that was broken on purpose (TRD 9.0, plan step 9, third version).
+"""Is it the same failure? The real shop beside a copy that was broken on purpose (TRD 9.0, plan step 9, fourth version).
 
 Two failures are as far apart as their signs are, on average, plus what step 2 adds when services broke in another order. A sign that left its normal on one side only used to count
 as entirely different. But with 60 calls a minute a loss of a third lies right on the line between "moved" and "noise", and may fall on either side of it. So now its gap is the part
@@ -8,22 +8,24 @@ The marks come from the 24 runs of plan step 2, read over the lengths a live run
   same       a distance of 0.36 or less. All 18 pairs with the same fault are (the furthest: 0.33); of the 126 pairs with different faults none is, the hard pair left out (the nearest: 0.40)
   close      up to 0.45: not enough. Another copy is broken, and the middle of the two counts
   lead       the next best suspect must be 0.20 further away. Otherwise nobody can tell the two apart
-Two troubles in one service can come as near as 0.09 to each other, because everybody around it suffers alike. So a second question is asked, of the accused part alone (third version,
-1 Jan 2027, in force from the third live run on): does it answer its callers the same way? Its errors, and how slow its slower and its middle calls are, in a typical minute. If half the
-calls of one are slow and only a few of the other's, it is the right part and the wrong trouble.
-  own        a difference of 0.5 or less in every one of these. On step 2's runs the same trouble never goes beyond 0.35, another trouble in the same part is always at 1.0
+Two troubles in one service can come as near as 0.03 to each other, because everybody around it suffers alike. So a second question is asked, of the accused part alone (1 Jan 2027, in force
+from the third live run on): does it answer its callers the same way? All its calls are put side by side: how long they took, and how many failed.
+  own        what differs is at most half of what changed. On the first 22 broken recordings the same trouble never goes beyond 0.16, another trouble in the same part is at 0.71 or more
+The third version asked for the slowest in twenty, in four and in two instead. It failed its first prediction: where one call in four is slow, that cut falls on either side by luck.
 A part that nobody calls, or that answers as always, can't be asked this. Then other troubles in it aren't ruled out, and the question says so.
 """
 from __future__ import annotations
+from math import sqrt
 from statistics import median
 
-from pager_proof.pattern import CUTS, FEW, FLOOR, LIMIT, _scale, cell_gap, pattern, swapped
+from pager_proof.pattern import _scale, cell_gap, pattern, swapped
 from pager_proof.repeat import shop_only
 
 from .words import PARTS
 
 SAME, CLOSE, LEAD, OWN = 0.36, 0.45, 0.20, 0.5
 LEAST = 6          # minutes of trouble both must have
+ENOUGH = 50        # calls to the accused part, before and during, on both sides. With fewer it can't be asked
 
 
 def series(minutes: dict, take: int | None = None) -> dict:
@@ -42,38 +44,41 @@ def length(minutes: dict) -> int:
     return max((len(v["trouble"]) for signals in minutes.values() for v in signals.values()), default=0)
 
 
-def moved(signal: str, v: dict) -> tuple[float, bool] | None:
-    """(how far a typical minute of trouble is from a typical quiet one, whether that is beyond its normal). None: too few minutes to say."""
-    calm, then = ([_scale(signal, x) for x in v[k] if x is not None] for k in ("calm", "trouble"))
-    if len(calm) < 3 or len(then) < 3:
-        return None
-    mid = median(calm)
-    far = median(then) - mid
-    return far, abs(far) >= LIMIT * max(1.4826 * median(abs(x - mid) for x in calm), FLOOR[signal])
+def pooled(signals: dict, which: str, take: int | None = None) -> tuple[dict, float]:
+    """All calls of one part over those minutes together: ({up to so many ms: calls}, the share that failed)."""
+    edges: dict[str, float] = {}
+    for minute in signals["took"][which][:take]:
+        for edge, n in (minute or {}).items():
+            edges[edge] = edges.get(edge, 0.0) + n
+    rows = [(c, e or 0.0) for c, e in zip(signals["traffic"][which][:take], signals["errors"][which][:take], strict=True) if c]
+    return edges, sum(c * e for c, e in rows) / (sum(c for c, _ in rows) or 1)
 
 
-def answers(signals: dict) -> dict:
-    """How one part answers its callers: its errors, and its slowness at every cut that rests on enough calls, in minutes with enough calls."""
-    calls = signals.get("traffic") or {}
-    known = [c for c in calls.get("calm", []) if c is not None]
-    if not known:
-        return {}
-    usual = median(known)
-    keep = lambda v: {k: [x if c is not None and c >= FEW else None for x, c in zip(v[k], calls[k], strict=True)] for k in ("calm", "trouble")}
-    return {s: keep(signals[s]) for s in ("errors", *(name for least, name in CUTS if usual >= least)) if s in signals}
+def otherwise(a: dict, b: dict) -> float:
+    """How many of 100 calls would have to take another time to make one of the other (the largest distance between the two running totals). 0 to 1."""
+    x, y, far, all_a, all_b = 0.0, 0.0, 0.0, sum(a.values()), sum(b.values())
+    for edge in sorted(a.keys() | b.keys(), key=float):
+        x, y = x + a.get(edge, 0.0) / all_a, y + b.get(edge, 0.0) / all_b
+        far = max(far, abs(x - y))
+    return far
 
 
 def own(real: dict, copy: dict, parts: list[str], take: int) -> list[dict]:
-    """The accused part, here and there. Only what moved on at least one side; the gap is the share of the larger movement that the other side didn't show."""
+    """The accused part, here and there: how long all its calls took, and how many failed. real, copy: of 100 calls, how many go otherwise than on a quiet day.
+    gap: what differs between the two, as a share of the larger of these. Nothing is held against it that chance explains, and a part that answers as ever on both sides can't be asked."""
     out = []
     for part in parts:
-        x, y = (answers({s: {"calm": v["calm"], "trouble": v["trouble"][:take]} for s, v in side.get(part, {}).items()}) for side in (real, copy))
-        for name in x.keys() & y.keys():
-            signal = name if name in FLOOR else "slowness"
-            a, b = moved(signal, x[name]), moved(signal, y[name])
-            if a and b and (a[1] or b[1]):
-                most = max(abs(a[0]), abs(b[0]))
-                out.append({"part": part, "signal": name, "real": round(a[0], 3), "copy": round(b[0], 3), "gap": round(min(1.0, abs(a[0] - b[0]) / most), 3)})
+        x, y = real.get(part, {}), copy.get(part, {})
+        if any("took" not in s or "errors" not in s for s in (x, y)):
+            continue
+        (calm_x, quiet_x), (calm_y, quiet_y), (then_x, bad_x), (then_y, bad_y) = pooled(x, "calm"), pooled(y, "calm"), pooled(x, "trouble", take), pooled(y, "trouble", take)
+        n, m = sum(then_x.values()), sum(then_y.values())
+        if min(n, m, sum(calm_x.values()), sum(calm_y.values())) < ENOUGH:
+            continue
+        chance = 1.36 * sqrt(1 / n + 1 / m)                  # two draws from the same calls differ by more than this once in twenty times (Kolmogorov and Smirnov)
+        for signal, a, b, apart in (("took", otherwise(calm_x, then_x), otherwise(calm_y, then_y), otherwise(then_x, then_y)), ("errors", abs(bad_x - quiet_x), abs(bad_y - quiet_y), abs(bad_x - bad_y))):
+            if max(a, b) > chance:
+                out.append({"part": part, "signal": signal, "real": round(a, 3), "copy": round(b, 3), "gap": round(min(1.0, apart / max(a, b)), 3) if apart > chance else 0.0})
     return sorted(out, key=lambda s: (-s["gap"], s["part"], s["signal"]))
 
 

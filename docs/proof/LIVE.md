@@ -75,6 +75,27 @@ each of the four once as the real shop, step 2's runs as the copies. **We expect
 - **Why.** Starved like that, about one call in four is slow. The rule looks at the call one in four from the top, so each minute it lands on a slow one or a quick one: 740 ms or 1.7 ms. In the fresh run 6 of 12 minutes were slow, in step 2's first copy 4 of 12, and the middle minute falls on different sides. We measured where a line falls, and not how many calls are slow.
 - **So the third rule is not fit for use**, though it fails on the safe side. The next version counts the slow calls themselves. It will be found on these runs and on step 2's, so it, too, gets a prediction on recordings that don't exist yet.
 
+### The fourth version, and its prediction
+
+*Of 100 calls to the accused part, how many would have to take another time to turn one shop into the other?* All its calls over the whole outage are put side by side, with no cut to fall on the wrong side of. Starved, the quote service is slow in 19, 20, 21 and 23 of 100 calls, four runs out of four;
+with the bad release in 100 of 100, four out of four.
+
+- **The rule.** What differs may be at most half of what changed from a quiet day, the same mark as before; the same for how many calls fail. A difference that chance alone explains counts as none. A part with fewer than 50 calls, or one that answers as ever on both sides, can't be asked.
+- **On the 22 recordings it was found on:** the same trouble differs by 0.16 at most, another trouble in the same part by 0.71 at least. The right cause each time it was suspected (144 of 144), and no cause each time it wasn't (66 of 66).
+
+**How we count, corrected.** When the true trouble isn't suspected there is no copy of it to choose, so that question doesn't change with the copy. The tables above still asked it once per copy: their 36 of 36 on the fresh recordings is 12 separate questions, and 72 and 36 on step 2's runs are 36 and 18. None of the answers changes.
+And lengths and copies are not new evidence: what counts as new is the number of recordings, four there, eleven here.
+
+**The prediction,** *written on 1 January 2027, 13:28 UTC, before any of these machines was started.* Step 2's recordings are the copies, the three lengths as before.
+
+| New recordings, each once as the real shop | We expect |
+|---|---|
+| **All six faults again**, as strong as before, with other visitors | the right cause in 54 of 54 when it is suspected (6 recordings, 3 copies, 3 lengths); no cause in 18 of 18 when it isn't (6 recordings, 3 lengths) |
+| **Five at another strength**: the quote service with 400, 700, 1000 and 2200 µs of processor a second instead of 1500, and its bad release doing a third of the needless work | no cause in 15 of 15 when the true trouble isn't among the suspects |
+| The same five, when the true trouble is suspected at its usual strength | no expectation; we want to know how far a strength may be off |
+
+**Where it will break, if it does:** the shop starved hardest. At 400 µs nearly every call may have to wait, and then it could pass for the bad release. We look for that on purpose. The rule doesn't change before the answer stands here.
+
 **What isn't real yet.** The shop, its visitors and its outages are ours; no company runs on it. The investigator reads a recording of the shop, minutes old, not the shop itself. The model is a small open one on a machine without a graphics card, and slow.
 
 ## Runs

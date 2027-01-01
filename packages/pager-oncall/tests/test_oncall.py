@@ -18,12 +18,27 @@ BAD_RELEASE = {"checkout": {"errors": .33}, "payment": {"errors": .32}}
 NOT_QUOTE = {"quote": {"p50": 300}, "shipping": {"p95": 400}, "checkout": {"p95": 500}}
 
 
+def spread(one: dict) -> dict:
+    """A minute's calls by how long they took, to go with the three cuts."""
+    out: dict[str, float] = {}
+    for share, cut in ((.5, "p50"), (.25, "p75"), (.25, "p95")):
+        out[str(one[cut])] = out.get(str(one[cut]), 0) + share * one["traffic"]
+    return out
+
+
+def recorded(run_minutes: str, run_took: str) -> dict:
+    """Recordings as the recorder writes them today: how long the calls took was asked of the first ones afterwards, and lies in a file of its own."""
+    found, took = (json.loads((Path(__file__).parents[3] / "results" / f).read_text(encoding="utf8")) for f in (run_minutes, run_took))
+    return {run: {part: {**s, **({"took": took[run][part]} if part in took[run] else {})} for part, s in parts.items()} for run, parts in found.items()}
+
+
 def minutes(bad: dict, trouble=8, until=None) -> dict:
     """Eight calm minutes, then `bad`; well again from minute `until` on."""
     out = {}
     for part, (calls, errors, ms) in CALM.items():
         well = {"traffic": calls, "errors": errors, "p95": ms, "p75": ms, "p50": ms, "memory": 5e7, "restarts": 0}
         ill = well | bad.get(part, {})
+        well["took"], ill["took"] = spread(well), spread(ill)
         out[part] = {s: {"calm": [well[s]] * 8, "trouble": [ill[s] if until is None or i < until else well[s] for i in range(trouble)]} for s in well}
     return out
 
@@ -200,7 +215,7 @@ class Comparing(unittest.TestCase):
 
     def test_the_marks_hold_on_the_runs_of_step_2(self):
         """All 18 broken runs against each other, at step 2's length and at those of a live run. Each run is once the real shop; each other run with the same fault once the copy."""
-        runs = {n: m for n, m in json.loads((Path(__file__).parents[3] / "results/step2/minutes.json").read_text(encoding="utf8")).items() if not n.startswith(("none", "quote-same"))}
+        runs = {n: m for n, m in recorded("step2/minutes.json", "step2/took.json").items() if not n.startswith(("none", "quote-same"))}
         fault, hard, got = (lambda n: n.rsplit("-", 1)[0]), {"quote-release", "quote-cpu"}, {}
         at = {"quote-release": ["quote"], "quote-cpu": ["quote"], "payment-release": ["payment"], "payment-link": ["checkout", "payment"], "recommendation-memory": ["recommendation"], "database-slow": ["astronomy-db"]}
         for calm, trouble in ((10, 12), (8, 8), (8, 7)):
@@ -210,8 +225,8 @@ class Comparing(unittest.TestCase):
             other = [c["distance"] for (a, b), c in far.items() if fault(a) != fault(b) and {fault(a), fault(b)} != hard]
             self.assertLessEqual(max(same), SAME)
             self.assertGreater(min(other), SAME)
-            self.assertLess(max(c["apart"] or 0 for (a, b), c in far.items() if fault(a) == fault(b)), 0.36)                  # the accused part itself: far from the mark on both sides
-            self.assertEqual({c["apart"] for (a, b), c in far.items() if {fault(a), fault(b)} == hard}, {1.0})
+            self.assertLess(max(c["apart"] or 0 for (a, b), c in far.items() if fault(a) == fault(b)), 0.16)                  # the accused part itself: far from the mark on both sides
+            self.assertGreater(min(c["apart"] for (a, b), c in far.items() if {fault(a), fault(b)} == hard), 0.7)
             for real, copy in far:
                 if fault(real) != fault(copy):
                     continue
@@ -227,7 +242,8 @@ class Comparing(unittest.TestCase):
         """Everybody around it suffers alike, but half the calls of one are slow and only the slowest few of the other's."""
         around = {"checkout": {"p95": 900, "p75": 800, "p50": 700}, "shipping": {"p95": 800, "p75": 700, "p50": 600}}
         few, all_ = minutes(around | {"quote": {"p95": 900}}), minutes(around | {"quote": {"p95": 900, "p75": 900, "p50": 900}})
-        self.assertIsNone(compare(few, few, accused=["quote"])["apart"])                    # its typical call is as quick as ever in both: nothing to hold against it
+        self.assertEqual(compare(few, few, accused=["quote"])["apart"], 0)
+        self.assertIsNone(compare(few | {"quote": minutes({})["quote"]}, few | {"quote": minutes({})["quote"]}, accused=["quote"])["apart"])       # as quick as ever in both: it can't be asked
         self.assertEqual(compare(all_, all_, accused=["quote"])["apart"], 0)
         found = compare(few, all_, accused=["quote"])
         self.assertGreater(found["apart"], OWN)

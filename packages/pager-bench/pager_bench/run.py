@@ -182,6 +182,27 @@ QUERIES = {
     "restarts": ("k8s_pod_name", "sum by (k8s_pod_name) (k8s_container_restarts)"),
 }
 
+TOOK = f"sum by (service_name, le) (increase(traces_span_metrics_duration_milliseconds_bucket{{{SERVED}}}[1m]))"
+
+
+def took(start: float, end: float) -> dict:
+    """{service: {moment: {edge: calls of that minute that took up to so many ms, and longer than the edge before}}}. Edges without a call are left out."""
+    q = urllib.parse.urlencode({"query": TOOK, "start": round(start), "end": round(end), "step": 60})
+    upto: dict = {}
+    for s in json.loads(get(f"{PROM}/api/v1/query_range?{q}"))["data"]["result"]:
+        for t, v in s["values"]:
+            upto.setdefault(s["metric"].get("service_name", "?"), {}).setdefault(int(t), {})[s["metric"]["le"]] = float(v)
+    out: dict = {}
+    for service, moments in upto.items():
+        for t, edges in moments.items():
+            below, here = 0.0, {}
+            for le in sorted(edges, key=float):
+                if (n := round(edges[le] - below, 2)) > 0:
+                    here[le] = n
+                below = edges[le]
+            out.setdefault(service, {})[t] = here
+    return out
+
 
 def minutes(fault_at: int, calm: int, trouble: int, blanks: int = BLANK) -> dict:
     """service -> signal -> {calm: [...], trouble: [...]}, one value a minute, read at the end of each minute.
@@ -195,6 +216,7 @@ def minutes(fault_at: int, calm: int, trouble: int, blanks: int = BLANK) -> dict
     if len(blank) > blanks:
         raise RuntimeError(f"{len(blank)} of {len(ticks)} minutes have no measurements: the clock or the recording is off")
     out: dict = {}
+    times = took(start + 60, end)
 
     def put(service, signal, values):
         out.setdefault(service, {})[signal] = {"calm": values[:calm], "trouble": values[calm:]}
@@ -206,6 +228,7 @@ def minutes(fault_at: int, calm: int, trouble: int, blanks: int = BLANK) -> dict
         put(service, "errors", [b / c if c and c >= 1 else None for b, c in zip(bad, seen, strict=True)])
         for cut in ("p95", "p75", "p50"):
             put(service, cut, [raw[cut].get(service, {}).get(t) if c and c >= 1 else None for t, c in zip(ticks, seen, strict=True)])
+        put(service, "took", [None if t in blank else times.get(service, {}).get(t, {}) for t in ticks])
     for signal, how in (("memory", max), ("cpu", sum), ("restarts", sum)):
         parts: dict = {}
         for name, values in raw[signal].items():
