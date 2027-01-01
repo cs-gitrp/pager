@@ -117,6 +117,30 @@ And lengths and copies are not new evidence: what counts as new is the number of
 - **A stricter mark would hide it, not cure it.** Starved a little harder still, every call would be slow in both. How calls go says that a part is slow, not why. What tells them apart is what the part *waits* for, and nothing recorded that. Kubernetes does, for processor, memory and disk. From 14:16 UTC on the shop records it.
 - **Another strength is mostly not recognised,** which is the safe side: a copy must be broken about as hard as the shop. For a change that really happened that is given: the copy gets the very same change.
 
+### The fifth version, and its prediction
+
+*What does the accused part stand waiting for?* The kernel counts for how much of the time a part is ready to work and can't, because it has to wait for the processor, for memory or for the disk. Since 14:16 UTC on 1 January the shop records it. In ten trials, one after the other on two machines
+([run 53150407673](https://github.com/cs-gitrp/pager/actions/runs/53150407673)):
+
+| | The quote service waits for the processor |
+|---|---|
+| Starved, with 2200, 1500 and 1000 µs a second | 90 to 94, 93 to 96 and 71 to 97 % of the time |
+| Its bad release, with a third of the needless work and with all of it | 0 % |
+| The four other faults, and none | no part waits more than 2 %, and nothing ever waits for memory or the disk |
+
+- **The rule.** As before, and now also: what the accused part waits for may differ by at most half of the larger, the same mark as for its calls. Less than 5 % of the time is nothing. If one of the two recordings doesn't have it, it isn't asked.
+- **What it can't tell.** Why there was no processor to have: a limit that is too low and a greedy neighbour may look alike. That belongs to the map of look-alikes, step 23.
+
+**The prediction,** *written on 1 January 2027, 14:50 UTC, before any of these machines was started; the program that judges it stands beside it.* Twenty new recordings. Older ones don't have the new measure, so the copies are the new ones themselves.
+
+| New recordings, each once as the real shop, all three lengths | We expect |
+|---|---|
+| **All six faults twice**, as strong as before, with other visitors | the right cause in 36 of 36 when it is suspected (12 recordings, the one other copy, 3 lengths); no cause in 36 of 36 when it isn't |
+| **Eight at another strength**: the quote service with 1000, 1200 and 2200 µs; its bad release doing a third and twice of the needless work; suggestions with 100 MB instead of 110; the product database half as slow and twice as slow | no cause in 24 of 24 when the true trouble isn't among the suspects |
+| The same eight, suspected at their usual strength | the right cause or none in 48 of 48, **never a wrong one**. How often it is right we don't know |
+
+**Where it will break, if it does:** not in the quote service any more. Rather where the accused part can't be asked at all: nobody measures the calls to the database, and suggestions that run out of memory answer as ever in between. There the distance alone decides. The rule doesn't change before the answer stands here.
+
 ## Was the copy like the shop before it was broken? From run 3 on
 
 The copy that is left alone shows that nothing happens by itself. It doesn't show that the copies were the same shop to begin with, and nothing checked that. Now each copy's calm minutes are laid beside the real shop's, before its trouble counts ([the rule](../../packages/pager-oncall/pager_oncall/alike.py)):

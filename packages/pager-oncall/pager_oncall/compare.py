@@ -1,4 +1,4 @@
-"""Is it the same failure? The real shop beside a copy that was broken on purpose (TRD 9.0, plan step 9, fourth version).
+"""Is it the same failure? The real shop beside a copy that was broken on purpose (TRD 9.0, plan step 9, fifth version).
 
 Two failures are as far apart as their signs are, on average, plus what step 2 adds when services broke in another order. A sign that left its normal on one side only used to count
 as entirely different. But with 60 calls a minute a loss of a third lies right on the line between "moved" and "noise", and may fall on either side of it. So now its gap is the part
@@ -12,11 +12,14 @@ Two troubles in one service can come as near as 0.03 to each other, because ever
 from the third live run on): does it answer its callers the same way? All its calls are put side by side: how long they took, and how many failed.
   own        what differs is at most half of what changed. On the first 22 broken recordings the same trouble never goes beyond 0.16, another trouble in the same part is at 0.71 or more
 The third version asked for the slowest in twenty, in four and in two instead. It failed its first prediction: where one call in four is slow, that cut falls on either side by luck.
-A part that nobody calls, or that answers as always, can't be asked this. Then other troubles in it aren't ruled out, and the question says so.
+The fourth version stopped there, and called a starved service a bad release once in nine: starved hard enough, half its calls are slow too. How calls go says that a part is slow, not why.
+  waits      so the fifth also asks what the part stands waiting for: the processor, memory, the disk, as a share of the time (the kernel counts it). The same mark of a half. In ten trials a starved
+             service waits 0.71 to 0.97 of the time, and during a trouble nothing else waits more than 0.02. Less than 0.05 is nothing
+A part that nobody calls, or that answers as always, and that waits for nothing, can't be asked this. Then other troubles in it aren't ruled out, and the question says so.
 """
 from __future__ import annotations
 from math import sqrt
-from statistics import median
+from statistics import fmean, median
 
 from pager_proof.pattern import _scale, cell_gap, pattern, swapped
 from pager_proof.repeat import shop_only
@@ -25,6 +28,7 @@ from .words import PARTS
 
 SAME, CLOSE, LEAD, OWN = 0.36, 0.45, 0.20, 0.5
 LEAST = 6          # minutes of trouble both must have
+WAITS, STIR = ("waits_cpu", "waits_memory", "waits_io"), 0.05      # what a part can stand waiting for, as a share of the time; less than three seconds a minute is nothing
 ENOUGH = 50        # calls to the accused part, before and during, on both sides. With fewer it can't be asked
 
 
@@ -63,9 +67,15 @@ def otherwise(a: dict, b: dict) -> float:
     return far
 
 
+def waiting(signals: dict, what: str, take: int) -> tuple[float, int] | None:
+    """(how much more of the time the part stood waiting for it than on a quiet day, the minutes that were read). None: not recorded."""
+    calm, then = ([v for v in signals.get(what, {}).get(which, [])[:cut] if v is not None] for which, cut in (("calm", None), ("trouble", take)))
+    return (fmean(then) - fmean(calm), len(then)) if len(calm) >= 3 and len(then) >= 3 else None
+
+
 def own(real: dict, copy: dict, parts: list[str], take: int) -> list[dict]:
-    """The accused part, here and there: how long all its calls took, and how many failed. real, copy: of 100 calls, how many go otherwise than on a quiet day.
-    gap: what differs between the two, as a share of the larger of these. Nothing is held against it that chance explains, and a part that answers as ever on both sides can't be asked."""
+    """The accused part, here and there: how long all its calls took, how many failed, and what it stood waiting for. real, copy: the share of its calls, or of the time, that goes otherwise
+    than on a quiet day. gap: what differs between the two, as a share of the larger of these. Nothing is held against it that chance explains, and a part that is as ever on both sides can't be asked."""
     out = []
     for part in parts:
         x, y = real.get(part, {}), copy.get(part, {})
@@ -79,6 +89,11 @@ def own(real: dict, copy: dict, parts: list[str], take: int) -> list[dict]:
         for signal, a, b, apart in (("took", otherwise(calm_x, then_x), otherwise(calm_y, then_y), otherwise(then_x, then_y)), ("errors", abs(bad_x - quiet_x), abs(bad_y - quiet_y), abs(bad_x - bad_y))):
             if max(a, b) > chance:
                 out.append({"part": part, "signal": signal, "real": round(a, 3), "copy": round(b, 3), "gap": round(min(1.0, apart / max(a, b)), 3) if apart > chance else 0.0})
+    for part in parts:
+        for what in WAITS:
+            here, there = (waiting(m.get(part, {}), what, take) for m in (real, copy))
+            if here and there and max(a := here[0], b := there[0]) > STIR:
+                out.append({"part": part, "signal": what, "real": round(a, 3), "copy": round(b, 3), "gap": round(min(1.0, abs(a - b) / max(a, b)), 3) if abs(a - b) > STIR else 0.0})
     return sorted(out, key=lambda s: (-s["gap"], s["part"], s["signal"]))
 
 

@@ -266,6 +266,23 @@ class Comparing(unittest.TestCase):
         self.assertEqual((verdicts({"a": [alike]})["cause"], verdicts({"a": [alike]})["why"], verdicts({"a": [alike]})["each"]), (None, "part", {"a": "part"}))
         self.assertEqual(verdicts({"a": [alike], "b": [alike | {"apart": None, "distance": .2}]})["cause"], "b")      # and it doesn't stand in the way of the right one
 
+    def test_as_slow_but_for_another_reason_is_not_the_cause(self):
+        """Just as slow, call for call. But one stands waiting for the processor, and the other only takes its time."""
+        slow = {"checkout": {"p95": 900, "p75": 800, "p50": 700}, "quote": {"p95": 900, "p75": 900, "p50": 900}}
+        shop = minutes(slow)
+        def stood(share):
+            return shop | {"quote": shop["quote"] | {"waits_cpu": {"calm": [.001] * 8, "trouble": share}}}
+        starved, lazy = stood([.25] * 8), stood([.002] * 8)
+        self.assertEqual(compare(starved, stood([.21] * 8), accused=["quote"])["apart"], 0)                    # four in a hundred is less than it takes to tell
+        self.assertEqual(compare(lazy, lazy, accused=["quote"])["apart"], 0)
+        for a, b in ((starved, lazy), (lazy, starved)):
+            got = compare(a, b, accused=["quote"])
+            self.assertEqual((got["own"][0]["signal"], got["distance"]), ("waits_cpu", 0))                     # everybody else sees no difference at all
+            self.assertGreater(got["apart"], .9)
+            self.assertEqual(verdicts({"s": [got]})["cause"], None)
+        self.assertEqual(compare(starved, minutes(slow), accused=["quote"])["apart"], 0)                       # a recording from before it was measured: not asked
+        self.assertEqual(compare(starved, stood([None] * 6 + [.25] * 2), accused=["quote"])["apart"], 0)       # two minutes are too few
+
 
 class Alike(unittest.TestCase):
     """Was the copy like the shop before it was broken?"""
