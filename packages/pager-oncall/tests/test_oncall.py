@@ -448,7 +448,7 @@ class Telling(unittest.TestCase):
         got = [changes.changes(shop("payment"), {"items": [box(1), box(2, **c)]}, 0)[0] for c in (
             {"env": env(**{"DB_PASSWORD": keys[0]})}, {"env": env(GREETING="correct horse")}, {"args": ["--token=" + keys[2]]}, {"env": env(DB="postgres://shop:q8Zr5tPw@db:5432/shop")}, {"env": env(RETRIES="3", QUOTE_ADDR="quote:8090")})]
         self.assertEqual([c.get("kept") for c in got], [["DB_PASSWORD"], ["GREETING"], ["args"], ["DB"], None])
-        notes = ["Loki: login failed for postgres://shop:q8Zr5tPw@db:5432", f"Authorization: Bearer {keys[4]}", f"using {keys[3]}", {"password": "correct horse"}, "password=hunter2-Zx81 refused"]
+        notes = ["Loki: login failed for postgres://shop:q8Zr5tPw@db:5432", f"Authorization: Bearer {keys[4]}", f"using {keys[3]}", {"password": "correct horse"}, f"password={keys[0]} refused"]
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             there = Path(d) / "there.git"
             subprocess.run(["git", "init", "-q", "--bare", str(there)], check=True)
