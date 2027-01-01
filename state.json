@@ -1,1 +1,1 @@
-{"phase":"fixing","started":1798807397,"done":{"s1+restart-all":1798809102},"since":1798809102,"order":"s1:restart-all","at":1798808842,"sent":1798809103,"fix_at":1798809102,"fix":"Restart the whole shop"}
+{"phase":"fixed","started":1798807397,"done":{"s1+restart-all":1798809102},"since":1798809112,"order":"s1:restart-all","at":1798808842,"sent":1798809112,"fix_at":1798809102,"fix":"Restart the whole shop","took":10.2}
