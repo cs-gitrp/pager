@@ -1,0 +1,54 @@
+{
+ "53128196302": {
+  "minutes after it broke": {
+   "the shop breaks": 0.0,
+   "the alert": 2.0,
+   "the first copy is ready": 17.9
+  },
+  "the investigator answers": 42.2,
+  "stage": {
+   "the shop breaks to the alert": 2.0,
+   "the alert to the first copy is ready": 15.9
+  },
+  "how it ended": "handed over",
+  "pager": "stopped",
+  "machine minutes": {
+   "production": 75,
+   "detective": 65,
+   "wake": 24,
+   "copy": 538,
+   "pager": 49,
+   "keep": 0,
+   "all": 751
+  }
+ },
+ "53137263887": {
+  "minutes after it broke": {
+   "the shop breaks": 0.0,
+   "the alert": 2.0,
+   "the first copy is ready": 18.6,
+   "the cause is proven": 27.4,
+   "the last fix is tried": 41.5,
+   "the question": 64.5
+  },
+  "the investigator answers": 55.8,
+  "stage": {
+   "the shop breaks to the alert": 2.0,
+   "the alert to the first copy is ready": 16.6,
+   "the first copy is ready to the cause is proven": 8.8,
+   "the cause is proven to the last fix is tried": 14.2,
+   "the last fix is tried to the question": 22.9
+  },
+  "how it ended": "nobody answered",
+  "pager": "asking",
+  "machine minutes": {
+   "detective": 77,
+   "production": 176,
+   "wake": 23,
+   "pager": 62,
+   "copy": 686,
+   "keep": 0,
+   "all": 1025
+  }
+ }
+}

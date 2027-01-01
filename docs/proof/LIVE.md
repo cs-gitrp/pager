@@ -196,5 +196,15 @@ It misses a shop with two in ten missing, and it was written after live runs 1 a
 - **The investigator was wrong,** and sure of itself. It named the database three times and quoted a log line it had never seen ([F-0015](../product/FINDINGS.md)). The copy broken its way looked nothing like the shop.
 - **It took 62 minutes, far too long.** The cause was proven after 25. For the other 37 Pager waited for the investigator, on a machine without a graphics card. From run 3 on it doesn't wait any more once a change that really happened is proven.
 - **Simply undoing the last change would have helped here as well.** This run shows that the whole way works, not that Pager beats a simple rule. That needs outages where the last change is innocent.
-- **What it cost:** about 850 minutes of free machines, for one question.
-- **Checked afterwards:** a fresh agent read the engine, looking for ways to make it do harm, and found ten. None of them showed in this run. The worst: a run pressed again would have obeyed the old Yes in a new shop; two minutes of trouble could pass as evidence; a fix that got stuck was not taken out again. All ten are closed for run 3, each with a test that fails without the change, except the raw recording of the demo shop, which anybody can still download ([SECURITY.md](../../SECURITY.md)).
+- **Where the 64 minutes went,** counted from the second the shop broke ([stages.json](../../results/live/stages.json), made by [stages.py](stages.py) from the run's own diary):
+
+  | Stage | Minutes | |
+  |---|---|---|
+  | The shop breaks, until the alert | 2.0 | |
+  | Until the first healthy copy is ready | 16.6 | the next thing to shorten: copies that stand ready beforehand |
+  | Until the cause is proven on a copy | 8.8 | eight minutes of it are the trouble itself, which has to show |
+  | Until the last of six fixes is tried | 14.2 | several at once already |
+  | Until the question | 22.9 | waiting for the investigator. Gone from run 3 on |
+
+- **What it cost:** about 850 minutes on 13 free machines, beside the one that plays the shop.
+- **Checked afterwards:** a fresh agent read the engine, looking for ways to make it do harm, and found ten. None did harm in this run, and they are closed for run 3, but for one ([F-0016](../product/FINDINGS.md)).
