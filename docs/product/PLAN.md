@@ -25,18 +25,23 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 
 ## 1. One incident, proven (the first thing to play with)
 
-- [ ] **7. One honest incident:** a release with a real bug, plain names, two innocent changes beside it.
+- [x] **7. One honest incident:** a release with a real bug, plain names, two innocent changes beside it.
+  **Done 1 Jan 2027** ([run 2](../proof/LIVE.md#2-another-bad-release-of-card-payments-1-january-2027-proven-and-asked)): a bad release of card payments, a harmless one of shipping prices and a new memory limit beside it, sealed before the start.
 - [ ] **8. From suspicion to experiment,** first version: put a change back, block or slow a link, lower a limit. *Proof:* each one bites on a healthy copy.
-- [ ] **9. Comparing two failures,** first version, with a healthy copy beside it. *Proof:* on step 2's runs it says "same" and "different" correctly.
-- [ ] **10. The whole night in small.** An alert wakes Pager; HolmesGPT names suspects, Pager tries them. *Proof:* one wrong suspect refuted, the right one proven, **no hand in between from alert to verdict**, real clock shown.
-- [ ] **11. Six fixes on that incident,** one useless, one harmful. *Proof:* what each did is saved, and the run now ends by itself with one message: what broke, the proven cause, the fix that worked, *may I?*
+  **Nearly, 1 Jan 2027:** five kinds of experiment from a fixed list. A change, a blocked line, a slow store and a limit that is too low each bit. A slow line between two services, and a part that is down, are built and not tried yet.
+- [x] **9. Comparing two failures,** first version, with a healthy copy beside it. *Proof:* on step 2's runs it says "same" and "different" correctly.
+  **Done 1 Jan 2027, and still being sharpened:** every version, its prediction and what came out stand in [LIVE](../proof/LIVE.md#the-marks).
+- [x] **10. The whole night in small.** An alert wakes Pager; HolmesGPT names suspects, Pager tries them. *Proof:* one wrong suspect refuted, the right one proven, **no hand in between from alert to verdict**, real clock shown.
+  **Done 1 Jan 2027** ([run 2](../proof/LIVE.md#2-another-bad-release-of-card-payments-1-january-2027-proven-and-asked)): from the alert to the question without a hand, 62 minutes; the release proven on a copy, three other suspects refuted, one of them the investigator's.
+- [x] **11. Six fixes on that incident,** one useless, one harmful. *Proof:* what each did is saved, and the run now ends by itself with one message: what broke, the proven cause, the fix that worked, *may I?*
+  **Done 1 Jan 2027** ([run 2](../proof/LIVE.md#2-another-bad-release-of-card-payments-1-january-2027-proven-and-asked)): seven answers tried on copies: undoing the release healed it, restarting card payments made it worse, five changed nothing. One question at the end.
 - [ ] **12. Play it** (D2, D3, D4). The opening and the incident screen in the chosen look, on this real recording. *Accuse* works for every suspect because each was really run. **Chandan plays. Don't go wide before they like it.**
 
 ## 2. The bench
 
 - [ ] **13. A shop that gives nothing away:** plain flag names and messages, patched and built in Actions, credited. And its renamed twin.
 - [ ] **14. Breaking things unseen** (B1, ADR 0011). *Proof:* from the agent's rights and data there is no trace of how it was done.
-- [ ] **15. The 30 open kinds of fault** (B3, B9, B10): about 18 changes, 12 troubles from outside. *Proof:* each bites, its undo restores.
+- [ ] **15. The 30 open kinds of fault** (B3, B9, B10): about 18 changes, 12 troubles from outside. *Proof:* each bites, its undo restores. Candidates for Kafka, Valkey and PostgreSQL: [KINDS](KINDS.md).
 - [ ] **16. Recording in bulk.** 20 machines at once. Labels go into a separate locked file, never into the recording. Drop every trace that ended after "now" ([PLAYBACK](../proof/PLAYBACK.md#results)).
 - [ ] **17. The cheater,** the plain rules and the known methods (M7, B4). *Proof:* the cheater does no better than guessing. Then simulate the open chances in EVALS §5 and **freeze the pass marks.**
 - [ ] **18. The sealed 30,** by a fresh session (EVALS §2). *Proof:* fingerprint committed, key put away, each kind bites, and each has its true experiment and three wrong suspects, according to a yes/no report only.
@@ -63,7 +68,7 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 
 The proof and the tested fix are what make it safe to let Pager work alone. From here on it is a product: nobody starts it, nobody watches it, and it stops at one question.
 
-- [ ] **30. Alerts wake it** (I1), a storm of them becomes one incident (I2). **31. It survives a crash** halfway (Temporal). *Proof:* workers killed at every stage, no action runs twice.
+- [ ] **30. Alerts wake it** (I1), a storm of them becomes one incident (I2). **31. It survives a crash** halfway (Temporal). *Proof:* workers killed at every stage, no action takes effect twice. A bar is proposed in [KINDS](KINDS.md#part-2-proposed-bars-written-before-the-work).
 - [ ] **32. It comes to you** (I3, I4, I5): Slack first, then PagerDuty and n8n. One message: what broke, what caused it and how that was proven, the fix that worked on the copy, one button. **33. Timeline and write-up** (D6, P1).
 - [ ] *Proof of the whole:* **ten open incidents in one unattended night.** In the morning each is either solved up to the question, or says plainly where it stopped and why. *Page:* **Incidents.**
 
@@ -91,7 +96,7 @@ The proof and the tested fix are what make it safe to let Pager work alone. From
 
 ## 10. Open to everything else
 
-- [ ] **52.** MCP, A2A, AG-UI, API and command line (X1-X4, I6). **53.** Shadow mode, lessons as pull requests (O4, K3). **54.** Pager watches itself, cost per incident, AI faults (O1, O2, V9). **55.** Storms and fifty at once (O3).
+- [ ] **52.** MCP, A2A, AG-UI, API and command line (X1-X4, I6). **53.** Shadow mode, lessons as pull requests (O4, K3). **54.** Pager watches itself, cost per incident, AI faults (O1, O2, V9). **55.** Storms and fifty at once (O3). A bar is proposed there too.
 - [ ] *Page:* the machinery (D7).
 
 ## 11. Finish

@@ -177,3 +177,24 @@ It misses a shop with two in ten missing, and it was written after live runs 1 a
 - **The innocent ones were cleared.** The release of shipping prices and the new memory limit of order emails did nothing to their copies, and the copy left alone stayed calm.
 - **HolmesGPT with gpt-oss-20b** answered after six questions: a query without an index, errors from database timeouts, and a recent rollout that brought a slow query. None of the three names a part and a trouble that can be tried on a copy, and none is the cause.
 - **A bug of ours cost about 20 minutes.** An order given when nothing else had changed was never sent, so the second copy sat waiting. Mended in `7c23766`, with a test.
+
+### 2. Another bad release of card payments, 1 January 2027: proven, and asked
+
+[Run 53137263887](https://github.com/cs-gitrp/pager/actions/runs/53137263887), at `4cf7def`, with the second rule.
+
+| | |
+|---|---|
+| 12:38:31 UTC | The outage arrives, among two harmless changes: a release of shipping prices and a new memory limit for order emails |
+| 12:40:31 | The alert wakes Pager: up to 30 % of checkouts fail |
+| 13:05:53 | One copy with the release of card payments fails like the shop: 0.088 apart, 5 of 5 signs the same. Pager starts trying fixes there |
+| 13:06:27 | The two harmless changes do nothing to their copies |
+| 13:34:15 | HolmesGPT with gpt-oss-20b answers, after 52 minutes |
+| 13:42:58 | Its idea, a slow database, has been tried too: 0 of 10 signs the same. **Pager asks for one thing: may I undo release 3.2.2 of card payments?** |
+| 15:13:03 | Nobody has answered for 90 minutes. The question runs out. The shop is as broken as before, and untouched |
+
+- **Right, and for the right reason.** The sealed envelope, opened at the end, says so too, and its checksum is the one shown at the start. (This outage was chosen by hand, so it was no surprise to us. Pager wasn't told.) Of seven answers tried on copies, only undoing the release healed it. Restarting card payments made it worse: 48 of 100 checkouts failed for a while, instead of 30.
+- **The investigator was wrong,** and sure of itself. It named the database three times and quoted a log line it had never seen ([F-0015](../product/FINDINGS.md)). The copy broken its way looked nothing like the shop.
+- **It took 62 minutes, far too long.** The cause was proven after 25. For the other 37 Pager waited for the investigator, on a machine without a graphics card. From run 3 on it doesn't wait any more once a change that really happened is proven.
+- **Simply undoing the last change would have helped here as well.** This run shows that the whole way works, not that Pager beats a simple rule. That needs outages where the last change is innocent.
+- **What it cost:** about 850 minutes of free machines, for one question.
+- **Checked afterwards:** a fresh agent read the engine, looking for ways to make it do harm, and found ten. None of them showed in this run. The worst: a run pressed again would have obeyed the old Yes in a new shop; two minutes of trouble could pass as evidence; a fix that got stuck was not taken out again. All ten are closed for run 3, each with a test that fails without the change, except the raw recording of the demo shop, which anybody can still download ([SECURITY.md](../../SECURITY.md)).
