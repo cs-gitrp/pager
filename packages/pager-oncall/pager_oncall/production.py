@@ -63,7 +63,7 @@ class Shop:
                     self.extra["window"] = self.window(at, now)
             except Exception as e:                               # noqa: BLE001
                 print("no numbers:", str(e)[-300:], flush=True)
-        return {"state": self.state, **self.extra}
+        return {"state": {**self.state, "sent": round(time.time())}, **self.extra}      # sent: so that the page can tell a shop that is quiet from one that is gone
 
     def window(self, at: int, now: int, most=14) -> dict:
         trouble = min(most, (now - 20 - at) // 60)
