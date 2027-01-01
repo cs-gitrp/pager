@@ -1,0 +1,25 @@
+{
+ "score": 0.958,
+ "names only": 0.905,
+ "range": [
+  0.881,
+  1.0
+ ],
+ "names only, range": [
+  0.727,
+  1.0
+ ],
+ "ours minus names only, range": [
+  -0.01,
+  0.205
+ ],
+ "draws under 0.90": 0.052,
+ "without one fault": {
+  "database-slow": 0.944,
+  "payment-link": 0.945,
+  "payment-release": 0.956,
+  "quote-cpu": 0.993,
+  "quote-release": 0.99,
+  "recommendation-memory": 0.938
+ }
+}

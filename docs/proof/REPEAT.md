@@ -105,6 +105,8 @@ All of this was changed on 31 Dec 2026, after the first draft and trials and bef
 
 **What the numbers also show, found afterwards and not part of the test:**
 
+- **How far 0.958 could lie off** (added 1 Jan 2027, [how](range.py), [numbers](../../results/step2/range.json)): **0.88 to 1.00.** The 2,430 comparisons come from 18 runs of 6 faults and lean on each other, so whole faults were drawn again, 10,000 times; 5 draws in 100 fall under the mark. With any one fault left out it is 0.938 at worst.
+  Our lead over the lazy measure is somewhere between nothing and 0.20. Six faults are few; the exam's answer will rest on more.
 - **Our order of events is nearly empty.** 144 of 172 signs begin in the very first minute, so *which part went first* hardly counted. What was compared is what moved, which way, and how much. The recordings also hold 15-second readings; a finer clock comes with the next pattern.
 - **A failure with few signs is fragile.** The bad payment release moves only two things. In copy 2 two weaker ones crossed the line as well (fewer order emails, fewer fraud checks), and that alone made it look half different from its twins.
 - **One fault, two courses.** Under the slow database, the database restarted by itself in two copies of three. With too little memory for suggestions, the slowest pages took up to 56 seconds in the first three minutes of one copy; in the other two they stayed as quick as before.
