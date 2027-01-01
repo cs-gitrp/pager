@@ -5,6 +5,17 @@ metadata: { name: backends }
 data:
   prometheus.yml: |
     global: { scrape_interval: 15s }
+    scrape_configs:
+      # How long each part waits for processor, memory or disk, as Kubernetes itself reports it: the kernel's own pressure counters. A part held back waits; a badly written one doesn't.
+      - job_name: kubelet
+        scheme: https
+        metrics_path: /metrics/cadvisor
+        kubernetes_sd_configs: [{ role: node }]
+        authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+        tls_config: { insecure_skip_verify: true }
+        metric_relabel_configs:
+          - { source_labels: [__name__, container], regex: "container_pressure_(cpu|memory|io)_waiting_seconds_total;.+", action: keep }
+          - { regex: "image|name", action: labeldrop }
     storage: { tsdb: { out_of_order_time_window: 30m } }
     otlp:
       keep_identifying_resource_attributes: true
@@ -35,6 +46,23 @@ data:
       trace: { backend: local, local: { path: /data/tempo/blocks }, wal: { path: /data/tempo/wal } }
     usage_report: { reporting_enabled: false }
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: prometheus }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: prometheus }
+rules:
+  - { apiGroups: [""], resources: [nodes], verbs: [get, list, watch] }
+  - { apiGroups: [""], resources: [nodes/metrics], verbs: [get] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: prometheus }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: prometheus }
+subjects: [{ kind: ServiceAccount, name: prometheus, namespace: default }]
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata: { name: prometheus, labels: { app: prometheus } }
@@ -43,6 +71,7 @@ spec:
   template:
     metadata: { labels: { app: prometheus } }
     spec:
+      serviceAccountName: prometheus
       securityContext: { runAsUser: 0, runAsNonRoot: false }
       containers:
         - name: prometheus

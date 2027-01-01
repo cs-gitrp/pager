@@ -16,7 +16,7 @@ def raw(bench, start: float, end: float) -> dict:
     out: dict = {}
     for name, (by, query) in bench.QUERIES.items():
         for who, values in bench.series(query, start, end, STEP, by).items():
-            part = bench.owner(who) if by == "k8s_pod_name" else who
+            part = bench.owner(who) if by in ("k8s_pod_name", "pod") else who
             if part not in PARTS:
                 continue
             into = out.setdefault(name, {}).setdefault(part, {})

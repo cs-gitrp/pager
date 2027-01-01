@@ -180,6 +180,8 @@ QUERIES = {
     "memory": ("k8s_pod_name", "sum by (k8s_pod_name) (k8s_pod_memory_working_set_bytes)"),
     "cpu": ("k8s_pod_name", "sum by (k8s_pod_name) (k8s_pod_cpu_usage)"),
     "restarts": ("k8s_pod_name", "sum by (k8s_pod_name) (k8s_container_restarts)"),
+    # The share of a minute in which something in the part stood waiting for its turn.
+    **{f"waits_{what}": ("pod", f"sum by (pod) (rate(container_pressure_{what}_waiting_seconds_total[1m]))") for what in ("cpu", "memory", "io")},
 }
 
 TOOK = f"sum by (service_name, le) (increase(traces_span_metrics_duration_milliseconds_bucket{{{SERVED}}}[1m]))"
@@ -229,7 +231,7 @@ def minutes(fault_at: int, calm: int, trouble: int, blanks: int = BLANK) -> dict
         for cut in ("p95", "p75", "p50"):
             put(service, cut, [raw[cut].get(service, {}).get(t) if c and c >= 1 else None for t, c in zip(ticks, seen, strict=True)])
         put(service, "took", [None if t in blank else times.get(service, {}).get(t, {}) for t in ticks])
-    for signal, how in (("memory", max), ("cpu", sum), ("restarts", sum)):
+    for signal, how in (("memory", max), ("cpu", sum), ("restarts", sum), ("waits_cpu", max), ("waits_memory", max), ("waits_io", max)):
         parts: dict = {}
         for name, values in raw[signal].items():
             parts.setdefault(owner(name), []).append(values)
@@ -385,11 +387,11 @@ def trial(out: Path, steps: list):
         say(f"--- {step}")
         for service, signals in sorted(now.items()):
             row = []
-            for signal in ("errors", "p95", "p50", "traffic", "memory", "cpu", "restarts"):
+            for signal in ("errors", "p95", "p50", "traffic", "memory", "cpu", "waits_cpu", "waits_io", "restarts"):
                 part = signals.get(signal)
                 if part:
                     f = {"memory": lambda x: f"{x / 1048576:.0f}M"}.get(signal, lambda x: f"{x:.2f}" if x < 10 else f"{x:.0f}")
-                    row.append(signal[:4] + " " + "/".join("-" if x is None else f(x) for x in part["calm"][-1:] + part["trouble"]))
+                    row.append(signal.replace("waits_", "waits ") + " " + "/".join("-" if x is None else f(x) for x in part["calm"][-1:] + part["trouble"]))
             print(f"    {service:22}", " | ".join(row), flush=True)
         heal()
         sh("kubectl rollout status deploy/payment deploy/quote deploy/recommendation --timeout=120s", check=False)
