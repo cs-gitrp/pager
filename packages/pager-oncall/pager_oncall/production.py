@@ -115,7 +115,7 @@ class Shop:
         (self.out / "manifest.json").write_text(json.dumps({"shop": bench.SHOP, "chart": bench.CHART, "start": start, "end": end, "kubernetes": kube}))
         (self.out / "alert.txt").write_text(self.state["alert"]["text"], encoding="utf8")
         (self.out / "changes.json").write_text(json.dumps([{"part": c["part"], "words": c["words"]} for c in found]), encoding="utf8")
-        self.mark("recorded", changes=found, usual=self.usual(start, at), recorded=end)
+        self.mark("recorded", versions=changes.versions(bench.sh), changes=found, usual=self.usual(start, at), recorded=end)
 
     def usual(self, start: int, at: int) -> dict:
         """What each part normally uses, and its typical call before and since: to fit how hard an experiment breaks a copy."""

@@ -14,6 +14,7 @@ from typing import Any
 from pager_proof.fixed import outcome
 
 from . import experiments, remedies
+from .alike import unlike
 from .compare import LEAST, compare, length, verdicts
 from .words import name
 
@@ -63,6 +64,7 @@ class Case:
         self.plan: dict[str, Any] | None = None
         self.unopened: list[str] = []
         self.usual: dict = {}
+        self.unlike: dict[str, list] = {}                        # copies that weren't like the shop to begin with
 
     # ---- small things
 
@@ -111,11 +113,15 @@ class Case:
         for c, files in copies.items():
             state = files.get("state", {})
             late = state.get("phase") in ("opening", "warming") and now - state.get("started", now) > SLOW
-            if c not in self.lost and (late or state.get("phase") == "lost" or (self.busy(c, files) and now - state.get("sent", now) > SILENT)):
+            quiet = late or state.get("phase") == "lost" or (self.busy(c, files) and now - state.get("sent", now) > SILENT)
+            if c not in self.lost and not quiet and length(real) >= LEAST and (first := next((v for k, v in files.items() if k.startswith("result-")), None)):
+                if other := unlike(real, first["minutes"], shop.get("versions"), state.get("versions"), [x["part"] for x in shop.get("changes", [])]):
+                    self.unlike[c] = other
+            if c not in self.lost and (quiet or c in self.unlike):
                 self.lost.add(c)
-                self.note("copy lost", copy=c)
+                self.note("copy unlike" if c in self.unlike else "copy lost", copy=c)
                 for s in self.suspects:
-                    s["copies"] = [x for x in s.get("copies", []) if x != c or self.result(copies, c, f"{s['id']}-")]
+                    s["copies"] = [x for x in s.get("copies", []) if x != c or (c not in self.unlike and self.result(copies, c, f"{s['id']}-"))]
                 for f in self.fixes:
                     if f.get("copy") == c and f["result"] is None:
                         f["copy"] = None
@@ -229,6 +235,8 @@ class Case:
         if not self.cause and self.v["why"] == "part" and self.others():
             self.phase = "breaking"
             return False
+        if not self.cause and self.unlike and not self.found:
+            return self.stop("no copy was like the shop to begin with")
         if not self.cause:
             return self.stop({"two": "two causes look the same", "close": "nearly, but not enough", "part": "the right part, but another trouble"}.get(self.v["why"], "none of them fails like the real shop"))
         if not self.fixes:
@@ -282,6 +290,6 @@ class Case:
     def told(self) -> dict:
         """What the screen and the other machines get to see."""
         show = ("id", "by", "words", "experiment", "said", "why", "changed", "detail", "copies", "verdict", "distance", "held", "of", "signs", "own")
-        return {"phase": self.phase, "why": self.why, "log": self.log, "unopened": self.unopened, "control": self.control, "cause": self.cause and self.cause["id"], "verdict": self.v, "plan": self.plan,
+        return {"phase": self.phase, "why": self.why, "log": self.log, "unopened": self.unopened, "unlike": self.unlike, "control": self.control, "cause": self.cause and self.cause["id"], "verdict": self.v, "plan": self.plan,
                 "suspects": [{k: s[k] for k in show if k in s} for s in self.suspects],
                 "fixes": [{k: f.get(k) for k in ("id", "words", "copy", "result", "backAfter", "hurt", "left", "void")} for f in self.fixes], "lost": sorted(self.lost)}

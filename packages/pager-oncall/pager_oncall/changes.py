@@ -61,5 +61,10 @@ def changes(deployments: dict, replicasets: dict, since: float) -> list[dict]:
     return sorted(out, key=lambda c: c["at"])
 
 
+def versions(sh) -> dict[str, str]:
+    """{part: the image it runs}"""
+    return {d["metadata"]["name"]: d["spec"]["template"]["spec"]["containers"][0]["image"] for d in json.loads(sh("kubectl get deployments -o json"))["items"] if d["metadata"]["name"] in NAMES}
+
+
 def seen(sh, since: float) -> list[dict]:
     return changes(json.loads(sh("kubectl get deployments -o json")), json.loads(sh("kubectl get replicasets -o json")), since)

@@ -102,6 +102,22 @@ And lengths and copies are not new evidence: what counts as new is the number of
 
 **Where it will break, if it does:** the shop starved hardest. At 400 µs nearly every call may have to wait, and then it could pass for the bad release. We look for that on purpose. The rule doesn't change before the answer stands here.
 
+## Was the copy like the shop before it was broken? From run 3 on
+
+The copy that is left alone shows that nothing happens by itself. It doesn't show that the copies were the same shop to begin with, and nothing checked that. Now each copy's calm minutes are laid beside the real shop's, before its trouble counts ([the rule](../../packages/pager-oncall/pager_oncall/alike.py)):
+
+| | Between any two of 28 healthy shops (378 pairs) | The mark |
+|---|---|---|
+| Calls a minute, in any part | at most 1.25 times as many | 1.5 times |
+| Calls that fail | none | 2 more in 100 |
+| The typical call, and the slowest in twenty | at most 14 ms apart | twice as long *and* 20 ms more |
+| The version of each part | the same | the same, but for what was changed in the shop |
+
+A copy beyond a mark doesn't count: another takes its place, and if none is like the shop, Pager stops and says so. Tried the other way round, it finds every one of our 22 recorded troubles when it is put in the place of the calm, a shop with four visitors in ten missing, and one without its order emails.
+It misses a shop with two in ten missing, and it was written after live runs 1 and 2, whose 20 copies all pass.
+
+**The prediction,** *written on 1 January 2027, 13:35 UTC, before any of these recordings could be read:* none of the eleven new ones above is called unlike any of the 28 (308 pairs), nor unlike each other (55).
+
 **What isn't real yet.** The shop, its visitors and its outages are ours; no company runs on it. The investigator reads a recording of the shop, minutes old, not the shop itself. The model is a small open one on a machine without a graphics card, and slow.
 
 ## Runs

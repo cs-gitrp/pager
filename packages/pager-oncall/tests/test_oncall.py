@@ -6,9 +6,11 @@ import tempfile
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
+from itertools import combinations
 from pathlib import Path
 
 from pager_oncall import changes, experiments, outages, plan, remedies, window
+from pager_oncall.alike import unlike
 from pager_oncall.compare import OWN, SAME, compare, verdicts
 from pager_oncall.pager import message
 from pager_oncall.wire import Wire
@@ -256,6 +258,45 @@ class Comparing(unittest.TestCase):
         alike = found | {"distance": .1}
         self.assertEqual((verdicts({"a": [alike]})["cause"], verdicts({"a": [alike]})["why"], verdicts({"a": [alike]})["each"]), (None, "part", {"a": "part"}))
         self.assertEqual(verdicts({"a": [alike], "b": [alike | {"apart": None, "distance": .2}]})["cause"], "b")      # and it doesn't stand in the way of the right one
+
+
+class Alike(unittest.TestCase):
+    """Was the copy like the shop before it was broken?"""
+    runs = recorded("step2/minutes.json", "step2/took.json") | {f"fresh {k}": v for k, v in recorded("live/fresh-1-minutes.json", "live/fresh-1-took.json").items()}
+
+    def test_healthy_shops_on_other_machines_are_alike(self):
+        for a, b in combinations(self.runs, 2):
+            self.assertEqual(unlike(self.runs[a], self.runs[b]), [], (a, b))
+
+    def test_a_copy_that_was_ill_before_is_found(self):
+        """Every recorded trouble, put in the place of the calm."""
+        shop = self.runs["none-1"]
+        for name, run in self.runs.items():
+            if "none" not in name and "quote-same" not in name:
+                self.assertTrue(unlike(shop, {p: {s: {"calm": v["trouble"][:8]} for s, v in by.items()} for p, by in run.items()}), name)
+
+    def test_fewer_visitors_a_missing_part_and_another_version_are_found(self):
+        shop, copy = self.runs["none-1"], self.runs["none-2"]
+        few = {p: {s: {"calm": [x and x * .6 if s == "traffic" else x for x in v["calm"]]} for s, v in by.items()} for p, by in copy.items()}
+        self.assertEqual({u["what"] for u in unlike(shop, few)}, {"calls"})
+        self.assertEqual([(u["part"], u["copy"]) for u in unlike(shop, {p: by for p, by in copy.items() if p != "email"})], [("email", 0.0)])
+        here, there = {"cart": "cart:2", "payment": "payment:9"}, {"cart": "cart:1", "payment": "payment:8"}
+        self.assertEqual(unlike(shop, copy, here, there, ["payment"]), [{"part": "cart", "what": "version", "real": "cart:2", "copy": "cart:1"}])
+
+    def test_such_a_copy_does_not_count_and_another_takes_its_place(self):
+        def play(n):
+            world, looks = World(n=n), 0
+            while looks < 20 and not world.case.look(SHOP, world.detective, world.copies, now=100):
+                world.obey()
+                for k, r in world.copies["copy-1"].items():
+                    if k.startswith("result-"):
+                        r["minutes"]["shipping"]["traffic"]["calm"] = [30] * 8
+                looks += 1
+            return world.case
+        case = play(11)
+        self.assertEqual((case.phase, list(case.unlike)), ("asking", ["copy-1"]))
+        self.assertNotIn("copy-1", [c for s in case.suspects for c in s["copies"]] + [f["copy"] for f in case.fixes])
+        self.assertEqual(play(1).why, "no copy was like the shop to begin with")
 
 
 class Hands(unittest.TestCase):

@@ -17,7 +17,7 @@ from typing import Any
 
 from pager_bench import run as bench
 
-from . import experiments, measure, outages, remedies
+from . import changes, experiments, measure, outages, remedies
 from .wire import Teller, here
 
 CALM, PATIENCE = 8, 130
@@ -59,7 +59,7 @@ class Copy:
         self.mark("warming"); time.sleep(240)
         self.start = time.time()
         time.sleep(60 * CALM)
-        self.mark("ready")
+        self.mark("ready", versions=changes.versions(bench.sh))
 
     def obey(self, order: dict):
         kind, key = order["do"], order["id"]
