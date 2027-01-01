@@ -8,7 +8,7 @@ Pager says it when three things hold: the change **really happened** in the shop
 
 - That shows the change is **enough** to cause this. It doesn't show that nothing else is wrong as well. That shows only once it is taken back, which is why the shop is watched afterwards.
 - If the trouble was Pager's own idea and not a change it can point to, it names **the part and not the reason**.
-- Two different troubles can look the same from outside. In our shop two do. Pager asks a second question of the accused part itself, and we publish how often that is right ([LIVE](proof/LIVE.md#the-second-question-from-run-3-on)). Which others can't be told apart isn't mapped yet.
+- Two different troubles can look the same from outside. In our shop two do. Pager asks a second question of the accused part itself, and we publish how often that is right: on 20 new recordings it never named a wrong cause ([LIVE](proof/LIVE.md#the-fifth-version-and-its-prediction)), which still leaves room for one in seven. Which others can't be told apart isn't mapped yet.
 
 ## What a copy can't be
 
@@ -17,6 +17,7 @@ Pager says it when three things hold: the change **really happened** in the shop
 | **Real size** | Some failures need the real load. Deadlocks that only appear under it are [on record](https://arxiv.org/abs/2611.17304) | If the copy stays calm, the suspect isn't proven. It may still be the cause |
 | **Real data** | A fault that hangs on one customer's record isn't in the copy | The same |
 | **Slow leaks** | A copy is watched for eight minutes | Nothing that takes hours can be proven today |
+| **The right strength** | The same trouble, much stronger or weaker than in the copy, looks different. Three of eight such recordings | It stays silent, which is safe and no help |
 | **Rare races** | One copy in twenty may fail | One copy is broken per suspect, a second one only if the first came close |
 | **Somebody else's service** | We can't break a copy of a bank | *Can't be tried*, in so many words |
 | **Not the same shop** | Another version or other traffic | Since 1 Jan a copy that wasn't like the shop *before* it was broken doesn't count |
@@ -31,4 +32,4 @@ Pager says it when three things hold: the change **really happened** in the shop
 
 ## What it costs
 
-An hour from alert to question in live run 2, half of it waiting for a slow model (it no longer waits), and about 850 machine-minutes on 14 machines. First stop the bleeding; Pager works beside that.
+An hour from alert to question in live run 2, 23 minutes of it waiting for a slow model (it no longer waits), and about 850 machine-minutes on 13 machines beside the shop ([stage by stage](proof/LIVE.md#2-another-bad-release-of-card-payments-1-january-2027-proven-and-asked)). First stop the bleeding; Pager works beside that.
