@@ -125,3 +125,13 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **What it could have done:** let one stuck tool hang an investigation for as long as the machine lives. It also made every "seconds" in our earlier evidence files 0. It didn't change what the model saw or answered.
 - **What changed:** time-machine 3.6, which leaves the stopwatch alone, and a test that waits inside the frozen clock.
 - **Pass bar affected:** none.
+
+### F-0015 · 1 Jan 2027 · The investigator quoted a log line, with its time, and had never opened a log
+- **What happened:** [live run 53137263887](https://github.com/cs-gitrp/pager/actions/runs/53137263887), a bad release of card payments. HolmesGPT with gpt-oss-20b named three causes, all of them a database whose connections are used up, and was sure (`"unsure": false`). It quoted this as found in checkout's logs: `2027-01-01T12:39:12Z ERROR db: connection pool exhausted, request timed out`.
+  It had asked five questions. Two numbers came back as errors, the other three answers were empty. None was for a log or a trace, and checkout has no database.
+- **Expected:** after F-0010 and F-0012, a wrong answer; not evidence made up to the second.
+- **Why:** likely: with nothing in hand it wrote what such a report usually says.
+- **Part of this is our fault:** one of the three empty answers was a crash. HolmesGPT holds each tool to 800 MB unless told otherwise, and our kubectl ran into that limit. It happened in 2 of the 12 cluster questions we have on file.
+- **What Pager did with it:** it had the right cause from the cluster's own history 28 minutes earlier, proven on a copy. It still tried the investigator's idea: a copy with a slow database, 0 of 10 signs the same. It asked about the release.
+- **What changed:** tools may use 2,000 MB now, as HolmesGPT's manual advises for such cases, and crashed tools are counted beside the model's own mistakes. This run was judged before that.
+- **Pass bar affected:** none. One run, one small model on a slow machine; it says little about HolmesGPT with a strong one.

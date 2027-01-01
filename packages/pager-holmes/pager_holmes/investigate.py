@@ -13,6 +13,9 @@ import time
 from datetime import datetime, UTC
 from pathlib import Path
 
+# HolmesGPT gives each tool 800 MB unless told otherwise, and its manual says when to raise that. Our kubectl ran into it on 2 of 12 questions and crashed. Before HolmesGPT is loaded: it reads this once.
+os.environ.setdefault("TOOL_MEMORY_LIMIT_MB", "2000")
+
 import time_machine
 from holmes.core.llm import DefaultLLM, LLM
 from holmes.core.prompt import build_initial_ask_messages

@@ -6,6 +6,8 @@ import importlib.metadata
 import json
 import os
 import queue
+import subprocess
+import sys
 import threading
 import time
 import urllib.parse
@@ -223,6 +225,12 @@ def test_when_the_time_runs_out_too():
     counted.began -= 61
     counted.completion(messages=[], tools=[{"type": "function"}], tool_choice="auto")
     assert slow.tools is None and counted.ran_out == "time"
+
+
+def test_its_tools_get_the_memory_they_need():
+    """Live run 2: kubectl crashed on a question, and the model was told that the shop has no checkout."""
+    say = "import pager_holmes.investigate; from holmes.utils.memory_limit import get_ulimit_prefix; print(get_ulimit_prefix())"
+    assert f"ulimit -v {2000 * 1024} " in subprocess.run([sys.executable, "-c", say], capture_output=True, text=True, check=True, env={k: v for k, v in os.environ.items() if k != "TOOL_MEMORY_LIMIT_MB"}).stdout
 
 
 def test_the_date_stands_still_but_timeouts_run(shop, tmp_path):

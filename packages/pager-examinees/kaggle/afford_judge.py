@@ -39,7 +39,8 @@ def judge(truth: dict, folder: Path) -> dict:
             for k in total:
                 total[k] += found.get(k, 0)
             calls = json.loads((at / "calls.json").read_text(encoding="utf8")) if (at / "calls.json").exists() else []
-            rows.append({"outage": fault, "try": i["try"], "answered": bool(r), "place": place(r.get("answer"), fault), "unsure": r.get("answer", {}).get("unsure"), "ran out of": r.get("ran out of"),
+            broke = sum("out of memory" in line for line in (at / "evidence.jsonl").read_text(encoding="utf8").splitlines()) if (at / "evidence.jsonl").exists() else None      # ours to answer for, not the model's
+            rows.append({"outage": fault, "try": i["try"], "answered": bool(r), "place": place(r.get("answer"), fault), "unsure": r.get("answer", {}).get("unsure"), "ran out of": r.get("ran out of"), "our tools crashed": broke,
                          "first": (r.get("answer", {}).get("suspects") or [{}])[0].get("part"), "minutes": round(i["seconds"] / 60, 1), "in": sum(c["in"] for c in calls), "out": sum(c["out"] for c in calls),
                          **{k: v for k, v in found.items() if isinstance(v, int)}})
         n = len(rows)
