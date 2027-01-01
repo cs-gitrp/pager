@@ -155,7 +155,7 @@ class Decisions(unittest.TestCase):
         while not world.case.cause:
             world.play(looks=1)
         world.case.fixes, quiet = [], world.copies.pop(world.case.cause["copies"][0])
-        world.case.try_fixes({}, world.copies, {})
+        self.assertFalse(world.case.look(SHOP, world.detective, world.copies, now=100))
         self.assertEqual(world.case.fixes, [])
         world.copies[world.case.cause["copies"][0]] = quiet
         self.assertEqual(world.play().phase, "asking")

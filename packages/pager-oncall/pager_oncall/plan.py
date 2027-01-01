@@ -224,6 +224,8 @@ class Case:
             return False
         if not self.cause:
             return self.stop({"two": "two causes look the same", "close": "nearly, but not enough", "part": "the right part, but another trouble"}.get(self.v["why"], "none of them fails like the real shop"))
+        if not self.fixes:
+            return False
         undo = self.fixes[0]
         if undo["result"] is None and not undo.get("void") and undo["copy"]:
             self.phase = "fixing"
