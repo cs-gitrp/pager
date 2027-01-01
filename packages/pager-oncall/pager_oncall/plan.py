@@ -246,10 +246,12 @@ class Case:
         if any(f["remedy"] and f["result"] is None and not f.get("void") and (f["copy"] or more) for f in self.fixes):
             self.phase = "fixing"
             return False
-        good = [f for f in self.fixes if f["result"] == "helped" and f["remedy"]]
+        good = [f for f in self.fixes if f["result"] == "helped" and f["remedy"] and not f["remedy"].get("only")]
         nothing = next(f for f in self.fixes if f["id"] == "nothing")
         if nothing["result"] == "helped":
             return self.stop("the copy heals by itself")
+        if not good:
+            return self.stop("nothing that could be done in the shop heals the copy")
         best = min(good, key=cost)
         c = self.cause
         self.plan = {

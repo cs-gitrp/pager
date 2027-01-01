@@ -148,6 +148,8 @@ class Shop:
         if not plan["cause"]["proven"]:
             raise PermissionError("the cause isn't proven")
         remedies.checked(fix["remedy"])
+        if fix["remedy"].get("only") or (fix["remedy"]["verb"] == "undo" and not plan["cause"]["named"]):
+            raise PermissionError("there is no such change in this shop to take back")      # it would undo another one, maybe an innocent release
         part = plan["cause"]["part"]
         then, now = ({c["part"]: c["revision"] for c in found}.get(part) for found in (self.state["changes"], changes.seen(bench.sh, self.state["selling"])))
         if then != now:

@@ -289,6 +289,41 @@ class Hands(unittest.TestCase):
             fixes = remedies.tries(e, ["checkout"])
             self.assertEqual((len(fixes), len({f["id"] for f in fixes})), (6, 6), why)
             [remedies.checked(f) for f in fixes]
+            self.assertEqual([f["verb"] for f in fixes if f["verb"] == "undo" and not f.get("only")], ["undo"] if e["kind"] == "change" else [], "only what was changed in the shop can be undone there")
+
+    def test_a_limit_named_in_other_words_is_the_change_that_set_it(self):
+        """Named twice, it would look like two causes that can't be told apart."""
+        new = change("recommendation", words="the new memory limit of suggestions")
+        said = {"kind": "limit", "part": "recommendation", "what": "memory"}
+        self.assertEqual(experiments.key(experiments.checked(said, [new], {})[0]), "change recommendation")
+        self.assertEqual(experiments.key(experiments.checked(said, [change("recommendation")], {"recommendation": {"memory": 5e7}})[0]), "limit recommendation memory")
+
+    def test_the_processor_is_given_back_and_can_be_taken_again(self):
+        """Nothing in the cluster's history tells of this limit, so there is no release to go back to."""
+        class Bench:
+            now, box, sh = "1500 1000000", staticmethod(lambda part: "abc"), None
+            def node(self, cmd): return self.now + "\n"
+            def processor(self, part, share): self.now = share
+        bench, e = Bench(), {"kind": "limit", "part": "quote", "what": "processor", "words": ""}
+        back = remedies.do(bench, remedies.tries(e, [])[0])
+        self.assertEqual(bench.now, remedies.FREE)
+        remedies.do(bench, back)
+        self.assertEqual(bench.now, "1500 1000000")
+        self.assertRaises(ValueError, remedies.checked, back | {"share": "1; rm -rf /"})
+
+    def test_the_gate_lets_nothing_be_undone_that_was_not_changed(self):
+        """Live, a Yes to "undo the limit" would have rolled back an innocent release of the same part."""
+        from unittest import mock
+        from pager_oncall import production
+        shop = production.Shop.__new__(production.Shop)
+        shop.state = {"changes": [], "selling": 0}
+        p = World().play().plan
+        yes = lambda p: shop.allowed(p, f"yes undo {p['fingerprint']}")
+        with mock.patch.object(production.changes, "seen", lambda *_: []):
+            self.assertEqual(yes(p)["id"], "undo")
+            made_up = {**p, "cause": {**p["cause"], "named": False}}
+            self.assertRaisesRegex(PermissionError, "no such change", yes, made_up | {"fingerprint": plan.fingerprint(made_up)})
+            self.assertRaisesRegex(PermissionError, "belong", yes, made_up)
 
     def test_what_changed(self):
         rs = lambda n, at, **c: {"metadata": {"ownerReferences": [{"uid": "u"}], "annotations": {changes.REVISION: str(n)}, "creationTimestamp": at}, "spec": {"template": {"spec": {"containers": [{"name": "payment", **c}]}}}}

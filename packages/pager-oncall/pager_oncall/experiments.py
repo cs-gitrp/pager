@@ -49,6 +49,8 @@ def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = No
         return (e | {"ms": extra(seen, caller)} if how == "slow" else e), ""
     if kind == "limit":
         what = "processor" if said.get("what") == "processor" else "memory"
+        if changed_it := next((c for c in changed if c["part"] == part and f"new {what} limit" in c["words"]), None):        # the same suspicion in other words, and this one really happened
+            return {"kind": "change", "part": part, "words": changed_it["words"], "patch": changed_it["patch"]}, ""
         usual = seen.get(part, {}).get({"memory": "memory", "processor": "cpu"}[what])
         if not usual:
             return None, f"how much {what} {name(part)} normally needs was never measured"

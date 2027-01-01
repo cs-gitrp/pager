@@ -14,13 +14,19 @@ One button starts it ([oncall.yml](../../.github/workflows/oncall.yml)), and fro
 7. **One question: may I?** The answer is given in GitHub's protected environment `production`, by its reviewer, and carries the fingerprint of this very plan. No job, and so no model, can give it.
 8. **The fix is applied** to the real shop, which is watched for seven minutes. If it doesn't heal, what was changed is put back.
 
+**From run 3 on, also:**
+
+- **A change that really happened and is proven is asked about at once.** Run 2 had its cause and a fix that heals, and waited for a slow model. The question says that the investigator hasn't answered yet, and if it names something else later, that stands beside the question.
+- **Only what was changed in the shop can be undone there.** If the cause is Pager's own idea (*too little processor*), its copy is healed by taking our limit off again, and that proves the cause. But the real shop has no such change to take back: "undo" would have rolled back the last release of that part, maybe an innocent one.
+  So such an undo is marked as meant for the copy, the gate refuses it, and another fix that healed a copy is asked for. Without one, nothing is asked. Found by reading the code, before it ever happened.
+
 ## The marks
 
 Taken from the 24 runs of plan step 2 ([REPEAT.md](REPEAT.md)) and checked by a test on those runs. They don't move to make a live run look better; a change gets its reason here and counts from the next run on.
 
 | | Run 1 | From run 2 on | |
 |---|---|---|---|
-| **The accused part itself** | | from run 3: **0.5** | It answers its callers the same way: its errors, and how slow its slower and its middle calls are, each at most half a movement apart. See "the second question" below |
+| **The accused part itself** | | from run 3: **0.5** | It answers its callers the same way: how long all its calls took, and how many failed, each at most half a movement apart. See "the second question" below |
 | Same | 0.45 | **0.36** | A distance of this or less. All 18 pairs with the same fault are (the furthest 0.33), and none of the 126 pairs with different faults (the nearest 0.40), the hard pair left out |
 | Close | 0.55 | **0.45** | Not enough: a second copy is broken, and the middle of the two counts |
 | Lead | 0.20 | 0.20 | Every other suspect is at least this much further away. Otherwise: *can't tell* |
