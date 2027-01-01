@@ -148,14 +148,20 @@ class Decisions(unittest.TestCase):
         case = World(heals=("restart",)).play()
         self.assertEqual((case.phase, case.why), ("stopped", "taking it away doesn't heal the copy"))
 
-    def test_it_waits_for_the_investigator_but_not_forever(self):
-        world = World()
+    def test_a_proven_change_does_not_wait_for_the_investigator(self):
+        """Live run 2 had its cause and a fix that heals, and waited most of an hour for a slow model before it asked."""
+        case = World().play(detective={"state": {"phase": "reading"}})
+        self.assertEqual((case.phase, case.plan["heard"], case.plan["recommended"]), ("asking", False, "undo"))
+        self.assertTrue(all(f["result"] for f in case.plan["fixes"]), "every fix was tried all the same")
+        self.assertTrue(World().play().plan["heard"])
+
+    def test_without_a_proven_change_it_waits_for_the_investigator(self):
+        world = World(truth="link checkout payment closed")
         case = world.play(detective={"state": {"phase": "reading"}})
-        self.assertEqual(case.phase, "breaking")
-        self.assertTrue(any(f["result"] for f in case.fixes), "the fixes are tried meanwhile")
-        self.assertGreaterEqual(len(case.free(world.copies)), 3 if case.control is None else 2)
+        self.assertEqual((case.phase, case.cause), ("breaking", None))
+        self.assertGreaterEqual(len(case.free(world.copies)), 3, "there are copies left for what it may name")
         case.look(SHOP, {"state": {"phase": "failed"}}, world.copies, now=100)
-        self.assertEqual(case.phase, "asking")
+        self.assertEqual((case.phase, case.why), ("stopped", "none of them fails like the real shop"))
 
     def test_a_lost_copy_is_replaced(self):
         world = World(gone=("copy-1",))

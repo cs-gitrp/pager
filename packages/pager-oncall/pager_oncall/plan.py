@@ -2,6 +2,7 @@
 
 The order of things: what changed just before is put on copies at once, while the investigator still reads. What the investigator suspects joins them. A suspect whose copy fails
 like the real shop, clearly more so than every other, and at the accused part itself too, is the cause; taken away again, its copy must heal. Then the fixes are tried on copies broken by that cause, and one question is asked.
+A change that really happened and is proven needs no second opinion: customers are waiting, so Pager asks at once, and says that the investigator hasn't answered yet.
 """
 from __future__ import annotations
 import hashlib
@@ -19,7 +20,7 @@ from .words import name
 MOST = 3                       # suspects from each side
 TROUBLE, BEFORE, AFTER = 8, 4, 8      # minutes: of a broken copy to compare; of trouble before a fix; after it
 SILENT, SLOW = 15 * 60, 30 * 60       # seconds: a copy that has an order and says nothing for so long is lost, and so is one that isn't ready by then
-SPARE = 3                      # copies kept free for what the investigator may still name
+SPARE, FEW = 3, 1              # copies kept free for what the investigator may still name; once the cause is sure, the fixes need them more
 RESULT = {"healed": "helped", "worse": "worse", "no change": "nothing", "better, not well": "nothing", "void": None}
 
 
@@ -168,6 +169,10 @@ class Case:
             self.cause = next((s for s in self.suspects if s["id"] == v["cause"]), None)
             self.fixes = []
 
+    def sure(self) -> bool:
+        """It happened in the shop, and a copy with it fails the same way: nobody has to be waited for."""
+        return bool(self.cause and "changed" in self.cause["by"])
+
     def others(self) -> bool:
         """The right part, but not that trouble: then what else can go wrong in it is tried, without waiting for anybody to name it. True if there was something new to try."""
         n = len(self.suspects)
@@ -197,7 +202,7 @@ class Case:
             return
         for f in self.fixes:
             free = self.free(copies)
-            if f["remedy"] and not f["copy"] and len(free) > (0 if self.taken else SPARE):
+            if f["remedy"] and not f["copy"] and len(free) > (0 if self.taken else FEW if self.sure() else SPARE):
                 f["copy"] = free[0]
                 self.give(free[0], {"id": f"{self.cause['id']}+{f['id']}", "do": "break", "experiment": self.cause["experiment"], "minutes": BEFORE},
                           {"id": f"{self.cause['id']}:{f['id']}", "do": "fix", "remedy": f["remedy"], "minutes": AFTER})
@@ -209,8 +214,10 @@ class Case:
         return {"result": RESULT[o["result"]], "backAfter": o.get("back_after"), "hurt": o.get("hurt"), "left": o.get("left"), "void": o["result"] == "void"}
 
     def finish(self, copies: dict) -> bool:
-        if not self.taken or self.phase in ("asking", "stopped"):
-            return self.phase in ("asking", "stopped")
+        if self.phase in ("asking", "stopped"):
+            return True
+        if not self.taken and not self.sure():
+            return False
         alive = [c for c in copies if c not in self.lost]
         # Is there still a copy to be had? If not, we go on with what we have.
         more = any(copies[c].get("state", {}).get("phase") in ("opening", "warming") for c in alive) or bool(self.free(copies)) or len(copies) < self.expected
@@ -246,7 +253,7 @@ class Case:
         best = min(good, key=cost)
         c = self.cause
         self.plan = {
-            "run": self.run, "recommended": best["id"], "asked": round(time.time()),
+            "run": self.run, "recommended": best["id"], "asked": round(time.time()), "heard": self.taken,          # heard: had the investigator answered by then?
             "cause": {"id": c["id"], "part": c["experiment"]["part"], "words": c["experiment"]["words"], "experiment": experiments.key(c["experiment"]), "proven": True,
                       "distance": c["distance"], "lead": self.v["lead"], "held": c["held"], "of": c["of"], "by": c["by"], "own": c["own"],
                       # It happened in the shop, and done to a copy it does the same: then the trouble itself may be named. Otherwise only the part: what the copy got was made up by us.
