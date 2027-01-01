@@ -6,6 +6,7 @@ like the real shop, clearly more so than every other, is the cause; taken away a
 from __future__ import annotations
 import hashlib
 import json
+import re
 import time
 
 from pager_proof.fixed import outcome
@@ -26,6 +27,17 @@ def fingerprint(plan: dict) -> str:
     return hashlib.sha256(json.dumps({k: plan[k] for k in ("run", "cause", "fixes", "recommended")}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+EVIDENCE = {"logs": (r"\blogs?\b", r"loki|logs?(_|$)"), "traces": (r"\btraces?\b|\bspans?\b", r"tempo|traces?(_|$)")}
+
+
+def unopened(mind: dict) -> list[str]:
+    """What the investigator quotes as evidence and never opened. It needs no judgement: its words are beside the list of what it asked for."""
+    answer = mind.get("answer") or {}
+    said = " ".join([str(s.get("why") or "") for s in answer.get("suspects", [])] + [str(answer.get("report") or "")]).lower()
+    asked = [q["tool"] for q in mind.get("asked", []) if q.get("went") == "success"]
+    return [what for what, (words, tool) in EVIDENCE.items() if re.search(words, said) and not any(re.search(tool, t) for t in asked)]
+
+
 def cost(fix: dict) -> tuple:
     """Which of the fixes that helped is asked for: the lowest. First what customers lose on the way, then whether it takes the cause away, and only then how fast it is.
     A way round that heals a minute sooner leaves the cause in the shop, and it comes back."""
@@ -39,6 +51,7 @@ class Case:
         self.expected, self.v = expected, verdicts({})           # how many copies were sent for
         self.run, self.suspects, self.orders, self.found, self.control = run, [], {}, {}, None
         self.cause, self.fixes, self.lost, self.taken, self.log, self.phase, self.plan, self.why = None, [], set(), False, [], "waiting", None, ""
+        self.unopened: list[str] = []
 
     # ---- small things
 
@@ -80,6 +93,7 @@ class Case:
             for said in (mind.get("answer") or {}).get("suspects", [])[:MOST]:
                 e, why = experiments.checked(said.get("experiment") or {}, shop["changes"], shop.get("usual", {}), said.get("part"))
                 self.suspect("investigator", e, said={k: said.get(k) for k in ("part", "what", "why")}, **({"why": why} if why else {}))
+            self.unopened = unopened(mind)
             self.note("named" if mind["phase"] == "answered" else "no investigator", n=len((mind.get("answer") or {}).get("suspects", [])))
         for c, files in copies.items():
             state = files.get("state", {})
@@ -228,6 +242,6 @@ class Case:
     def told(self) -> dict:
         """What the screen and the other machines get to see."""
         show = ("id", "by", "words", "experiment", "said", "why", "changed", "detail", "copies", "verdict", "distance", "held", "of", "signs")
-        return {"phase": self.phase, "why": self.why, "log": self.log, "control": self.control, "cause": self.cause and self.cause["id"], "verdict": self.v, "plan": self.plan,
+        return {"phase": self.phase, "why": self.why, "log": self.log, "unopened": self.unopened, "control": self.control, "cause": self.cause and self.cause["id"], "verdict": self.v, "plan": self.plan,
                 "suspects": [{k: s[k] for k in show if k in s} for s in self.suspects],
                 "fixes": [{k: f.get(k) for k in ("id", "words", "copy", "result", "backAfter", "hurt", "left", "void")} for f in self.fixes], "lost": sorted(self.lost)}

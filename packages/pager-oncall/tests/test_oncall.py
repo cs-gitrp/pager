@@ -209,6 +209,15 @@ class Hands(unittest.TestCase):
         self.assertEqual(experiments.checked({"kind": "change", "part": "Payment service"}, SHOP["state"]["changes"], {})[0]["part"], "payment")
         self.assertIsNone(experiments.checked({"kind": "down", "part": "service"}, [], {})[0])
 
+    def test_evidence_that_was_never_opened(self):
+        """The first live run: "logs show..., traces confirm...", after six questions, none of them for a log or a trace."""
+        mind = {"asked": [{"tool": "execute_prometheus_range_query", "went": "success"}, {"tool": "kubernetes_jq_query", "went": "success"}, {"tool": "grafana_loki_query", "went": "error"}],
+                "answer": {"suspects": [{"why": "Logs show checkout timing out; traces confirm it"}], "report": "A rollout of the catalog."}}
+        self.assertEqual(plan.unopened(mind), ["logs", "traces"])
+        mind["asked"] += [{"tool": "grafana_loki_query", "went": "success"}, {"tool": "tempo_search_traces_by_query", "went": "no_data"}]
+        self.assertEqual(plan.unopened(mind), ["traces"])
+        self.assertEqual(plan.unopened({"asked": []}), [])
+
     def test_every_cause_has_six_fixes_from_the_list(self):
         for said in ({"kind": "change", "part": "payment"}, {"kind": "link", "part": "checkout", "to": "payment", "how": "slow"}, {"kind": "store", "part": "astronomy-db"}, {"kind": "down", "part": "quote"},
                      {"kind": "limit", "part": "payment", "what": "memory"}):
