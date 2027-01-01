@@ -1,0 +1,2778 @@
+{
+ "what": "docs/proof/LIVE.md, the fifth version and its prediction",
+ "recordings": [
+  "database-slow-51",
+  "database-slow-52",
+  "database-slow=240-61",
+  "database-slow=60-61",
+  "payment-link-51",
+  "payment-link-52",
+  "payment-release-51",
+  "payment-release-52",
+  "quote-cpu-51",
+  "quote-cpu-52",
+  "quote-cpu=1000-61",
+  "quote-cpu=1200-61",
+  "quote-cpu=2200-61",
+  "quote-release-51",
+  "quote-release-52",
+  "quote-release=300000-61",
+  "quote-release=50000-61",
+  "recommendation-memory-51",
+  "recommendation-memory-52",
+  "recommendation-memory=100-61"
+ ],
+ "counts": {
+  "as strong as before, not suspected": {
+   "none": 36
+  },
+  "as strong as before, suspected": {
+   "right": 36
+  },
+  "another strength, not suspected": {
+   "none": 24
+  },
+  "another strength, suspected": {
+   "none": 18,
+   "right": 30
+  }
+ },
+ "alike": {
+  "pairs with the 28": 560,
+  "pairs with each other": 190,
+  "called unlike": 0,
+  "which": []
+ },
+ "rows": [
+  {
+   "real": "database-slow-51",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.89,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-51",
+   "copy": "database-slow-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.107,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.89,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-52",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.884,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-52",
+   "copy": "database-slow-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.107,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.884,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.804,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": "database-slow-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.836,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.804,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": "database-slow-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.836,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.804,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.878,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": "database-slow-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.184,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.878,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": "database-slow-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.177,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.878,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-link-51",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.482,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "payment-link-51",
+   "copy": "payment-link-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "payment-link",
+   "why": "",
+   "distance": 0.106,
+   "apart": 0.262,
+   "own": [
+    "took 0.616 against 0.455",
+    "errors 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.482,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "payment-link-52",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.47,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "payment-link-52",
+   "copy": "payment-link-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "payment-link",
+   "why": "",
+   "distance": 0.106,
+   "apart": 0.262,
+   "own": [
+    "took 0.455 against 0.616",
+    "errors 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.47,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "payment-release-51",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.915,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-51",
+   "copy": "payment-release-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "payment-release",
+   "why": "",
+   "distance": 0.233,
+   "apart": 0.0,
+   "own": [
+    "errors 0.351 against 0.346"
+   ],
+   "nearest wrong": [
+    0.915,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-52",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.866,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-52",
+   "copy": "payment-release-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "payment-release",
+   "why": "",
+   "distance": 0.233,
+   "apart": 0.0,
+   "own": [
+    "errors 0.346 against 0.351"
+   ],
+   "nearest wrong": [
+    0.866,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "quote-cpu-51",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.11,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-51",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.168,
+   "apart": 0.0,
+   "own": [
+    "took 0.166 against 0.221",
+    "waits_cpu 0.901 against 0.943"
+   ],
+   "nearest wrong": [
+    0.11,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-52",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.131,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-52",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.168,
+   "apart": 0.0,
+   "own": [
+    "took 0.221 against 0.166",
+    "waits_cpu 0.943 against 0.901"
+   ],
+   "nearest wrong": [
+    0.131,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.154,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.154,
+   "apart": 0.0,
+   "own": [
+    "took 0.227 against 0.166",
+    "waits_cpu 0.888 against 0.901"
+   ],
+   "nearest wrong": [
+    0.154,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.121,
+   "apart": 0.058,
+   "own": [
+    "waits_cpu 0.888 against 0.943",
+    "took 0.227 against 0.221"
+   ],
+   "nearest wrong": [
+    0.154,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.112,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.099,
+   "apart": 0.093,
+   "own": [
+    "waits_cpu 0.993 against 0.901",
+    "took 0.222 against 0.166"
+   ],
+   "nearest wrong": [
+    0.112,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.112,
+   "apart": 0.05,
+   "own": [
+    "waits_cpu 0.993 against 0.943",
+    "took 0.222 against 0.221"
+   ],
+   "nearest wrong": [
+    0.112,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.741,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.818,
+   "apart": 0.543,
+   "own": [
+    "took 0.105 against 0.166",
+    "waits_cpu 0.64 against 0.901"
+   ],
+   "nearest wrong": [
+    0.741,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.783,
+   "apart": 0.658,
+   "own": [
+    "took 0.105 against 0.221",
+    "waits_cpu 0.64 against 0.943"
+   ],
+   "nearest wrong": [
+    0.741,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release-51",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.153,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-51",
+   "copy": "quote-release-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.049,
+   "apart": 0.0,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.153,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-52",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.11,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-52",
+   "copy": "quote-release-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.049,
+   "apart": 0.0,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.11,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.15,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": "quote-release-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.095,
+   "apart": 0.314,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.15,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": "quote-release-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.125,
+   "apart": 0.33,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.15,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.708,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": "quote-release-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 1.774,
+   "apart": 0.457,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.708,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": "quote-release-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.77,
+   "apart": 0.42,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.708,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "recommendation-memory-51",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.792,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-51",
+   "copy": "recommendation-memory-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.007,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.792,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-52",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.75,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-52",
+   "copy": "recommendation-memory-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.007,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.75,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": null,
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.794,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": "recommendation-memory-51",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.005,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.794,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": "recommendation-memory-52",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.008,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.794,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "database-slow-51",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.89,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-51",
+   "copy": "database-slow-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.105,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.89,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-52",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.879,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-52",
+   "copy": "database-slow-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.105,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.879,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.791,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": "database-slow-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.79,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.791,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": "database-slow-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.804,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.791,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.878,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": "database-slow-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.216,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.878,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": "database-slow-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.123,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.878,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "payment-link-51",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.438,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-link-51",
+   "copy": "payment-link-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "payment-link",
+   "why": "",
+   "distance": 0.037,
+   "apart": 0.269,
+   "own": [
+    "took 0.607 against 0.443",
+    "errors 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.438,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-link-52",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.439,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-link-52",
+   "copy": "payment-link-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "payment-link",
+   "why": "",
+   "distance": 0.037,
+   "apart": 0.269,
+   "own": [
+    "took 0.443 against 0.607",
+    "errors 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.439,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-release-51",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.894,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-51",
+   "copy": "payment-release-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "payment-release",
+   "why": "",
+   "distance": 0.08,
+   "apart": 0.0,
+   "own": [
+    "errors 0.335 against 0.36"
+   ],
+   "nearest wrong": [
+    0.894,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-52",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.865,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-52",
+   "copy": "payment-release-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "payment-release",
+   "why": "",
+   "distance": 0.08,
+   "apart": 0.0,
+   "own": [
+    "errors 0.36 against 0.335"
+   ],
+   "nearest wrong": [
+    0.865,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "quote-cpu-51",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.123,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-51",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.205,
+   "apart": 0.0,
+   "own": [
+    "took 0.148 against 0.218",
+    "waits_cpu 0.934 against 0.93"
+   ],
+   "nearest wrong": [
+    0.123,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-52",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.126,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-52",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.205,
+   "apart": 0.0,
+   "own": [
+    "took 0.218 against 0.148",
+    "waits_cpu 0.93 against 0.934"
+   ],
+   "nearest wrong": [
+    0.126,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.167,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.153,
+   "apart": 0.0,
+   "own": [
+    "took 0.206 against 0.148",
+    "waits_cpu 0.896 against 0.934"
+   ],
+   "nearest wrong": [
+    0.167,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.139,
+   "apart": 0.0,
+   "own": [
+    "took 0.206 against 0.218",
+    "waits_cpu 0.896 against 0.93"
+   ],
+   "nearest wrong": [
+    0.167,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.11,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.153,
+   "apart": 0.059,
+   "own": [
+    "waits_cpu 0.993 against 0.934",
+    "took 0.218 against 0.148"
+   ],
+   "nearest wrong": [
+    0.11,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.095,
+   "apart": 0.063,
+   "own": [
+    "waits_cpu 0.993 against 0.93",
+    "took 0.218 against 0.218"
+   ],
+   "nearest wrong": [
+    0.11,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.748,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.798,
+   "apart": 0.327,
+   "own": [
+    "waits_cpu 0.628 against 0.934",
+    "took 0.111 against 0.148"
+   ],
+   "nearest wrong": [
+    0.748,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.8,
+   "apart": 0.662,
+   "own": [
+    "took 0.111 against 0.218",
+    "waits_cpu 0.628 against 0.93"
+   ],
+   "nearest wrong": [
+    0.748,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release-51",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.123,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-51",
+   "copy": "quote-release-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.056,
+   "apart": 0.0,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.123,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-52",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.126,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-52",
+   "copy": "quote-release-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.056,
+   "apart": 0.0,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.126,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.144,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": "quote-release-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.091,
+   "apart": 0.335,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.144,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": "quote-release-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.125,
+   "apart": 0.366,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.144,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.714,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": "quote-release-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 1.778,
+   "apart": 0.45,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.714,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": "quote-release-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.773,
+   "apart": 0.441,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.714,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "recommendation-memory-51",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.811,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-51",
+   "copy": "recommendation-memory-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.003,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.811,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-52",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.751,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-52",
+   "copy": "recommendation-memory-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.003,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.751,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": null,
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.724,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": "recommendation-memory-51",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.003,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.724,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": "recommendation-memory-52",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.003,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.724,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "database-slow-51",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.89,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-51",
+   "copy": "database-slow-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.092,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.89,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-52",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.885,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow-52",
+   "copy": "database-slow-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.092,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.885,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.821,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": "database-slow-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.724,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.821,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "database-slow=240-61",
+   "copy": "database-slow-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.752,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.821,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.881,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": "database-slow-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.245,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.881,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "database-slow=60-61",
+   "copy": "database-slow-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "database-slow",
+   "why": "",
+   "distance": 0.124,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.881,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "payment-link-51",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.439,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-link-51",
+   "copy": "payment-link-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "payment-link",
+   "why": "",
+   "distance": 0.041,
+   "apart": 0.268,
+   "own": [
+    "took 0.602 against 0.441",
+    "errors 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.439,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-link-52",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.439,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-link-52",
+   "copy": "payment-link-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "payment-link",
+   "why": "",
+   "distance": 0.041,
+   "apart": 0.268,
+   "own": [
+    "took 0.441 against 0.602",
+    "errors 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.439,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "payment-release-51",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.903,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-51",
+   "copy": "payment-release-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "payment-release",
+   "why": "",
+   "distance": 0.168,
+   "apart": 0.0,
+   "own": [
+    "errors 0.335 against 0.371"
+   ],
+   "nearest wrong": [
+    0.903,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-52",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.868,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "payment-release-52",
+   "copy": "payment-release-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "payment-release",
+   "why": "",
+   "distance": 0.168,
+   "apart": 0.0,
+   "own": [
+    "errors 0.371 against 0.335"
+   ],
+   "nearest wrong": [
+    0.868,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "quote-cpu-51",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.123,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-51",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.201,
+   "apart": 0.0,
+   "own": [
+    "took 0.154 against 0.223",
+    "waits_cpu 0.934 against 0.926"
+   ],
+   "nearest wrong": [
+    0.123,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-52",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.127,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu-52",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.201,
+   "apart": 0.0,
+   "own": [
+    "took 0.223 against 0.154",
+    "waits_cpu 0.926 against 0.934"
+   ],
+   "nearest wrong": [
+    0.127,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.158,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.134,
+   "apart": 0.0,
+   "own": [
+    "took 0.202 against 0.154",
+    "waits_cpu 0.885 against 0.934"
+   ],
+   "nearest wrong": [
+    0.158,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1000-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.145,
+   "apart": 0.0,
+   "own": [
+    "took 0.202 against 0.223",
+    "waits_cpu 0.885 against 0.926"
+   ],
+   "nearest wrong": [
+    0.158,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.125,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.091,
+   "apart": 0.059,
+   "own": [
+    "waits_cpu 0.992 against 0.934",
+    "took 0.2 against 0.154"
+   ],
+   "nearest wrong": [
+    0.125,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=1200-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-cpu",
+   "why": "",
+   "distance": 0.117,
+   "apart": 0.067,
+   "own": [
+    "waits_cpu 0.992 against 0.926",
+    "took 0.2 against 0.223"
+   ],
+   "nearest wrong": [
+    0.125,
+    "quote-release"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.745,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": "quote-cpu-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.792,
+   "apart": 0.321,
+   "own": [
+    "waits_cpu 0.635 against 0.934",
+    "took 0.117 against 0.154"
+   ],
+   "nearest wrong": [
+    0.745,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-cpu=2200-61",
+   "copy": "quote-cpu-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.79,
+   "apart": 0.655,
+   "own": [
+    "took 0.117 against 0.223",
+    "waits_cpu 0.635 against 0.926"
+   ],
+   "nearest wrong": [
+    0.745,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release-51",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.123,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-51",
+   "copy": "quote-release-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.056,
+   "apart": 0.0,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.123,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-52",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.127,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release-52",
+   "copy": "quote-release-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.056,
+   "apart": 0.0,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.127,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "part",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.145,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": "quote-release-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.089,
+   "apart": 0.316,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.145,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=300000-61",
+   "copy": "quote-release-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "quote-release",
+   "why": "",
+   "distance": 0.124,
+   "apart": 0.368,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.145,
+    "quote-cpu"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.71,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": "quote-release-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 1.775,
+   "apart": 0.452,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.71,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "quote-release=50000-61",
+   "copy": "quote-release-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": 0.772,
+   "apart": 0.437,
+   "own": [
+    "took 1.0 against 1.0"
+   ],
+   "nearest wrong": [
+    0.71,
+    "database-slow"
+   ]
+  },
+  {
+   "real": "recommendation-memory-51",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.812,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-51",
+   "copy": "recommendation-memory-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.003,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.812,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-52",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.755,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory-52",
+   "copy": "recommendation-memory-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.003,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.755,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": null,
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "cause": null,
+   "why": "none",
+   "distance": null,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.757,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": "recommendation-memory-51",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.002,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.757,
+    "payment-link"
+   ]
+  },
+  {
+   "real": "recommendation-memory=100-61",
+   "copy": "recommendation-memory-52",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "right",
+   "cause": "recommendation-memory",
+   "why": "",
+   "distance": 0.004,
+   "apart": null,
+   "own": [],
+   "nearest wrong": [
+    0.757,
+    "payment-link"
+   ]
+  }
+ ]
+}

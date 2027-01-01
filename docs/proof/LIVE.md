@@ -141,6 +141,20 @@ And lengths and copies are not new evidence: what counts as new is the number of
 
 **Where it will break, if it does:** not in the quote service any more. Rather where the accused part can't be asked at all: nobody measures the calls to the database, and suggestions that run out of memory answer as ever in between. There the distance alone decides. The rule doesn't change before the answer stands here.
 
+**The answer** ([prediction-3.json](../../results/live/prediction-3.json), runs [53154461021](https://github.com/cs-gitrp/pager/actions/runs/53154461021) and [53154470728](https://github.com/cs-gitrp/pager/actions/runs/53154470728), all 20 recordings made, none left out): **every line came true.**
+
+| | Predicted | Found |
+|---|---|---|
+| As strong as before, the true trouble suspected | right 36 of 36 | **right 36 of 36** |
+| As strong as before, not suspected | no cause 36 of 36 | **no cause 36 of 36** |
+| Another strength, not suspected | no cause 24 of 24 | **no cause 24 of 24** |
+| Another strength, suspected at the usual one | right or none 48 of 48, never wrong | **right 30, none 18, wrong 0** |
+| A healthy shop called unlike another one (the check of the next section) | not predicted here | 0 of 750 pairs |
+
+- **What this is worth.** The three lengths and the two copies ask about the same recordings again, so it is 20 separate troubles, not 144. No wrong cause in 20 still allows for up to one in seven (95 %). And all of them are of the six kinds we made ourselves.
+- **Where it stays silent:** the database twice as slow, the quote service with 2200 µs instead of 1500, and its bad release doing a third of the work. The same trouble, but so much stronger or weaker that the copy looks different. Silence is the right answer there, and not a helpful one. Next: try the accused trouble at two or three strengths before giving it up, as the distance tells which way to go.
+- **The rule stays as it is** until there is a reason from new data.
+
 ## Was the copy like the shop before it was broken? From run 3 on
 
 The copy that is left alone shows that nothing happens by itself. It doesn't show that the copies were the same shop to begin with, and nothing checked that. Now each copy's calm minutes are laid beside the real shop's, before its trouble counts ([the rule](../../packages/pager-oncall/pager_oncall/alike.py)):
