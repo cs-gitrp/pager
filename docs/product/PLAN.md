@@ -19,7 +19,7 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
 - [x] **4. HolmesGPT behind our wrapper.** Its own loop, untouched, but every tool's answer passes through our code first (TRD §1). *Proof:* it answers the recorded incident, and it refuses to start if one tool isn't wrapped, `bash` and `internet` included.
   **Done 31 Dec 2026.** Every answer passes the gate, `bash` and `internet` are refused, one loose tool stops everything: [tests](../../packages/pager-holmes/tests/test_gate.py), run in Actions. It answered a recorded outage end to end, and **the answer was wrong**: a small open model named a cause its own evidence never mentions ([F-0010](FINDINGS.md)). Step 5 looks for a model that is good enough.
 - [ ] **5. What can we afford?** Three open models on Kaggle (T4 x2), the best that fit on that day; start with Qwen3.5-9B and gpt-oss-20b. *Proof:* investigations per GPU hour, tokens each, valid tool calls (95% or more, or the model is out); one chosen; the whole exam's cost
-  written down against 30 GPU hours a week, shared with other projects. Also: may Claude Code be an examinee under its terms, and how many a day (a small fixed number, in the cloud if it can be held to the same read-only tools there, else on the PC by day: the PC is off at night).
+  written down against 30 GPU hours a week, shared with other projects. Also: may Claude Code be an examinee under its terms, and how many a day (at most 3, one at a time, on Chandan's PC by day, while the recording plays on a GitHub machine; only if that can't work, as a script on a GitHub machine).
 - [ ] **6. The look** (runs beside 1 to 5). DESIGN §5: study 30 or more references, then three moving worlds with one working product screen each. *Proof:* Chandan has played with all three and picked. The name too.
 
 ## 1. One incident, proven (the first thing to play with)
@@ -106,7 +106,7 @@ A few hours a week at most, never in the way. [UPSTREAM](UPSTREAM.md) says what 
 
 1. Pick the world and the name (step 6), and play step 12.
 2. Say yes to every public release (the public repository itself: agreed 30 Dec 2026).
-3. Nothing for Claude Code as an examinee: allowed in the cloud or by day (31 Dec 2026), if its terms allow it.
+3. Nothing for Claude Code as an examinee: agreed (1 Jan 2027), on the PC by day, at most 3 runs a day, if its terms allow it.
 4. Create the free Slack and PagerDuty developer accounts (step 32).
 5. Send upstream pull requests under their own name, able to explain each line.
 
