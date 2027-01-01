@@ -1,1 +1,1 @@
-{"phase":"waiting","started":1798807365,"done":{"s1+memory":1798809018},"since":1798809018,"order":"s1+memory","at":1798808758,"sent":1798808910}
+{"phase":"fixed","started":1798807365,"done":{"s1+memory":1798809018},"since":1798809019,"order":"s1:memory","at":1798808758,"sent":1798809020,"fix_at":1798809019,"fix":"Give card payments twice the memory","took":0.3}
