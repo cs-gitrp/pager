@@ -352,6 +352,22 @@ class Hands(unittest.TestCase):
         self.assertEqual(bench.now, "1500 1000000")
         self.assertRaises(ValueError, remedies.checked, back | {"share": "1; rm -rf /"})
 
+    def test_the_page_on_github_gives_the_words_the_gate_takes(self):
+        from unittest import mock
+        from pager_oncall import page, production
+        case = World().play()
+        words = page.page(case.told()).split("```")[1].strip()
+        shop = production.Shop.__new__(production.Shop)
+        shop.state = {"changes": [], "selling": 0}
+        with mock.patch.object(production.changes, "seen", lambda *_: []):
+            self.assertEqual(shop.allowed(case.plan, words)["id"], case.plan["recommended"])
+        named = [line for line in page.page(case.told()).splitlines() if line.startswith("|") and "`" in line]
+        self.assertEqual(len(named), sum(f["result"] == "helped" for f in case.plan["fixes"] if f["remedy"]), "only what healed a copy has a name to ask for")
+        stopped = page.page(World(truth="slow frontend 300").play().told())
+        self.assertIn("Nothing was changed in the shop", stopped)
+        self.assertNotIn("```", stopped)
+        self.assertEqual(page.plain("a|b `c` [d](e)\n<f>"), "ab c d(e) f")
+
     def test_the_gate_lets_nothing_be_undone_that_was_not_changed(self):
         """Live, a Yes to "undo the limit" would have rolled back an innocent release of the same part."""
         from unittest import mock

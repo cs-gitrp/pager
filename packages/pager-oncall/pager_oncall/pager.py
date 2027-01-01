@@ -7,6 +7,7 @@ import json
 import os
 import time
 
+from .page import page
 from .plan import Case
 from .wire import here
 
@@ -41,6 +42,8 @@ def main():
         time.sleep(20)
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf8") as f:
         f.write(f"ask={'yes' if case.phase == 'asking' else 'no'}\n")
+    with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf8") as f:
+        f.write(page(case.told()))
     print("the question:" if case.plan else "no question:", case.plan or case.why)
 
 

@@ -7,7 +7,6 @@ on:
     inputs:
       outage: { description: "Which outage arrives", type: choice, default: surprise, options: [surprise, release-payments, release-shipping, memory, line, database, processor] }
       copies: { description: "How many healthy copies stand by", default: "11" }
-      kube: { description: "Run that holds kubectl and kube-apiserver (Does the recording answer like the shop?)", default: "52970896119" }
 run-name: "On call: ${{ inputs.outage }}"
 permissions: { contents: read }
 concurrency: { group: on-call }
@@ -102,9 +101,12 @@ jobs:
           LD_LIBRARY_PATH=/tmp/llama nohup /tmp/llama/llama-server -m /tmp/model.gguf -c 65536 -np 1 -t 4 --jinja --chat-template-kwargs '{"reasoning_effort":"low"}' --host 127.0.0.1 --port 8088 > /tmp/llama.log 2>&1 &
           for i in $(seq 120); do curl -fs http://127.0.0.1:8088/health && break; sleep 2; done || { tail -40 /tmp/llama.log; exit 1; }
           touch out/ready
-      - name: Kubernetes to read from
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with: { name: kube, path: kube, run-id: "${{ inputs.kube }}", github-token: "${{ github.token }}" }
+      - name: Kubernetes to read from, with a clock that can be set
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        id: made
+        with: { path: kube, key: "kube-v1.37.0-${{ hashFiles('packages/pager-replay/clock/*') }}" }
+      - if: steps.made.outputs.cache-hit != 'true'
+        run: bash packages/pager-replay/clock/build.sh v1.37.0 kube
       - id: called
         name: Wait to be called
         env: { GH_TOKEN: "${{ github.token }}" }
