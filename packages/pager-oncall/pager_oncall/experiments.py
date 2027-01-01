@@ -16,6 +16,11 @@ def key(e: dict) -> str:
             "limit": lambda: f"limit {e['part']} {e['what']}", "down": lambda: f"down {e['part']}"}[e["kind"]]()
 
 
+def parts(e: dict) -> list[str]:
+    """Where it is broken: one part, or the two ends of a line."""
+    return [e["part"], e["to"]] if e["kind"] == "link" else [e["part"]]
+
+
 def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = None) -> tuple[dict | None, str]:
     """What the investigator asked for -> (an experiment we can really do, "") or (None, why not). blamed: the part it accuses, in its own words.
 

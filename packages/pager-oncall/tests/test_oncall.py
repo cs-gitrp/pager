@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from pager_oncall import changes, experiments, outages, plan, remedies, window
-from pager_oncall.compare import SAME, compare, verdicts
+from pager_oncall.compare import OWN, SAME, compare, verdicts
 from pager_oncall.pager import message
 from pager_oncall.wire import Wire
 
@@ -114,6 +114,21 @@ class Decisions(unittest.TestCase):
         case = world.play()
         self.assertEqual((case.phase, case.why), ("stopped", "two causes look the same"))
 
+    def test_the_right_part_but_another_trouble_and_pager_finds_it_itself(self):
+        """The shop's quotes are short of processor time. Only their new release is suspected, and it stops the same orders."""
+        around = {"checkout": {"p95": 900, "p75": 800, "p50": 700}, "shipping": {"p95": 800, "p75": 700, "p50": 600}}
+        few, all_ = around | {"quote": {"p95": 900}}, around | {"quote": {"p95": 900, "p75": 900, "p50": 900}}
+        shop = {"state": {**SHOP["state"], "changes": [change("quote", 990)], "usual": {"quote": {"memory": 3e7, "cpu": .0025}}}, "window": {"minutes": minutes(few, 10)}}
+        world = World(truth="limit quote processor", heals=("undo",))
+        world.looks = lambda e: all_ if e["kind"] == "change" else few if e.get("what") == "processor" else {}
+        case = world.play(shop=shop)
+        self.assertEqual({s["words"]: s["verdict"] for s in case.suspects}, {"a release": "part", "shipping prices has too little processor": "same", "shipping prices has too little memory": "calm"})
+        self.assertEqual((case.phase, case.plan["cause"]["by"], case.plan["cause"]["named"], case.plan["cause"]["beside"]), ("asking", ["pager"], False, ["s1", "s3"]))
+        world = World()
+        world.looks = lambda e: all_ if e["kind"] == "change" else {}
+        case = world.play(shop=shop)
+        self.assertEqual((case.phase, case.why, case.plan), ("stopped", "the right part, but another trouble", None))
+
     def test_taking_it_away_must_heal(self):
         case = World(heals=("restart",)).play()
         self.assertEqual((case.phase, case.why), ("stopped", "taking it away doesn't heal the copy"))
@@ -176,13 +191,16 @@ class Comparing(unittest.TestCase):
         """All 18 broken runs against each other, at step 2's length and at those of a live run. Each run is once the real shop; each other run with the same fault once the copy."""
         runs = {n: m for n, m in json.loads((Path(__file__).parents[3] / "results/step2/minutes.json").read_text(encoding="utf8")).items() if not n.startswith(("none", "quote-same"))}
         fault, hard, got = (lambda n: n.rsplit("-", 1)[0]), {"quote-release", "quote-cpu"}, {}
+        at = {"quote-release": ["quote"], "quote-cpu": ["quote"], "payment-release": ["payment"], "payment-link": ["checkout", "payment"], "recommendation-memory": ["recommendation"], "database-slow": ["astronomy-db"]}
         for calm, trouble in ((10, 12), (8, 8), (8, 7)):
             cut = {n: {p: {s: {"calm": v["calm"][-calm:], "trouble": v["trouble"][:trouble]} for s, v in signals.items()} for p, signals in m.items()} for n, m in runs.items()}
-            far = {(a, b): compare(cut[a], cut[b]) for a in cut for b in cut if a != b}
+            far = {(a, b): compare(cut[a], cut[b], accused=at[fault(b)]) for a in cut for b in cut if a != b}
             same = [c["distance"] for (a, b), c in far.items() if fault(a) == fault(b)]
             other = [c["distance"] for (a, b), c in far.items() if fault(a) != fault(b) and {fault(a), fault(b)} != hard]
             self.assertLessEqual(max(same), SAME)
             self.assertGreater(min(other), SAME)
+            self.assertLess(max(c["apart"] or 0 for (a, b), c in far.items() if fault(a) == fault(b)), 0.36)                  # the accused part itself: far from the mark on both sides
+            self.assertEqual({c["apart"] for (a, b), c in far.items() if {fault(a), fault(b)} == hard}, {1.0})
             for real, copy in far:
                 if fault(real) != fault(copy):
                     continue
@@ -191,7 +209,20 @@ class Comparing(unittest.TestCase):
                     cause = verdicts(found)["cause"]
                     k = ("quote" if fault(real) in hard else "rest", among, "right" if cause == fault(real) else "none" if cause is None else "wrong")
                     got[k] = got.get(k, 0) + 1
-        self.assertEqual(got, {("rest", True, "right"): 72, ("rest", False, "none"): 72, ("quote", True, "none"): 36, ("quote", False, "wrong"): 36})
+        self.assertEqual(got, {("rest", True, "right"): 72, ("rest", False, "none"): 72, ("quote", True, "right"): 36, ("quote", False, "none"): 36})
+
+
+    def test_the_right_part_with_another_trouble_is_not_the_cause(self):
+        """Everybody around it suffers alike, but half the calls of one are slow and only the slowest few of the other's."""
+        around = {"checkout": {"p95": 900, "p75": 800, "p50": 700}, "shipping": {"p95": 800, "p75": 700, "p50": 600}}
+        few, all_ = minutes(around | {"quote": {"p95": 900}}), minutes(around | {"quote": {"p95": 900, "p75": 900, "p50": 900}})
+        self.assertIsNone(compare(few, few, accused=["quote"])["apart"])                    # its typical call is as quick as ever in both: nothing to hold against it
+        self.assertEqual(compare(all_, all_, accused=["quote"])["apart"], 0)
+        found = compare(few, all_, accused=["quote"])
+        self.assertGreater(found["apart"], OWN)
+        alike = found | {"distance": .1}
+        self.assertEqual((verdicts({"a": [alike]})["cause"], verdicts({"a": [alike]})["why"], verdicts({"a": [alike]})["each"]), (None, "part", {"a": "part"}))
+        self.assertEqual(verdicts({"a": [alike], "b": [alike | {"apart": None, "distance": .2}]})["cause"], "b")      # and it doesn't stand in the way of the right one
 
 
 class Hands(unittest.TestCase):

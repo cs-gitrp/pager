@@ -20,6 +20,7 @@ Taken from the 24 runs of plan step 2 ([REPEAT.md](REPEAT.md)) and checked by a 
 
 | | Run 1 | From run 2 on | |
 |---|---|---|---|
+| **The accused part itself** | | from run 3: **0.5** | It answers its callers the same way: its errors, and how slow its slower and its middle calls are, each at most half a movement apart. See "the second question" below |
 | Same | 0.45 | **0.36** | A distance of this or less. All 18 pairs with the same fault are (the furthest 0.33), and none of the 126 pairs with different faults (the nearest 0.40), the hard pair left out |
 | Close | 0.55 | **0.45** | Not enough: a second copy is broken, and the middle of the two counts |
 | Lead | 0.20 | 0.20 | Every other suspect is at least this much further away. Otherwise: *can't tell* |
@@ -42,8 +43,26 @@ in both copies. The shop's eight quiet minutes happened to be bumpier, so there 
 | Four of the six faults | the right cause, 72 of 72 | no cause, 72 of 72 |
 | The two in the quote service | *can't tell*, 36 of 36 | **the wrong cause, 36 of 36** |
 
-**The hole that is left.** Two troubles in the quote service look the same. If only the wrong one of the two is suspected, Pager calls it proven. Taking it away on the real shop wouldn't heal it, so the fix would be put back, but the sentence "it was this" would have been false.
-Until the map of look-alikes exists (plan step 23), the question says when no other trouble in the same part was tried.
+**The hole this left.** Two troubles in the quote service look the same. If only the wrong one of the two is suspected, Pager calls it proven. Taking it away on the real shop wouldn't heal it, so the fix would be put back, but the sentence "it was this" would have been false.
+It is the worst thing Pager can say, so it was mended before anything else was shown.
+
+## The second question, from run 3 on
+
+*Does the accused part itself fail the same way?* The distance is an average over everybody who suffers, and around the quote service everybody suffers alike: the orders stop. What differs is in the quotes themselves. Without processor time a few of their calls wait about a second and **the middle one is as quick as ever,
+1 ms in all 36 minutes**; with the bad release **the middle one takes about a second, in all 36**. Both were always recorded. We only compared the slowest.
+
+- **The rule.** For the part the copy was broken at (for a line, both ends): its errors, and its slowness at every cut that rests on enough calls, in a typical minute of trouble. Each may differ by at most half of the larger movement. On step 2's runs the same trouble differs by 0.35 at most, another trouble in the same part by 1.0 every time.
+- **Right part, wrong trouble** is now an answer of its own. It can't be the cause, and it doesn't stand in the way of one. Pager then tries what else can go wrong in that part (too little processor, too little memory) without waiting for anybody to name it.
+- **What may be named.** The trouble is named only if it happened in the shop (a change) and a copy with it does the same. Otherwise only the part: what the copy got was made up by us.
+- **What it can't see.** A part that nobody calls, such as a database, or one whose typical call stays quick, can't be asked. And it was tried at one strength each: a starved processor might look like the bad release at some other strength. That is being tried next.
+
+| On step 2's runs, all three lengths | The true cause is among the suspects | It isn't |
+|---|---|---|
+| Four of the six faults | the right cause, 72 of 72 | no cause, 72 of 72 |
+| The two in the quote service | the right cause, **36 of 36** (was: *can't tell*) | no cause, **36 of 36** (was: the wrong one) |
+
+**These are the runs it was found on, so this proves little.** What counts is new ones. *Written on 1 January 2027, 13:01 UTC, while four fresh machines were still recording ([run 53140279711](https://github.com/cs-gitrp/pager/actions/runs/53140279711): the two quote faults, the blocked line, the slow database, other traffic):*
+each of the four once as the real shop, step 2's runs as the copies. **We expect** the right cause in 36 of 36 when it is suspected, no cause in 36 of 36 when it isn't, and nothing will be changed in the rule before the answer stands here.
 
 **What isn't real yet.** The shop, its visitors and its outages are ours; no company runs on it. The investigator reads a recording of the shop, minutes old, not the shop itself. The model is a small open one on a machine without a graphics card, and slow.
 

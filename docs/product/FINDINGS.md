@@ -113,5 +113,6 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **What happened:** with the new rule, on step 2's runs: if the quote service has one trouble and only its *other* one is suspected, Pager calls the wrong one proven, 36 times of 36 ([test](../../packages/pager-oncall/tests/test_oncall.py)). The old rule did it 34 times of 36.
 - **Expected:** we knew the pair looks alike, and had written *can't tell*. That only holds if both are suspected.
 - **Why:** checked: both faults stop the same orders in the same way.
-- **What changed:** the question now says when no other trouble in the same part was tried. The cure is the map of look-alikes, plan step 23. In this shop's six outages it needs the investigator to name the wrong one: a harmless release, put on a copy, changes nothing.
+- **Mended the same day:** the accused part itself now has to fail the same way. How many of its calls are slow tells the two apart in every minute of all six runs ([LIVE](../proof/LIVE.md#the-second-question-from-run-3-on)). My first guess, its processor use, did not: both use less.
+- **What changed before that:** the question says when no other trouble in the same part was tried. The map of look-alikes is plan step 23. In this shop's six outages it needs the investigator to name the wrong one: a harmless release, put on a copy, changes nothing.
 - **Pass bar affected:** none yet; it is the number EVALS P3 will judge.

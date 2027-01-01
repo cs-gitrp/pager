@@ -1,7 +1,7 @@
 """What Pager decides, without touching anything: pure functions and one book of the case. The loop that feeds it is pager.py.
 
 The order of things: what changed just before is put on copies at once, while the investigator still reads. What the investigator suspects joins them. A suspect whose copy fails
-like the real shop, clearly more so than every other, is the cause; taken away again, its copy must heal. Then the fixes are tried on copies broken by that cause, and one question is asked.
+like the real shop, clearly more so than every other, and at the accused part itself too, is the cause; taken away again, its copy must heal. Then the fixes are tried on copies broken by that cause, and one question is asked.
 """
 from __future__ import annotations
 import hashlib
@@ -52,6 +52,7 @@ class Case:
         self.run, self.suspects, self.orders, self.found, self.control = run, [], {}, {}, None
         self.cause, self.fixes, self.lost, self.taken, self.log, self.phase, self.plan, self.why = None, [], set(), False, [], "waiting", None, ""
         self.unopened: list[str] = []
+        self.usual: dict = {}
 
     # ---- small things
 
@@ -82,6 +83,7 @@ class Case:
         now = now or time.time()
         shop, mind = production.get("state", {}), detective.get("state", {})
         real = production.get("window", {}).get("minutes") or {}
+        self.usual = shop.get("usual") or {}
         if self.phase == "waiting" and "changes" in shop:
             before = [c for c in shop["changes"] if c["at"] <= shop["began"] + 60]
             for c in sorted(before, key=lambda c: -c["at"])[:MOST]:
@@ -140,7 +142,7 @@ class Case:
                     if r["went"] != "done":
                         s.update(experiment=None, why="the experiment " + r["went"])
                         break
-                    them.append({**compare(real, r["minutes"]), "copy": c})
+                    them.append({**compare(real, r["minutes"], accused=experiments.parts(s["experiment"])), "copy": c})
             if len(them) > len(self.found.get(s["id"], [])):
                 self.found[s["id"]] = them
                 self.note("compared", suspect=s["id"])
@@ -150,11 +152,23 @@ class Case:
         for s in self.suspects:
             if s["id"] in v["each"]:
                 best = min(self.found[s["id"]], key=lambda c: abs(c["distance"] - v["far"][s["id"]]))
-                s.update(verdict=v["each"][s["id"]], distance=v["far"][s["id"]], held=best["held"], of=best["of"], signs=best["signs"])
+                s.update(verdict=v["each"][s["id"]], distance=v["far"][s["id"]], held=best["held"], of=best["of"], signs=best["signs"], own=best["own"])
         self.v = v
         if v["cause"] != (self.cause or {}).get("id"):
             self.cause = next((s for s in self.suspects if s["id"] == v["cause"]), None)
             self.fixes = []
+
+    def others(self) -> bool:
+        """The right part, but not that trouble: then what else can go wrong in it is tried, without waiting for anybody to name it. True if there was something new to try."""
+        n = len(self.suspects)
+        for part in sorted({s["experiment"]["part"] for s in self.suspects if s.get("verdict") == "part" and s["experiment"]}):
+            for what in ("processor", "memory"):
+                e, _ = experiments.checked({"kind": "limit", "part": part, "what": what}, [], self.usual)
+                if e:
+                    self.suspect("pager", e)
+        if len(self.suspects) > n:
+            self.note("same part, other trouble", n=len(self.suspects) - n)
+        return len(self.suspects) > n
 
     def try_fixes(self, real: dict, copies: dict, shop: dict):
         if not self.cause:
@@ -195,8 +209,11 @@ class Case:
         if open_:
             self.phase = "breaking"
             return False
+        if not self.cause and self.v["why"] == "part" and self.others():
+            self.phase = "breaking"
+            return False
         if not self.cause:
-            return self.stop({"two": "two causes look the same", "close": "nearly, but not enough"}.get(self.v["why"], "none of them fails like the real shop"))
+            return self.stop({"two": "two causes look the same", "close": "nearly, but not enough", "part": "the right part, but another trouble"}.get(self.v["why"], "none of them fails like the real shop"))
         undo = self.fixes[0]
         if undo["result"] is None and not undo.get("void") and undo["copy"]:
             self.phase = "fixing"
@@ -219,7 +236,9 @@ class Case:
         self.plan = {
             "run": self.run, "recommended": best["id"], "asked": round(time.time()),
             "cause": {"id": c["id"], "part": c["experiment"]["part"], "words": c["experiment"]["words"], "experiment": experiments.key(c["experiment"]), "proven": True,
-                      "distance": c["distance"], "lead": self.v["lead"], "held": c["held"], "of": c["of"], "by": c["by"],
+                      "distance": c["distance"], "lead": self.v["lead"], "held": c["held"], "of": c["of"], "by": c["by"], "own": c["own"],
+                      # It happened in the shop, and done to a copy it does the same: then the trouble itself may be named. Otherwise only the part: what the copy got was made up by us.
+                      "named": "changed" in c["by"],
                       # Another trouble in the same part can look just like this one (step 2's hard pair). Was one tried? If not, the question says so.
                       "beside": [s["id"] for s in self.suspects if s["id"] in self.found and s is not c and s["experiment"] and s["experiment"]["part"] == c["experiment"]["part"]]},
             "fixes": [{k: f.get(k) for k in ("id", "words", "remedy", "result", "backAfter", "hurt", "copy")} for f in self.fixes],
@@ -241,7 +260,7 @@ class Case:
 
     def told(self) -> dict:
         """What the screen and the other machines get to see."""
-        show = ("id", "by", "words", "experiment", "said", "why", "changed", "detail", "copies", "verdict", "distance", "held", "of", "signs")
+        show = ("id", "by", "words", "experiment", "said", "why", "changed", "detail", "copies", "verdict", "distance", "held", "of", "signs", "own")
         return {"phase": self.phase, "why": self.why, "log": self.log, "unopened": self.unopened, "control": self.control, "cause": self.cause and self.cause["id"], "verdict": self.v, "plan": self.plan,
                 "suspects": [{k: s[k] for k in show if k in s} for s in self.suspects],
                 "fixes": [{k: f.get(k) for k in ("id", "words", "copy", "result", "backAfter", "hurt", "left", "void")} for f in self.fixes], "lost": sorted(self.lost)}

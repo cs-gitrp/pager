@@ -4,7 +4,7 @@
 
 ## What is done
 
-- **Six outages from the shop, recorded**, one of each open kind: a bad release of card payments, a blocked line to card payments, suggestions with too little memory, a slow database, a bad release of the delivery quotes, delivery quotes without processor time. They are practice: we made them and know them. The sealed ones aren't touched.
+- **Six outages from the shop, recorded**, one of each open kind: a bad release of card payments, a blocked line to card payments, suggestions with too little memory, a slow database, a bad release of the shipping prices (the quote service), shipping prices without processor time. They are practice: we made them and know them. The sealed ones aren't touched.
 - **HolmesGPT 0.50.0, unchanged, behind our gate**, asks each recording, twice per model: 12 investigations a model. At most 30 steps, 600,000 tokens and 20 minutes each. When one of these runs out, the model gets no more tools and has to conclude with what it has.
 - **Three open models** on Kaggle's two T4 cards (2 x 16 GB), all Apache-2.0, served by llama.cpp b13855. Each with the settings its maker recommends for thinking, a context of 65,536 tokens, and as many investigations side by side as fit.
 
