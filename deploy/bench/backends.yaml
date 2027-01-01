@@ -46,7 +46,7 @@ spec:
       securityContext: { runAsUser: 0, runAsNonRoot: false }
       containers:
         - name: prometheus
-          image: quay.io/prometheus/prometheus:v3.17.0
+          image: quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438
           args: ["--config.file=/etc/backends/prometheus.yml", "--storage.tsdb.path=/data/prometheus", "--web.enable-otlp-receiver",
                  "--web.enable-admin-api", "--enable-feature=exemplar-storage"]
           ports: [{ containerPort: 9090 }]
@@ -70,7 +70,7 @@ spec:
       securityContext: { runAsUser: 0, runAsNonRoot: false }
       containers:
         - name: loki
-          image: grafana/loki:3.7.11
+          image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
           args: ["-config.file=/etc/backends/loki.yaml"]
           ports: [{ containerPort: 3100 }]
           readinessProbe: { httpGet: { path: /ready, port: 3100 }, periodSeconds: 3 }
@@ -93,7 +93,7 @@ spec:
       securityContext: { runAsUser: 0, runAsNonRoot: false }
       containers:
         - name: tempo
-          image: grafana/tempo:2.10.11
+          image: grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
           args: ["-config.file=/etc/backends/tempo.yaml"]
           ports: [{ containerPort: 3200 }, { containerPort: 4317 }]
           readinessProbe: { httpGet: { path: /ready, port: 3200 }, periodSeconds: 3 }

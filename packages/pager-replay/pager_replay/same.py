@@ -19,6 +19,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 COUNT, MARK, CLOSE = 500, 0.95, 0.01
 
@@ -43,7 +44,7 @@ def numbers(a: list, b: list) -> str | None:
         x, y = (s.get("values") or ([s["value"]] if "value" in s else s.get("histograms") or [s["histogram"]]) for s in (A[k], B[k]))
         if [p[0] for p in x] != [p[0] for p in y]:
             return f"moments of {k[:120]}: {len(x)} live, {len(y)} recorded"
-        for p, q in zip(x, y):
+        for p, q in zip(x, y, strict=True):
             if p[1] != q[1] and (isinstance(p[1], dict) or not near(p[1], q[1])):
                 return f"number of {k[:120]} at {p[0]}: {str(p[1])[:60]} live, {str(q[1])[:60]} recorded"
     return None
@@ -86,12 +87,12 @@ def words(a: str, b: str, passed: float) -> str | None:
     A, B = tidy(a), tidy(b)
     if len(A) != len(B):
         return f"{len(A)} lines live, {len(B)} recorded"
-    for x, y in zip(A, B):
+    for x, y in zip(A, B, strict=True):
         if x == y:
             continue
         if AGE.sub("#", x) != AGE.sub("#", y):
             return f"live: {x[:160]} | recorded: {y[:160]}"
-        for p, q in zip(AGE.findall(x), AGE.findall(y)):
+        for p, q in zip(AGE.findall(x), AGE.findall(y), strict=True):
             parts = [[(int(n), u) for n, u in re.findall(r"(\d+)([ywdhms])", t)] for t in (p, q)]
             seconds = [sum(n * UNIT[u] for n, u in t) for t in parts]
             if abs(seconds[0] - seconds[1]) > abs(passed) + max(UNIT[t[-1][1]] for t in parts):
@@ -140,7 +141,7 @@ def judge(asked: dict, one: list, two: list, back: list) -> dict:
     """one, two: the live answers, asked twice; back: what the recording said."""
     now, order = asked["now"], list(range(len(asked["questions"])))
     random.Random(0).shuffle(order)
-    out = {"counted": 0, "same": 0, "stores": {}, "misses": [], "live itself unsure": [], "refused live": []}
+    out: dict[str, Any] = {"counted": 0, "same": 0, "stores": {}, "misses": [], "live itself unsure": [], "refused live": []}
     for i in order:
         q, a, b, c = asked["questions"][i], one[i], two[i], back[i]
         assert q["id"] == a["id"] == b["id"] == c["id"]

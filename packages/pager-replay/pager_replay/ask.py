@@ -10,7 +10,6 @@ import gzip
 import json
 import os
 import random
-import re
 import subprocess
 import sys
 import time
@@ -39,7 +38,7 @@ def kubectl(args: list[str], where: dict, timeout=60) -> tuple[int, str]:
     if where.get("kubeconfig"):
         env |= {"KUBECONFIG": where["kubeconfig"], "PAGER_NOW": str(where["now"])}
     try:
-        done = subprocess.run([where.get("kubectl", "kubectl"), *args], capture_output=True, text=True, timeout=timeout, env=env)
+        done = subprocess.run([where.get("kubectl", "kubectl"), *args], capture_output=True, text=True, timeout=timeout, env=env, check=False)
     except subprocess.TimeoutExpired:
         return -1, "no answer in time"
     return done.returncode, done.stdout if done.returncode == 0 else done.stderr
@@ -70,7 +69,9 @@ def values(where, store, path, **params) -> list[str]:
 
 def fill(rng: random.Random, templates: list, n: int) -> list:
     """n different ones, taking the templates in turn so that none crowds out the others."""
-    out, seen, dry, i = [], set(), 0, 0
+    out: list = []
+    seen: set = set()
+    dry = i = 0
     while len(out) < n and dry < 50 * len(templates):
         made = templates[i % len(templates)](rng)
         i += 1
@@ -159,13 +160,13 @@ def loki(where, now, rng):
 
 def tempo(where, now, rng):
     span = {"start": now - 1800, "end": now}
-    code, text = get(where["tempo"] + "/api/v2/search/tag/resource.service.name/values", span)
+    _, text = get(where["tempo"] + "/api/v2/search/tag/resource.service.name/values", span)
     services = sorted(v["value"] for v in json.loads(text)["tagValues"])
-    code, text = get(where["tempo"] + "/api/v2/search/tags", span)
+    _, text = get(where["tempo"] + "/api/v2/search/tags", span)
     tags = sorted(f'{s["name"]}.{t}' for s in json.loads(text)["scopes"] if s["name"] in ("resource", "span") for t in s["tags"])
     found = []
     for i in range(6):          # traces to open by name, from different minutes
-        code, text = get(where["tempo"] + "/api/search", {"q": f'{{ resource.service.name = "{rng.choice(services)}" }}', "start": now - 240 * (i + 1), "end": now - 240 * i, "limit": 40})
+        _, text = get(where["tempo"] + "/api/search", {"q": f'{{ resource.service.name = "{rng.choice(services)}" }}', "start": now - 240 * (i + 1), "end": now - 240 * i, "limit": 40})
         found += [t["traceID"] for t in json.loads(text).get("traces", [])]
     found = sorted(set(found))
     S = lambda r: r.choice(services)

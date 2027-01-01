@@ -27,7 +27,8 @@ def unpack(parts: list[str]):
 class Post:
     def __init__(self, repository: str, issue: int, token: str, senders: tuple[str, ...]):
         self.url, self.token, self.senders = f"{API}/repos/{repository}/issues/{issue}/comments", token, senders
-        self.last, self.since, self.tag, self.half = 0, None, None, {}
+        self.last, self.since, self.tag = 0, None, None
+        self.half: dict = {}
 
     def _ask(self, url: str, body: dict | None = None, tag: str | None = None):
         head = {"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json", "User-Agent": "pager-examinees"}
@@ -46,7 +47,7 @@ class Post:
                         raise
                     time.sleep(wait)
 
-    def fetch(self) -> list[tuple[str, str, object]]:
+    def fetch(self) -> list[tuple[str, str, dict]]:
         """The letters that came since the last time, whole ones only, in order."""
         url = f"{self.url}?per_page=100" + (f"&since={self.since}" if self.since else "")
         try:
@@ -67,7 +68,7 @@ class Post:
                 out.append(letter)
         return out
 
-    def read(self, text: str) -> tuple[str, str, object] | None:
+    def read(self, text: str) -> tuple[str, str, dict] | None:
         head, _, body = text.partition("\n")
         try:
             kind, name, count = head.split()

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from pager_examinees import post                                  # noqa: E402
+from pager_examinees import post
 
 
 class Letters(unittest.TestCase):
@@ -32,7 +32,7 @@ class Letters(unittest.TestCase):
         replies = [{"id": 1, "created_at": "t", "user": {"login": "somebody"}, "body": good}, {"id": 2, "created_at": "t", "user": {"login": "bot"}, "body": good}]
 
         class Reply:
-            headers = {}
+            def __init__(self): self.headers = {}
             def __enter__(self): return self
             def __exit__(self, *_): pass
             def read(self, *_): return json.dumps(replies).encode()

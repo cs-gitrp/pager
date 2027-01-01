@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pager-holmes"))
-from pager_holmes.valid import count  # noqa: E402
+from pager_holmes.valid import count
 
 # the part that was changed, by the names it has in the shop; for a line, both ends
 TRUE = {"payment-release": [r"\bpayment"], "payment-link": [r"\bpayment", r"\bcheckout"], "recommendation-memory": [r"\brecommendation"],

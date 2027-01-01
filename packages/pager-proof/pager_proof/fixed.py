@@ -53,11 +53,11 @@ def outcome(minutes: dict, fix_minute: int) -> dict:
                 lines[part, signal] = series
     if not lines:
         return {"result": "void", "why": "nothing measured where customers are"}
-    level = lambda key: median(known(lines[key]["trouble"][:fix_minute][-LAST:]) or [0.0]) if key in lines else 0.0      # noqa: E731 - just before the fix
+    level = lambda key: median(known(lines[key]["trouble"][:fix_minute][-LAST:]) or [0.0]) if key in lines else 0.0
     still, worse, better, costs, left, back = [], [], [], [], [], 0
     for key, series in lines.items():
         part, signal = key
-        away = lambda values, signal=signal, calm=series["calm"]: cell(signal, calm, values) is not None      # noqa: E731
+        away = lambda values, signal=signal, calm=series["calm"]: cell(signal, calm, values) is not None
         after, was = series["trouble"][fix_minute:], level(key)
         fair = signal == "errors" or level((part, "errors")) < 0.5        # failing is quick: that speed is no measure
         end = after[-LAST:]

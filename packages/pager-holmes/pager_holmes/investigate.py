@@ -10,7 +10,7 @@ import argparse
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import time_machine
@@ -69,8 +69,9 @@ class Counted(LLM):
     no more tools and has to conclude from what it has seen. If even that goes on and on, it is stopped."""
 
     def __init__(self, inner: LLM, most_tokens: int, most_seconds: float = float("inf")):
-        self.inner, self.model, self.most, self.seconds, self.calls = inner, getattr(inner, "model", "?"), most_tokens, most_seconds, []
-        self.began, self.ran_out = time.monotonic(), None
+        self.inner, self.model, self.most, self.seconds, self.began = inner, getattr(inner, "model", "?"), most_tokens, most_seconds, time.monotonic()
+        self.calls: list[dict] = []
+        self.ran_out: str | None = None
 
     def get_context_window_size(self):
         return self.inner.get_context_window_size()
@@ -101,7 +102,7 @@ def investigate(where: dict, alert: str, out: Path, llm: LLM, steps=30, most_tok
     out.mkdir(parents=True, exist_ok=True)
     evidence, model, began = Evidence(out / "evidence.jsonl"), Counted(llm, most_tokens, most_seconds), time.monotonic()
     # The clock on the wall stands at the end of the recording for everything that runs in here. The other clock, for timeouts, runs on.
-    with time_machine.travel(datetime.fromtimestamp(where["now"], timezone.utc), tick=False):
+    with time_machine.travel(datetime.fromtimestamp(where["now"], UTC), tick=False):
         gate = Gate(toolsets(where), evidence, clean)
         (out / "tools.json").write_text(json.dumps(gate.get_all_tools_openai_format(), indent=1), encoding="utf8")
         holmes = ToolCallingLLM(gate, max_steps=steps, llm=model, tool_results_dir=None)

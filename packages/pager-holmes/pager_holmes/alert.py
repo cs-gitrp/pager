@@ -7,7 +7,7 @@ import json
 import sys
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 from statistics import median
 
@@ -36,7 +36,7 @@ def since(values: dict, too_much) -> tuple[float, int] | None:
 
 
 def alert(where: dict) -> str | None:
-    clock = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M UTC")          # noqa: E731
+    clock = lambda t: datetime.fromtimestamp(t, UTC).strftime("%H:%M UTC")
     lines = []
     for part in WATCHED:
         calls = f'traces_span_metrics_calls_total{{service_name="{part}",{SERVED}}}'

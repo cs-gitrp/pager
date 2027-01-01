@@ -39,7 +39,7 @@ def say(*words):
 
 
 def sh(cmd: str, check=True, stdin: str | None = None) -> str:
-    done = subprocess.run(cmd, shell=True, input=stdin, capture_output=True, text=True)
+    done = subprocess.run(cmd, shell=True, input=stdin, capture_output=True, text=True, check=False)          # noqa: S602 - our own pipelines; nothing typed by others gets in
     if check and done.returncode:
         raise RuntimeError(f"{cmd}\n{done.stdout[-2000:]}\n{done.stderr[-3000:]}")
     return done.stdout.strip()
@@ -98,7 +98,7 @@ def wait_ready(limit: int):
 
 def node(cmd: str) -> str:
     """On the machine underneath the shop, where nobody inside the shop can see it."""
-    done = subprocess.run(["docker", "exec", "shop-control-plane", "sh", "-c", cmd], capture_output=True, text=True)
+    done = subprocess.run(["docker", "exec", "shop-control-plane", "sh", "-c", cmd], capture_output=True, text=True, check=False)
     if done.returncode:
         raise RuntimeError(f"{cmd}\n{done.stdout[-1000:]}\n{done.stderr[-2000:]}")
     return done.stdout.strip()
@@ -203,9 +203,9 @@ def minutes(fault_at: int, calm: int, trouble: int, blanks: int = BLANK) -> dict
         seen = [None if t in blank else calls.get(t, 0.0) for t in ticks]
         bad = [raw["failed"].get(service, {}).get(t, 0.0) for t in ticks]
         put(service, "traffic", seen)
-        put(service, "errors", [b / c if c and c >= 1 else None for b, c in zip(bad, seen)])
+        put(service, "errors", [b / c if c and c >= 1 else None for b, c in zip(bad, seen, strict=True)])
         for cut in ("p95", "p75", "p50"):
-            put(service, cut, [raw[cut].get(service, {}).get(t) if c and c >= 1 else None for t, c in zip(ticks, seen)])
+            put(service, cut, [raw[cut].get(service, {}).get(t) if c and c >= 1 else None for t, c in zip(ticks, seen, strict=True)])
     for signal, how in (("memory", max), ("cpu", sum), ("restarts", sum)):
         parts: dict = {}
         for name, values in raw[signal].items():
@@ -227,7 +227,7 @@ def quarter_minutes(fault_at: int, calm: int, trouble: int) -> dict:
 def watch_machine(out: list, stop: threading.Event):
     while not stop.is_set():
         mem = dict(line.split(":") for line in Path("/proc/meminfo").read_text().splitlines())
-        kb = lambda k: int(mem[k].split()[0]) // 1024
+        kb = lambda k, mem=mem: int(mem[k].split()[0]) // 1024
         disk = sh("df -m / | tail -1").split()
         out.append({"t": int(time.time()), "used_mb": kb("MemTotal") - kb("MemAvailable"), "total_mb": kb("MemTotal"),
                     "load": float(Path("/proc/loadavg").read_text().split()[0]), "disk_used_mb": int(disk[2]), "disk_free_mb": int(disk[3])})
@@ -303,7 +303,7 @@ def counted(a, out: Path):
             end = live(out, {"prometheus": PROM, "loki": LOKI, "tempo": TEMPO}, a.seed, lambda: cluster(out))
         else:
             end = cluster(out)
-    except Exception as e:                                   # noqa: BLE001 - the measurements are saved; only the playing back needs this
+    except Exception as e:
         if a.ask:
             raise
         say("no copy of the cluster:", str(e)[-600:])
@@ -397,7 +397,8 @@ def main():
     a.strength = STRENGTH.get(a.fault)
     a.seed = a.seed or 1000 * (1 + list(WAYS).index(a.fault)) + a.copy
     a.out.mkdir(parents=True, exist_ok=True)
-    usage, stop = [], threading.Event()
+    usage: list[dict] = []
+    stop = threading.Event()
     threading.Thread(target=watch_machine, args=(usage, stop), daemon=True).start()
     try:
         build(a.seed)

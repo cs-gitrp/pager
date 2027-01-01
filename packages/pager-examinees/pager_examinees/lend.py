@@ -9,7 +9,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import time_machine
@@ -45,12 +45,12 @@ class NoModel(LLM):
 
 def context(name: str) -> ToolInvokeContext:
     """Only the fields this version has; the rest keep their defaults."""
-    given = {"tool_number": None, "user_approved": False, "llm": NoModel(), "max_token_count": 25_000, "tool_call_id": name, "tool_name": name, "session_approved_prefixes": [], "request_context": None}
+    given: dict[str, object] = {"tool_number": None, "user_approved": False, "llm": NoModel(), "max_token_count": 25_000, "tool_call_id": name, "tool_name": name, "session_approved_prefixes": [], "request_context": None}
     return ToolInvokeContext.model_construct(**{k: v for k, v in given.items() if k in ToolInvokeContext.model_fields})
 
 
 def lend(where: dict, alert: str, out: Path, post: Post) -> None:
-    clock = lambda: time_machine.travel(datetime.fromtimestamp(where["now"], timezone.utc), tick=False)          # noqa: E731
+    clock = lambda: time_machine.travel(datetime.fromtimestamp(where["now"], UTC), tick=False)
     with clock():
         gate = Gate(toolsets(where), Evidence(out / "evidence.jsonl"))
         offered = [t["function"] for t in gate.get_all_tools_openai_format()]

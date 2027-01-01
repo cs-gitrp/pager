@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pager_examinees.post import Post  # noqa: E402
+from pager_examinees.post import Post
 
 PATIENCE = 180
 
@@ -22,7 +22,7 @@ def token() -> str:
 
 
 def latest_offer(post: Post) -> dict:
-    offer = None
+    offer: dict | None = None
     for kind, _, what in post.fetch():
         offer = what if kind == "TOOLS" else offer
     if not offer:
@@ -32,7 +32,8 @@ def latest_offer(post: Post) -> dict:
 
 class Borrowed:
     def __init__(self, post: Post):
-        self.post, self.answers, self.waiting, self.lock = post, {}, 0, threading.Condition()
+        self.post, self.waiting, self.lock = post, 0, threading.Condition()
+        self.answers: dict[str, dict] = {}
         self.offer = latest_offer(post)
         threading.Thread(target=self.listen, daemon=True).start()
 

@@ -28,7 +28,7 @@ sys.exit(subprocess.run([sys.executable, "/tmp/src/packages/pager-examinees/kagg
 
 def kaggle(*args) -> str:
     import os
-    r = subprocess.run([KAGGLE, *args], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"})
+    r = subprocess.run([KAGGLE, *args], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"}, check=False)
     return "\n".join(x for x in (r.stdout + r.stderr).splitlines() if "outdated `kaggle`" not in x)
 
 

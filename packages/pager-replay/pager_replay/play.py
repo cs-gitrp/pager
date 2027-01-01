@@ -92,7 +92,9 @@ def fetch(name: str, into: Path) -> Path:
     else:
         with tarfile.open(pack) as t:
             member = next(m for m in t if m.isfile() and Path(m.name).name == inside)
-            done.write_bytes(t.extractfile(member).read())
+            found_in = t.extractfile(member)
+            assert found_in                                      # it is a file: we just looked
+            done.write_bytes(found_in.read())
     done.chmod(0o755)
     pack.unlink()
     return done
@@ -177,7 +179,7 @@ def kubernetes(recording: Path, work: Path, kube: Path, now: int, port: int, sta
                     "--listen-peer-urls", f"http://127.0.0.1:{port + 1}", "--initial-advertise-peer-urls", f"http://127.0.0.1:{port + 1}",
                     "--initial-cluster", f"default=http://127.0.0.1:{port + 1}", "--log-level", "warn")
     until("etcd", lambda: b"true" in ask(db + "/health"), proc=e, log=elog)
-    batch = []
+    batch: list[dict] = []
 
     def put():
         if batch:
@@ -199,7 +201,7 @@ def kubernetes(recording: Path, work: Path, kube: Path, now: int, port: int, sta
                     f"--token-auth-file={keys / 'tokens.csv'}", "--authorization-mode=RBAC", "--service-cluster-ip-range=10.96.0.0/16", "--endpoint-reconciler-type=none",
                     "--service-account-issuer=https://kubernetes.default.svc.cluster.local", f"--service-account-key-file={keys / 'accounts.key'}",
                     f"--service-account-signing-key-file={keys / 'accounts.key'}", "--allow-privileged=true", "--anonymous-auth=false", "--event-ttl=876000h", env=env)
-    api, trust = f"https://127.0.0.1:{port + 2}", ssl._create_unverified_context()       # our own server on this machine
+    api, trust = f"https://127.0.0.1:{port + 2}", ssl._create_unverified_context()       # noqa: S323 - our own server on this machine
     boss = {"Authorization": f"Bearer {admin}", "Content-Type": "application/json"}
     until("the Kubernetes API", lambda: ask(api + "/readyz", headers=boss, context=trust) == b"ok", proc=a, log=alog)
     roles = api + "/apis/rbac.authorization.k8s.io/v1"

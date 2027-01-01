@@ -35,7 +35,8 @@ def auc(same: list, other: list) -> float:
 
 
 def split(labels: list, gaps: dict, keep=None) -> tuple:
-    same, other = [], []
+    same: list[float] = []
+    other: list[float] = []
     for i, j in combinations(range(len(labels)), 2):
         if keep and (labels[i] not in keep or labels[j] not in keep):
             continue

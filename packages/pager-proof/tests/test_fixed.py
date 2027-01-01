@@ -7,7 +7,7 @@ FAST = [28, 27, 29, 28, 28, 27, 28, 29, 28, 28]
 def shop(errors=None, slow=None):
     n = 14
     part = {"traffic": {"calm": [300] * 10, "trouble": [300] * n}, "errors": {"calm": CALM, "trouble": errors or [0.0] * n}, "p95": {"calm": FAST, "trouble": slow or [28] * n}}
-    return {p: part for p in ("frontend", "frontend-proxy", "checkout")}
+    return dict.fromkeys(("frontend", "frontend-proxy", "checkout"), part)
 
 
 def test_healed_and_when():

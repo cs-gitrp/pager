@@ -1,0 +1,15 @@
+# What the linter looks for. Mistakes and holes, not taste: every rule left out says why.
+target-version = "py311"
+line-length = 220
+
+[lint]
+select = ["E4", "E7", "E9", "F", "B", "BLE", "S", "UP", "C4", "PLE", "PLW1510", "RUF"]
+ignore = [
+  "E701", "E702",           # two short statements on one line read well
+  "E731", "E741",           # a one-line lambda with a name is shorter than a def; l is fine next to its list
+  "S101",                   # asserts live in tests and in measuring scripts, never in front of a person's input
+  "S603", "S607",           # we start kubectl, docker and git by name, with arguments as a list
+  "S310",                   # the addresses are our own stores, or written in the code
+  "S311",                   # random numbers make traffic here, never secrets
+  "S108",                   # the machines are fresh and ours alone
+]

@@ -47,8 +47,8 @@ def cell(signal: str, calm: list, trouble: list) -> Cell | None:
     hold = 1 if signal == "restarts" else HOLD
     signs = (1,) if signal in ("memory", "restarts") else (1, -1)     # less memory only means that a fresh pod took over
     for start in range(len(away) - hold + 1):
-        part = away[start:start + hold]
-        if any(v is None for v in part):
+        part = [v for v in away[start:start + hold] if v is not None]
+        if len(part) < hold:
             continue
         for sign in signs:
             if all(v * sign >= LIMIT * spread for v in part):
@@ -64,7 +64,7 @@ def signals(raw: dict) -> dict:
     if not calls:
         return out
     enough = {part: [c is not None and c >= FEW for c in calls[part]] for part in ("calm", "trouble")}
-    keep = lambda signal: {part: [x if ok else None for x, ok in zip(raw[signal][part], enough[part])] for part in enough}
+    keep = lambda signal: {part: [x if ok else None for x, ok in zip(raw[signal][part], enough[part], strict=True)] for part in enough}
     if "errors" in raw:
         out["errors"] = keep("errors")
     known = [c for c in calls["calm"] if c is not None]
@@ -92,7 +92,7 @@ def cell_gap(signal: str, a: Cell | None, b: Cell | None) -> float:
 
 
 def first_moves(p: dict) -> dict:
-    out = {}
+    out: dict[str, int] = {}
     for (service, _), c in p.items():
         out[service] = min(c.onset, out.get(service, c.onset))
     return out

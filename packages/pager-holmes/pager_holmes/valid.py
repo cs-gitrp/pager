@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-KINDS = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict, "null": type(None)}
+KINDS: dict[str, type | tuple[type, ...]] = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict, "null": type(None)}
 UNREADABLE = re.compile(r"parse error|syntax error|400 Client Error|error 400|bad_data|unknown string format|unknown identifier|unknown (shorthand )?flag|unknown command|"
                         r"invalid (argument|traceql|query|label|parameter)|doesn't have a resource type|jq: error|unable to parse", re.I)
 

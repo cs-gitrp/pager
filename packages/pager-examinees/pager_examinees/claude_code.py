@@ -49,7 +49,7 @@ def usage() -> dict:
     """{'session': 5, 'week': 69}: what the plan has used, read without asking the model anything."""
     with tempfile.TemporaryDirectory() as empty:
         r = subprocess.run([program(), "-p", "/usage", "--no-session-persistence", "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--output-format", "json"],
-                           capture_output=True, text=True, encoding="utf8", cwd=empty, env=clean_env(), timeout=90, stdin=subprocess.DEVNULL)
+                           capture_output=True, text=True, encoding="utf8", cwd=empty, env=clean_env(), timeout=90, stdin=subprocess.DEVNULL, check=False)
     said = json.loads(r.stdout)
     if said.get("local_command") != "usage":
         raise RuntimeError("the usage can't be read, so nothing is started")
@@ -102,7 +102,8 @@ def run(repository: str, out: Path, model: str, effort: str, minutes: int, most:
                 time.sleep(60)
                 try:
                     seen.append(usage())
-                except Exception:                                   # noqa: BLE001 - one reading may fail; the time limit still holds
+                except Exception as e:                              # noqa: BLE001 - one reading may fail; the time limit still holds
+                    print("the usage couldn't be read:", str(e)[:200], flush=True)
                     continue
                 if proc.poll() is None and max(seen[-1][k] - before[k] for k in before) >= most:
                     stopped = f"{most}% of the plan used"
@@ -116,9 +117,9 @@ def run(repository: str, out: Path, model: str, effort: str, minutes: int, most:
     seconds = round(time.monotonic() - began, 1)
     Post(repository, issue, token(), ()).send("STOP", "end", {})
     lines = [json.loads(x) for x in (here / "stream.jsonl").read_text(encoding="utf8").splitlines() if x.startswith("{")]
-    last = next((x for x in reversed(lines) if x.get("type") == "result"), {})
+    last: dict = next((x for x in reversed(lines) if x.get("type") == "result"), {})
     asked = [b["name"] for x in lines if x.get("type") == "assistant" for b in x["message"]["content"] if b.get("type") == "tool_use" and b["name"].startswith("mcp__")]
-    start = next((x for x in lines if x.get("subtype") == "init"), {})
+    start: dict = next((x for x in lines if x.get("subtype") == "init"), {})
     result = {"examinee": "Claude Code " + start.get("claude_code_version", "?"), "model": model, "effort": effort, "alert": offer["alert"], "answer": last.get("structured_output"), "report": last.get("result"),
               "tool calls": len(asked), "turns": last.get("num_turns"), "seconds": seconds, "stopped": stopped, "tools it had": start.get("tools"), "cost at list price": last.get("total_cost_usd"),
               "tokens": last.get("usage"), "plan before": before, "plan after": usage(), "plan on the way": seen}

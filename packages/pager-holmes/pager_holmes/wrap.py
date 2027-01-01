@@ -15,7 +15,8 @@ import json
 import threading
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 
 from holmes.core.tools import StructuredToolResult, StructuredToolResultStatus as Status, Tool, ToolInvokeContext, Toolset, ToolsetStatusEnum
 from holmes.core.tools_utils.tool_executor import ToolExecutor
@@ -108,7 +109,7 @@ class Gate(ToolExecutor):
         silent = [(t.name, t.error) for t in toolsets if t.status != ToolsetStatusEnum.ENABLED]
         if silent:
             raise NotWrapped(f"these don't answer, so the investigation would be blind there: {silent}")
-        self.tools_by_name = {name: Wrapped(tool, name, clean, evidence) for name, tool in self.tools_by_name.items()}
+        self.tools_by_name = {name: Wrapped(tool, name, clean, evidence) for name, tool in self.tools_by_name.items()}          # type: ignore[has-type]
         self.check()
 
     def check(self) -> None:

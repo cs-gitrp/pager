@@ -12,14 +12,15 @@ jobs:
     timeout-minutes: 75
     strategy: { fail-fast: false, max-parallel: 20, matrix: { run: "${{ fromJSON(inputs.runs) }}" } }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
       - run: |
           set -- $RUN
           echo "NAME=$1+$2-$COPY" >> "$GITHUB_ENV"
           PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --fault "$1" --fix "$2" --copy "$COPY" --out out
         env: { RUN: "${{ matrix.run }}", COPY: "${{ inputs.copy }}" }
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: "fix-${{ env.NAME }}", path: out, retention-days: 60, overwrite: true }
   judge:
@@ -27,9 +28,10 @@ jobs:
     needs: fix
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: { pattern: fix-*, path: runs }
       - run: PYTHONPATH=packages/pager-proof python3 -m pager_proof.fixed runs fixes.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with: { name: fixes-verdict, path: fixes.json, retention-days: 90, overwrite: true }

@@ -2,8 +2,8 @@ from pager_holmes import alert
 
 
 def test_it_needs_two_minutes_in_a_row():
-    calm = {i: 0.01 for i in range(10)}
-    much = lambda v, n: v > n + 0.03                                                  # noqa: E731
+    calm = dict.fromkeys(range(10), 0.01)
+    much = lambda v, n: v > n + 0.03
     assert alert.since(calm | {10: 0.5, 11: 0.01, 12: 0.01}, much) is None
     assert alert.since(calm | {10: 0.5, 11: 0.4, 12: 0.01}, much) == (0.01, 10)
     assert alert.since({0: 0.0, 1: 0.9, 2: 0.9}, much) is None                       # too little seen to know what's normal

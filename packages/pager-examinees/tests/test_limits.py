@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from pager_examinees.claude_code import SETTINGS, may_start, read_usage      # noqa: E402
+from pager_examinees.claude_code import SETTINGS, may_start, read_usage
 
 SAID = "You are currently using your subscription\n\nCurrent session: 5% used · resets 8pm\nCurrent week (all models): 69% used · day 6 of 7\nCurrent week (Fable): 0% used"
 

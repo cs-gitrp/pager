@@ -16,11 +16,12 @@ jobs:
     timeout-minutes: 75
     strategy: { fail-fast: false, matrix: { steps: "${{ fromJSON(inputs.steps) }}" } }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
       - run: PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --trial $STEPS --out out
         env: { STEPS: "${{ matrix.steps }}" }
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: "trial-${{ strategy.job-index }}", path: out, retention-days: 5 }
   run:
@@ -35,10 +36,12 @@ jobs:
         fault: ${{ fromJSON(inputs.what == 'rehearsal' && inputs.faults || '["payment-release", "payment-link", "recommendation-memory", "database-slow", "quote-release", "quote-cpu", "quote-same", "none"]') }}
         copy: ${{ fromJSON(inputs.what == 'rehearsal' && inputs.copies || '[1, 2, 3]') }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
-      - run: PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --fault '${{ matrix.fault }}' --copy ${{ matrix.copy }} --out out
-      - uses: actions/upload-artifact@v7
+      - run: PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --fault "$FAULT" --copy "$COPY" --out out
+        env: { FAULT: "${{ matrix.fault }}", COPY: "${{ matrix.copy }}" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: "${{ inputs.what == 'counted' && 'run' || 'rehearsal' }}-${{ matrix.fault }}-${{ matrix.copy }}", path: out, retention-days: 60, overwrite: true }
   judge:
@@ -46,9 +49,10 @@ jobs:
     needs: run
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: { pattern: run-*, path: runs }
       - run: PYTHONPATH=packages/pager-proof python3 -m pager_proof.repeat runs repeat.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with: { name: verdict, path: repeat.json, retention-days: 90, overwrite: true }

@@ -42,7 +42,7 @@ def say(*words):
 
 
 def run(cmd: str, **more) -> str:
-    r = subprocess.run(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **more)
+    r = subprocess.run(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, **more)           # noqa: S602 - commands written in this file
     say(f"$ {cmd[:150]} -> {r.returncode}")
     if r.returncode:
         raise SystemExit(r.stdout[-3000:])
@@ -70,10 +70,10 @@ def get(url: str, data=None, timeout=900):
 
 def cards() -> list[dict]:
     try:
-        rows = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,memory.total,utilization.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.splitlines()
+        rows = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.used,memory.total,utilization.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True, check=False).stdout.splitlines()
     except FileNotFoundError:
         return []
-    return [dict(zip(("name", "used", "total", "busy"), (x.strip() for x in r.split(",")))) for r in rows if r.strip()]
+    return [dict(zip(("name", "used", "total", "busy"), (x.strip() for x in r.split(",")), strict=True)) for r in rows if r.strip()]
 
 
 @contextlib.contextmanager
@@ -91,7 +91,7 @@ def served(name: str, m: dict, files: list[Path]):
             procs.append(subprocess.Popen([str(c) for c in cmd], stdout=log, stderr=subprocess.STDOUT, env=env))
             urls.append(f"http://127.0.0.1:{8090 + i}")
         end = time.time() + 900
-        for p, url in zip(procs, urls):
+        for p, url in zip(procs, urls, strict=True):
             while True:
                 try:
                     if get(url + "/health", timeout=5).get("status") == "ok":
@@ -135,7 +135,7 @@ def investigated(name, m, url, where: dict, letter: str, n: int, job: dict) -> d
         cmd = [PY, "-m", "pager_holmes.investigate", W / f"where-{letter}.json", W / f"alert-{letter}.txt", out / "it", "--model", f"openai/{name}", "--api-base", url + "/v1",
                "--steps", job["steps"], "--tokens", job["tokens"], "--minutes", job["minutes"]]
         try:
-            code = subprocess.run([str(c) for c in cmd], stdout=log, stderr=subprocess.STDOUT, env=env, timeout=60 * job["minutes"] * 2 + 300).returncode
+            code = subprocess.run([str(c) for c in cmd], stdout=log, stderr=subprocess.STDOUT, env=env, timeout=60 * job["minutes"] * 2 + 300, check=False).returncode
         except subprocess.TimeoutExpired:
             code = "too long"
     return {"recording": letter, "try": n, "code": code, "began": round(began - BEGAN), "seconds": round(time.time() - began, 1)}
@@ -176,7 +176,7 @@ def main():
     models, gpu = json.loads((HERE / "models.json").read_text()), bool(cards())
     result = {"job": job, "cards": cards(), "cpus": os.cpu_count(), "commit": run(f"git -C {ROOT} rev-parse HEAD").strip(), "models": {}}
     say(result["cards"], shutil.disk_usage("/tmp"))
-    save = lambda: (OUT / "result.json").write_text(json.dumps(result, indent=1))               # noqa: E731
+    save = lambda: (OUT / "result.json").write_text(json.dumps(result, indent=1))
     (W / "llama").mkdir(parents=True, exist_ok=True)
     for pack, sha in BUILDS[gpu]:
         run(f"tar xzf {fetch(LLAMA + pack, sha, W / pack)} -C {W}/llama --strip-components 1")

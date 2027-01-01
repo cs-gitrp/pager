@@ -9,7 +9,8 @@ jobs:
     timeout-minutes: 10
     env: { UV_PYTHON: "3.12", PYTHONPATH: packages/pager-holmes }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
       - run: pipx install uv==0.14.0
       - run: uv venv /tmp/holmes && uv pip install --python /tmp/holmes --require-hashes -r packages/pager-holmes/requirements.txt
       - run: /tmp/holmes/bin/python -m pytest -q -rP --tb=short packages/pager-holmes/tests

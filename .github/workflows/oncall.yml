@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 300
     permissions: { contents: write, actions: read }          # write: its own diary under refs/live. read: the answer of the reviewer
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: { persist-credentials: false }
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
       - name: Sell, break, wake
@@ -26,7 +26,7 @@ jobs:
         run: |
           nohup python3 -m pager_oncall.production --outage "$OUTAGE" --out recording > production.log 2>&1 & echo $! > pid
           until [ -e recording.ready ] || ! kill -0 "$(cat pid)" 2>/dev/null; do sleep 5; done; tail -40 production.log
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: hashFiles('recording.ready') != ''
         with: { name: recording, path: recording, retention-days: 30 }
       - name: Wait for a Yes, apply it, watch
@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 90
     outputs: { copies: "${{ steps.woken.outputs.copies }}" }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: { persist-credentials: false }
       - id: woken
         env: { COPIES: "${{ inputs.copies }}" }
@@ -51,7 +51,7 @@ jobs:
     permissions: { contents: write }
     strategy: { fail-fast: false, matrix: { n: "${{ fromJSON(needs.wake.outputs.copies) }}" } }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: { persist-credentials: false }
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1
       - run: python3 -m pager_oncall.copy --who "copy-$N"
@@ -64,7 +64,7 @@ jobs:
     permissions: { contents: write }
     outputs: { ask: "${{ steps.case.outputs.ask }}" }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: { persist-credentials: false }
       - id: case
         run: python3 -m pager_oncall.pager --copies "$COPIES"
@@ -86,7 +86,7 @@ jobs:
       FILE: ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf
       SHA: 27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: { persist-credentials: false }
       - run: sudo systemctl stop docker.socket docker.service; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1; free -m; nproc
       - name: Tell the others what it does
@@ -103,7 +103,7 @@ jobs:
           for i in $(seq 120); do curl -fs http://127.0.0.1:8088/health && break; sleep 2; done || { tail -40 /tmp/llama.log; exit 1; }
           touch out/ready
       - name: Kubernetes to read from
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: { name: kube, path: kube, run-id: "${{ inputs.kube }}", github-token: "${{ github.token }}" }
       - id: called
         name: Wait to be called
@@ -127,7 +127,7 @@ jobs:
         run: |
           [ -e out/answer.json ] || [ -e out/failed ] || echo "The investigator stopped without an answer." > out/failed
           sleep 45; cat /tmp/tell.log; free -m; tail -5 /tmp/play.log /tmp/llama.log || true
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: investigation, path: out, retention-days: 90 }
   keep:
@@ -135,8 +135,8 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: { persist-credentials: false }
       - run: git fetch -q origin "refs/live/$GITHUB_RUN_ID/*:refs/live/$GITHUB_RUN_ID/*" && git bundle create diary.bundle $(git for-each-ref --format='%(refname)' "refs/live/$GITHUB_RUN_ID")
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with: { name: diary, path: diary.bundle, retention-days: 90 }

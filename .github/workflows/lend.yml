@@ -1,16 +1,18 @@
 # Plays a recording and lends the tools to an examinee on another machine. Only for a private copy of this repository: its letters are the comments of an issue there.
 name: Lend the tools
 on: { push: { branches: [examinee] } }
-permissions: { contents: read, issues: write }
+permissions: {}
 env: { RECORDING: "52965677039", KUBE: "52970896119" }
 jobs:
   lend:
     if: github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions: { contents: read, issues: write }   # the letters are comments of an issue
     env: { UV_PYTHON: "3.12", PYTHONPATH: "packages/pager-holmes:packages/pager-replay:packages/pager-examinees", GH_TOKEN: "${{ github.token }}" }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
       - run: sudo systemctl stop docker.socket docker.service; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1; free -m; nproc
       - name: The recording, from the public repository
         run: |
@@ -26,6 +28,6 @@ jobs:
       - run: GITHUB_TOKEN="$GH_TOKEN" /tmp/holmes/bin/python -m pager_examinees.lend where.json out/alert.txt out "$GITHUB_REPOSITORY" "$(basename "$(cat out/issue.txt)")"
       - if: always()
         run: gh issue close "$(cat out/issue.txt)" || true; free -m; tail -5 /tmp/play.log
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: lent, path: out, retention-days: 90 }

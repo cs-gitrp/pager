@@ -199,7 +199,7 @@ def test_from_alert_to_suspects(shop, tmp_path):
     r = inv.investigate(where, "Orders fail", tmp_path / "out", model)
     assert r["answer"]["suspects"][0]["part"] == "payment" and r["report"] == "Checkout can't reach payment."
     assert (r["model calls"], r["tokens in"], r["tool calls"]) == (3, 30, 1)
-    path, q = next(x for x in asked if x[0].endswith("query_range"))
+    _, q = next(x for x in asked if x[0].endswith("query_range"))
     assert datetime.fromisoformat(q["end"]).timestamp() == NOW                # "now" is the end of the recording
     assert "0.97" in model.shown[1]
 

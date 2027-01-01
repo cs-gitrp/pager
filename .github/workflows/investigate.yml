@@ -26,11 +26,12 @@ jobs:
     timeout-minutes: 240
     env: { UV_PYTHON: "3.12", PYTHONPATH: "packages/pager-holmes:packages/pager-replay" }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
       - run: sudo systemctl stop docker.socket docker.service; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1; free -m; nproc
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: { name: "${{ inputs.artifact }}", path: recording, run-id: "${{ inputs.recording }}", github-token: "${{ github.token }}" }
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with: { name: kube, path: kube, run-id: "${{ inputs.kube }}", github-token: "${{ github.token }}" }
       - run: pipx install uv==0.14.0 && uv venv /tmp/holmes && uv pip install -q --python /tmp/holmes --require-hashes -r packages/pager-holmes/requirements.txt
       - name: The model
@@ -52,6 +53,6 @@ jobs:
         run: timeout 200m /tmp/holmes/bin/python -m pager_holmes.investigate where.json out/alert.txt out --model "openai/${{ matrix.model }}" --api-base http://127.0.0.1:8088/v1 --steps "$STEPS"
       - if: always()
         run: free -m; grep -E "prompt eval|eval time|error|failed" /tmp/llama.log | tail -60 | tee out/speed.txt; tail -5 /tmp/play.log
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: "investigation-${{ matrix.model }}", path: out, retention-days: 90, overwrite: true }

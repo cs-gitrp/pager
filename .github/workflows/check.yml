@@ -1,14 +1,44 @@
+# Runs on every push, and once a week because the world changes even when we don't: a hole found in something we borrowed shows up here.
 name: Checks
-on: { push: { branches: [main] }, pull_request: {} }
+on: { push: { branches: [main] }, pull_request: {}, schedule: [{ cron: "17 5 * * 1" }], workflow_dispatch: {} }
 permissions: { contents: read }
+concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   proof:
+    name: The tests
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
       - run: PYTHONPATH=packages/pager-proof python3 -m unittest discover -s packages/pager-proof/tests
       - run: PYTHONPATH=packages/pager-replay python3 -m unittest discover -s packages/pager-replay/tests
       - run: PYTHONPATH=packages/pager-examinees python3 -m unittest discover -s packages/pager-examinees/tests
       - run: PYTHONPATH=packages/pager-oncall:packages/pager-proof:packages/pager-bench:packages/pager-replay:packages/pager-holmes python3 -m unittest discover -s packages/pager-oncall/tests
       - run: python3 -m compileall -q packages
+  reading:
+    name: Mistakes, types, workflows and what we borrow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env: { UV_PYTHON: "3.12" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
+      - run: pipx install uv==0.14.0 && uv venv -q /tmp/checks && uv pip install -q --python /tmp/checks --require-hashes -r .github/checks/requirements.txt && echo /tmp/checks/bin >> "$GITHUB_PATH"
+      - run: ruff check packages
+      - if: ${{ !cancelled() }}
+        run: mypy
+      - if: ${{ !cancelled() }}
+        run: zizmor --offline .github
+      - if: ${{ !cancelled() }}
+        run: pip-audit --require-hashes --disable-pip -r packages/pager-holmes/requirements.txt && pip-audit --require-hashes --disable-pip -r .github/checks/requirements.txt
+  secrets:
+    name: No secrets, in any commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - run: |
+          curl -fsSL -o /tmp/g.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/g.tgz" | sha256sum -c && tar xzf /tmp/g.tgz -C /tmp gitleaks && /tmp/gitleaks git --no-banner --redact .

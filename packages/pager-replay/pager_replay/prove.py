@@ -20,7 +20,7 @@ def main(recording: Path, kube: Path, out: Path) -> int:
         start = time.time()
         save(out / "played.json.gz", ask_all(asked["questions"], where))
         print(f"{len(asked['questions'])} questions in {time.time() - start:.0f} s", flush=True)
-    return subprocess.run([sys.executable, "-m", "pager_replay.same", str(recording), str(out / "played.json.gz"), str(out / "playback.json")]).returncode
+    return subprocess.run([sys.executable, "-m", "pager_replay.same", str(recording), str(out / "played.json.gz"), str(out / "playback.json")], check=False).returncode
 
 
 if __name__ == "__main__":
