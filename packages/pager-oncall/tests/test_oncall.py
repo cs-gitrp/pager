@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pager_oncall import changes, experiments, outages, plan, remedies, window
 from pager_oncall.compare import compare, verdicts
+from pager_oncall.pager import message
 from pager_oncall.wire import Wire
 
 CALM = {"checkout": (70, 0.0, 28), "payment": (70, 0.0, 2), "frontend": (2400, 0.0, 30), "frontend-proxy": (1250, 0.0, 30), "quote": (70, 0.0, 2), "shipping": (140, 0.0, 5), "email": (70, 0.0, 4)}
@@ -135,6 +136,19 @@ class Decisions(unittest.TestCase):
         p = World().play().plan
         p["fixes"][0]["remedy"]["part"] = "checkout"
         self.assertNotEqual(plan.fingerprint(p), p["fingerprint"])
+
+
+class Speaking(unittest.TestCase):
+    def test_an_order_alone_is_news(self):
+        """1 Jan 2027, run 53128196302: the second copy of a suspect was ordered and nobody was told, because the message shared its lists with the case."""
+        w = World()
+        w.case.look(SHOP, {"state": {"phase": "reading"}}, w.copies, now=100)
+        told = message(w.case)
+        w.case.suspects[0]["verdict"] = "close"
+        told["state"]["suspects"][0]["verdict"] = "close"
+        w.case.break_copies(w.copies)
+        self.assertEqual(len(w.case.suspects[0]["copies"]), 2)
+        self.assertNotEqual(message(w.case), told)
 
 
 class Comparing(unittest.TestCase):
