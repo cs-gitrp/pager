@@ -116,3 +116,11 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **Mended the same day:** the accused part itself now has to fail the same way. How many of its calls are slow tells the two apart in every minute of all six runs ([LIVE](../proof/LIVE.md#the-second-question-from-run-3-on)). My first guess, its processor use, did not: both use less.
 - **What changed before that:** the question says when no other trouble in the same part was tried. The map of look-alikes is plan step 23. In this shop's six outages it needs the investigator to name the wrong one: a harmless release, put on a copy, changes nothing.
 - **Pass bar affected:** none yet; it is the number EVALS P3 will judge.
+
+### F-0014 · 1 Jan 2027 · With the calendar frozen, no timeout ever ran out
+- **What happened:** HolmesGPT works on a recording with the date held still at the recording's end. The library we used for that (time-machine 2.19) also holds the stopwatch that timeouts are measured with. A free rehearsal on Kaggle showed it: with our new limit in minutes, both investigations stopped before their first question, "1,798,723,664 seconds used".
+- **Expected:** only the date to stand still. A comment in our code said so, and nobody had tested it.
+- **Why:** checked: inside the frozen clock, a wait of half a second had not ended after three.
+- **What it could have done:** let one stuck tool hang an investigation for as long as the machine lives. It also made every "seconds" in our earlier evidence files 0. It didn't change what the model saw or answered.
+- **What changed:** time-machine 3.6, which leaves the stopwatch alone, and a test that waits inside the frozen clock.
+- **Pass bar affected:** none.

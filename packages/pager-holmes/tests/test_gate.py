@@ -5,7 +5,9 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import queue
 import threading
+import time
 import urllib.parse
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -221,3 +223,20 @@ def test_when_the_time_runs_out_too():
     counted.began -= 61
     counted.completion(messages=[], tools=[{"type": "function"}], tool_choice="auto")
     assert slow.tools is None and counted.ran_out == "time"
+
+
+def test_the_date_stands_still_but_timeouts_run(shop, tmp_path):
+    """A frozen stopwatch ended every investigation at its first question, and would have let a stuck tool hang for ever."""
+    class Waits(Script):
+        def completion(self, messages, tools=None, **k):
+            gone = threading.Event()
+
+            def wait():
+                with pytest.raises(queue.Empty):
+                    queue.Queue().get(timeout=0.2)
+                gone.set()
+            threading.Thread(target=wait, daemon=True).start()
+            assert gone.wait(5) and time.time() == NOW
+            return super().completion(messages, tools, **k)
+    r = inv.investigate(shop[0], "Orders fail", tmp_path / "out", Waits("it was payment", '{"suspects": [], "unsure": true}'), most_seconds=60)
+    assert r["ran out of"] is None and all(0.2 <= c["seconds"] < 5 for c in r["calls"])
