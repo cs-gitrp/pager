@@ -1,0 +1,119 @@
+{
+ "what": "docs/proof/LIVE.md, 'The second question': the prediction of 1 January 2027, 13:01 UTC, judged 13:19 UTC with the third rule, unchanged",
+ "recordings": "run 53140279711",
+ "counts": {
+  "suspected right": 27,
+  "not suspected none": 36,
+  "suspected none": 9
+ },
+ "missed": [
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-1",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.138,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-2",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.134,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-3",
+   "minutes": [
+    10,
+    12
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.152,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-1",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.1,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-2",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.074,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-3",
+   "minutes": [
+    8,
+    8
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.1,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-1",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.069,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-2",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.076,
+   "apart": 1.0
+  },
+  {
+   "real": "quote-cpu-31",
+   "copy": "quote-cpu-3",
+   "minutes": [
+    8,
+    7
+   ],
+   "said": "none",
+   "why": "part",
+   "distance": 0.082,
+   "apart": 1.0
+  }
+ ]
+}

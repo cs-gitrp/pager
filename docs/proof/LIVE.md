@@ -64,6 +64,17 @@ It is the worst thing Pager can say, so it was mended before anything else was s
 **These are the runs it was found on, so this proves little.** What counts is new ones. *Written on 1 January 2027, 13:01 UTC, while four fresh machines were still recording ([run 53140279711](https://github.com/cs-gitrp/pager/actions/runs/53140279711): the two quote faults, the blocked line, the slow database, other traffic):*
 each of the four once as the real shop, step 2's runs as the copies. **We expect** the right cause in 36 of 36 when it is suspected, no cause in 36 of 36 when it isn't, and nothing will be changed in the rule before the answer stands here.
 
+**The answer, 13:19 UTC: wrong on the first count, right on the second.** Counted like the table above, with the rule unchanged ([the minutes](../../results/live/fresh-1-minutes.json), [the misses](../../results/live/prediction-1.json)):
+
+| Four fresh recordings, all three lengths | Expected | Came out |
+|---|---|---|
+| The true cause is among the suspects | the right cause, 36 of 36 | the right cause, **27 of 36**; no cause, 9 |
+| It isn't | no cause, 36 of 36 | no cause, **36 of 36** |
+
+- **All nine misses are the starved quote service**, and all nine are silence, not a false *it was this*: "right part, another trouble", at a distance of 0.07 to 0.15.
+- **Why.** Starved like that, about one call in four is slow. The rule looks at the call one in four from the top, so each minute it lands on a slow one or a quick one: 740 ms or 1.7 ms. In the fresh run 6 of 12 minutes were slow, in step 2's first copy 4 of 12, and the middle minute falls on different sides. We measured where a line falls, and not how many calls are slow.
+- **So the third rule is not fit for use**, though it fails on the safe side. The next version counts the slow calls themselves. It will be found on these runs and on step 2's, so it, too, gets a prediction on recordings that don't exist yet.
+
 **What isn't real yet.** The shop, its visitors and its outages are ours; no company runs on it. The investigator reads a recording of the shop, minutes old, not the shop itself. The model is a small open one on a machine without a graphics card, and slow.
 
 ## Runs
