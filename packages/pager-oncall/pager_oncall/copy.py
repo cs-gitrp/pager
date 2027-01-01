@@ -73,6 +73,8 @@ class Copy:
                 went = "could not be done: " + str(e)[-400:]
             self.mark("broken" if kind == "break" else "left alone")
             time.sleep(max(0, self.at + 60 * order["minutes"] + 20 - time.time()))
+            if felt := self.felt():                              # some troubles creep in. Then the minutes count from there, or there is too little to compare
+                time.sleep(max(0, felt + 60 * order["minutes"] + 20 - time.time()))
             self.hand_over(key, went=went, at=self.at)
         elif kind == "fix":
             fix_at, went = round(time.time()), "done"
@@ -85,12 +87,16 @@ class Copy:
             time.sleep(max(0, fix_at + 60 * order["minutes"] + 20 - time.time()))
             self.hand_over(key, went=went, at=self.at, fix_at=fix_at - self.at)
 
+    def felt(self) -> int | None:
+        """The second in which this copy's customers began to feel it, if they did."""
+        now, start = round(time.time()), self.at - 60 * CALM
+        start += -start % measure.STEP
+        return measure.began(measure.picture(measure.raw(bench, start, now), start, now, self.at), self.at)
+
     def hand_over(self, key: str, **more):
         """The minutes, from when customers began to feel it where they did, otherwise from when we broke it. The real shop is read in the same way."""
         now = round(time.time())
-        start = self.at - 60 * CALM
-        start += -start % measure.STEP
-        felt = None if "fix_at" in more else measure.began(measure.picture(measure.raw(bench, start, now), start, now, self.at), self.at)
+        felt = None if "fix_at" in more else self.felt()
         zero = felt or self.at
         self.results = {**self.results, f"result-{key}": {**more, "felt": felt, "minutes": bench.minutes(zero, min(CALM, int(zero - self.start) // 60), (now - 15 - zero) // 60, blanks=99)}}
         self.mark("waiting", done={**self.state["done"], key: now})

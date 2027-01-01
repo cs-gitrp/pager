@@ -32,7 +32,7 @@ def pick(wanted: str) -> str:
 
 def seal(outage: str) -> tuple[str, dict]:
     """(the fingerprint to show at once, what opens it later)."""
-    letter = {"outage": outage, "words": OUTAGES[outage], "salt": secrets.token_hex(16)}
+    letter = {"outage": outage, "words": OUTAGES[outage], "noise": secrets.token_hex(16)}
     return hashlib.sha256(json.dumps(letter, sort_keys=True).encode()).hexdigest(), letter
 
 

@@ -7,7 +7,8 @@ from __future__ import annotations
 import re
 
 KEPT = "(kept back)"
-NAMED = re.compile(r"(?:^|[^a-z])(?:pass|passwd|password|passphrase|pwd|secrets?|tokens?|credentials?|api_?key|(?:access|private|secret|signing|encryption)_?key|dsn|auth|cookie|salt)(?:$|[^a-z])", re.I)
+NAMED = re.compile(r"pass|pwd|secret|token|credential|(?:api|access|private|signing|encryption|master|ssh)[_-]?key|(?:^|[^a-z])(?:pw|pin|dsn|cookie)(?:$|[^a-z])|auth(?!or)", re.I)      # anywhere in the name: DBPASS, clientSecret
+FLAG = re.compile(r"--?[a-z][a-z0-9-]*", re.I)
 PLAIN = re.compile(r"-?[\d.]{1,20}[a-zA-Z%]{0,3}|true|false|(?:[a-z]{2,10}://)?[a-z0-9.-]{1,80}:\d{1,5}(?:/[a-z/]{0,40})?|[a-z]{1,20}", re.I)
 SHAPES = [re.compile(s) for s in (
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)",
@@ -21,7 +22,21 @@ SHAPES = [re.compile(s) for s in (
 
 def plain(name: str, value: str) -> bool:
     """May this setting be said aloud?"""
-    return not NAMED.search(name) and bool(PLAIN.fullmatch(value))
+    return not NAMED.search(name) and not re.search(r"key", name, re.I) and bool(PLAIN.fullmatch(value))
+
+
+def harmless(words: list[str] | None) -> bool:
+    """May this command be said aloud? Only if every word of it is plain: a key can stand anywhere in a command, also right after the option that names it."""
+    before = ""
+    for word in words or []:
+        option, _, value = word.partition("=")
+        if FLAG.fullmatch(option):
+            if NAMED.search(option) or (value and not plain(option, value)):
+                return False
+        elif not (plain(before, word) or re.fullmatch(r"(?:/[a-z0-9._-]{1,30}){1,8}", word, re.I)):
+            return False
+        before = option if FLAG.fullmatch(option) else ""
+    return True
 
 
 def text(said: str) -> str:
@@ -42,6 +57,6 @@ def hush(what):
 
 
 def kept(fields: dict) -> list[str]:
-    """The names of what may not be said of a changed container: settings that don't look harmless, and a command with something like a key in it."""
+    """The names of what may not be said of a changed container: settings and commands that don't look harmless, and an image with a key in its address."""
     out = [e["name"] for e in fields.get("env", []) if e.get("value") and not plain(e["name"], e["value"])]
-    return out + [what for what in ("image", "command", "args") if hush(fields.get(what)) != fields.get(what)]
+    return out + [what for what in ("command", "args") if not harmless(fields.get(what))] + (["image"] if hush(fields.get("image")) != fields.get("image") else [])

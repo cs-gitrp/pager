@@ -115,5 +115,7 @@ class Teller(threading.Thread):
 
 
 def here(who: str | None, run: str | None = None) -> Wire:
-    """On a GitHub machine: this run, this repository, this job's own key."""
+    """On a GitHub machine: this run, this repository, this job's own key. A run plays once: pressed again, its machines would hear the old plan and the old Yes, and obey them in a new shop."""
+    if who and os.environ.get("GITHUB_RUN_ATTEMPT", "1") != "1":
+        raise SystemExit("A run plays once. Start a new one instead.")
     return Wire(run or os.environ["GITHUB_RUN_ID"], who, f"https://github.com/{os.environ['GITHUB_REPOSITORY']}", os.environ.get("GH_TOKEN"))

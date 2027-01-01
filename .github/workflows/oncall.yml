@@ -14,7 +14,7 @@ env: { PYTHONPATH: "packages/pager-oncall:packages/pager-bench:packages/pager-pr
 jobs:
   production:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 350                                     # opening 40, the proof 150, the answer 100, the fix 15
     permissions: { contents: write, actions: read }          # write: its own diary under refs/live. read: the answer of the reviewer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

@@ -2,7 +2,7 @@
 
 Read where customers are: the front door, the shop pages and checkout; their failures and their slowness. The rules, written before the first run:
 
-  healed            in the last three minutes none of these is away from its own calm level (the same rule as in REPEAT.md: 4 spreads, two minutes in a row)
+  healed            in the last three minutes none of these is away from its own calm level (the same rule as in REPEAT.md: 4 spreads), but for one minute at most
   worse             not healed, and in the last three minutes something is clearly worse than in the three minutes before the fix:
                     10 more failures in 100 calls, or twice as slow
   better, not well  not healed, nothing clearly worse, and something clearly better: 10 fewer failures in 100 calls, or twice as quick
@@ -14,6 +14,7 @@ Read where customers are: the front door, the shop pages and checkout; their fai
 
 Changed after the first 16 runs (31 Dec 2026; docs/proof/FIXES.md says why, and results/fixes/first-rule.json holds what the first rule said): a call that fails at once is quick, so
 the speed of a part of which half the calls or more were failing says nothing, and is no longer compared. "better, not well" and "left" are new.
+Changed again on 1 Jan 2027, after a review: bad, good, bad used to pass for healed, because only two bad minutes in a row counted. None of the 16 runs reads differently.
 """
 from __future__ import annotations
 import json
@@ -67,7 +68,7 @@ def outcome(minutes: dict, fix_minute: int) -> dict:
         if len(known(end)) < 2:                       # nobody could call at all: that is not health
             still.append(key); worse.append(key); continue
         now = median(known(end))
-        if away(end):
+        if away(end) or sum(away([v, v]) for v in end) > 1:
             still.append(key)
             left.append({"part": part, "signal": signal, "value": now, "before": was, "calm": median(known(series["calm"]))})
             if fair and clearly_worse(signal, was, now):

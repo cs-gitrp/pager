@@ -52,3 +52,12 @@ def test_the_speed_of_failing_is_no_measure():
 def test_minutes_nobody_got_through_are_the_gravest_cost():
     r = outcome(shop(slow=[1000] * 14, errors=[0.0] * 4 + [None] * 2 + [0.0] * 8), 4)
     assert r["result"] == "no change" and r["hurt"] == {"part": r["hurt"]["part"], "signal": "shut", "minutes": 2}
+
+
+def test_bad_good_bad_is_not_healed():
+    """Only two bad minutes in a row used to count, so two bad ones in the last three passed for healed."""
+    def shop(last):
+        return {"checkout": {"errors": {"calm": [0.0] * 8, "trouble": [.3] * 4 + [0.0] * 5 + last}, "traffic": {"calm": [70] * 8, "trouble": [70] * 12}}}
+    assert outcome(shop([0.0, 0.0, 0.0]), 4)["result"] == "healed"
+    assert outcome(shop([0.0, .3, 0.0]), 4)["result"] == "healed"          # one bad minute alone is luck
+    assert outcome(shop([.3, 0.0, .3]), 4)["result"] != "healed"

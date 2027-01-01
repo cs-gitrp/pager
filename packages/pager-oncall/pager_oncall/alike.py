@@ -25,6 +25,8 @@ def unlike(real: dict, copy: dict, here: dict | None = None, there: dict | None 
     out = []
     for part in PARTS:
         x, y = real.get(part, {}), copy.get(part, {})
+        if usual(x, "traffic") is None:
+            continue                                         # the shop's own reading has a gap here: that says nothing about the copy
         a, b = usual(x, "traffic") or 0.0, usual(y, "traffic") or 0.0
         if max(a, b) < RARE:
             continue

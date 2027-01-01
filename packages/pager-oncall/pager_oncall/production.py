@@ -2,15 +2,16 @@
 
 It sells, two harmless changes and one outage arrive, an alert rule wakes Pager, and the shop stays broken until a person says Yes. This is the one gate (TRD 9.4):
 nothing but this program can change the real shop, and it changes it only if all of these hold:
-  * the cause was proven on a copy, and the fix is on the closed list and was tried on a copy;
+  * the plan was made about this very shop, its cause was proven on a copy, and the fix is on the closed list and healed a copy;
   * a reviewer of GitHub's protected environment `production` approved this very plan: the approval carries the plan's fingerprint. No job, and so no model, can give it;
   * the shop is still broken and nothing in the suspected part changed since.
-Then it watches for seven minutes. If the shop doesn't heal, it puts back what it changed.
+Then it watches for seven minutes. If the shop doesn't heal, it puts back what it changed, also when the fix got stuck half-way.
 """
 from __future__ import annotations
 import argparse
 import json
 import os
+import secrets
 import sys
 import time
 import traceback
@@ -28,7 +29,7 @@ from .plan import fingerprint
 from .wire import Teller, here
 
 CALM = 8                               # minutes of calm to compare with
-WATCH, PATIENCE = 7, 150               # minutes after a fix; minutes to wait for the proof and the answer
+WATCH, PATIENCE, ANSWER = 7, 150, 100  # minutes after a fix; to wait for the proof; and, once the question stands, for the answer
 GATE = "production"
 
 
@@ -37,7 +38,7 @@ class Shop:
         self.out, self.run, self.name = out, run, outages.pick(wanted)
         self.seal, self.letter = outages.seal(self.name)
         self.wire = here("production", run)
-        self.state: dict[str, Any] = {"phase": "opening", "started": round(time.time()), "chosen": self.name if wanted in outages.OUTAGES else None, "seal": self.seal, "log": []}
+        self.state: dict[str, Any] = {"phase": "opening", "started": round(time.time()), "shop": secrets.token_hex(8), "chosen": self.name if wanted in outages.OUTAGES else None, "seal": self.seal, "log": []}
         self.extra: dict[str, Any] = {}
         self.arrived: int | None = None
         self.teller = Teller(self.wire, self.snap, 60)
@@ -125,9 +126,14 @@ class Shop:
 
     # ---- the gate
 
+    def heard(self) -> dict:
+        """What Pager says about this shop. What it said about another one is not for us."""
+        state = self.wire.hear("pager").get("pager", {}).get("state", {})
+        return state if state.get("shop") == self.state["shop"] else {}
+
     def answered(self) -> tuple[str, dict, dict] | None:
         """(approved | rejected, the plan, the review), once a person has answered. Nobody's word counts but the reviewers'."""
-        plan = self.wire.hear("pager").get("pager", {}).get("state", {}).get("plan")
+        plan = self.heard().get("plan")
         if not plan:
             return None
         ask = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{self.run}/approvals",
@@ -141,16 +147,21 @@ class Shop:
         words = said.split()
         if len(words) != 3 or words[0] != "yes" or words[2] != plan["fingerprint"] or fingerprint(plan) != plan["fingerprint"]:
             raise PermissionError("the answer doesn't belong to this plan")
+        if plan.get("shop") != self.state["shop"]:
+            raise PermissionError("the plan was made for another shop")
         fix = next((f for f in plan["fixes"] if f["id"] == words[1]), None)
-        if not fix or fix["result"] is None:
+        if not fix or not fix["remedy"] or fix["result"] is None:
             raise PermissionError("this fix was never tried on a copy")
+        if fix["result"] != "helped":
+            raise PermissionError("this fix didn't heal the copy")
         if not plan["cause"]["proven"]:
             raise PermissionError("the cause isn't proven")
         remedies.checked(fix["remedy"])
-        if fix["remedy"].get("only") or (fix["remedy"]["verb"] == "undo" and not plan["cause"]["named"]):
-            raise PermissionError("there is no such change in this shop to take back")      # it would undo another one, maybe an innocent release
         part = plan["cause"]["part"]
         then, now = ({c["part"]: c["revision"] for c in found}.get(part) for found in (self.state["changes"], changes.seen(bench.sh, self.state["selling"])))
+        # Without a change of this very part in our own list, "undo" would take back another one, maybe an innocent release.
+        if fix["remedy"].get("only") or (fix["remedy"]["verb"] == "undo" and not (plan["cause"]["named"] and then and fix["remedy"]["part"] == part)):
+            raise PermissionError("there is no such change in this shop to take back")
         if then != now:
             raise PermissionError("somebody changed this part in the meantime")
         return fix
@@ -166,10 +177,12 @@ class Shop:
         return outcome(bench.minutes(at, CALM, total, blanks=999), max(1, total - 4))["result"] != "healed"
 
     def wait_and_apply(self):
-        end, answer = time.time() + 60 * PATIENCE, None
+        end, answer, asked = time.time() + 60 * PATIENCE, None, False
         while time.time() < end and not answer:
             time.sleep(15)
-            pager = self.wire.hear("pager").get("pager", {}).get("state", {})
+            pager = self.heard()
+            if pager.get("plan") and not asked:
+                end, asked = time.time() + 60 * ANSWER, True    # whoever is asked has the same time, however long the proof took
             if pager.get("phase") == "stopped":                 # no proof, no question: the shop stays as it is, for a person
                 self.mark("handed over"); time.sleep(120)
                 return
@@ -195,7 +208,8 @@ class Shop:
         self.mark("applying", answer=review, fix={"id": fix["id"], "words": fix["remedy"]["words"]})
         fix_at, back, went = round(time.time()), None, "done"
         try:
-            back = remedies.do(bench, fix["remedy"])
+            back = remedies.way_back(bench, fix["remedy"])      # first: if the fix gets stuck, this is what takes it out again
+            remedies.do(bench, fix["remedy"])
         except Exception as e:                                  # noqa: BLE001 - a fix that can't be carried out is an answer too
             went = "could not be carried out: " + str(e)[-300:]
         self.mark("watching", fix={**self.state["fix"], "at": fix_at, "took": round(time.time() - fix_at, 1), "went": went, "back": back and back["words"]})

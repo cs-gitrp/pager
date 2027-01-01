@@ -41,40 +41,52 @@ def tries(cause: dict, hurt: list[str]) -> list[dict]:
 def checked(r: dict) -> dict:
     parts = r.get("parts") or [r.get("part")]
     if r.get("verb") not in VERBS or any(p not in NAMES for p in parts) or (r["verb"] == "scale" and r.get("n") not in (1, 2)) or (r["verb"] == "open" and r.get("to") not in NAMES) \
-            or not re.fullmatch(r"(max|\d{1,7}) \d{4,7}", r.get("share", FREE)):
+            or not re.fullmatch(r"(max|\d{1,7}) \d{4,7}", r.get("share", FREE)) or not re.fullmatch(r"\d{1,9}", str(r.get("to_revision", 1))):
         raise ValueError(f"not a fix on the list: {json.dumps(r)[:200]}")
     return r
 
 
-def do(bench, r: dict) -> dict | None:
-    """Carry it out; returns the way back as another fix, or nothing where there is none."""
+def way_back(bench, r: dict) -> dict | None:
+    """What would put it back, as another fix, or nothing where there is none. Asked before anything is touched: a fix can go in and then never come up, and that is when it is needed most.
+    It names the version to go back to, so that it does nothing where the fix never went in: "undo the last change" would bring the outage's own change back, or take an innocent one."""
+    verb, part = checked(r)["verb"], str(r.get("part"))
+    if verb in ("undo", "memory", "scale"):
+        now = json.loads(bench.sh(f"kubectl get deploy/{part} -o json"))
+        if verb == "scale":
+            was = now["spec"]["replicas"]
+            return {"id": "back", "verb": "scale", "part": part, "n": was, "words": f"{cap(name(part))}: back to {was}"} if was in (1, 2) and was != r["n"] else None
+        return {"id": "back", "verb": "undo", "part": part, "to_revision": int(now["metadata"]["annotations"]["deployment.kubernetes.io/revision"]),
+                "words": f"Put {name(part)} back to how it was before the fix" if verb == "undo" else f"Put the memory limit of {name(part)} back"}
+    if verb == "processor":
+        was = bench.node(f'cat "$(find /sys/fs/cgroup -type d -name "*{bench.box(part)}*" | head -1)/cpu.max"').strip()
+        return {"id": "back", "verb": "processor", "part": part, "share": was, "words": f"Put the brake back on the processor of {name(part)}"}
+    return None
+
+
+def do(bench, r: dict) -> None:
+    """Carry it out, and wait until it stands. Raises if it doesn't; it may have gone in all the same (way_back)."""
     sh, verb = bench.sh, checked(r)["verb"]
     if verb == "restart":
         for p in r["parts"]:
             sh(f"kubectl rollout restart deploy/{p}")
         for p in r["parts"]:
             sh(f"kubectl rollout status deploy/{p} --timeout=240s")
-        return None
+        return
     part = r["part"]
     wait = f"kubectl rollout status deploy/{part} --timeout=120s"
     if verb == "undo":
-        sh(f"kubectl rollout undo deploy/{part} && {wait}")
-        return {"id": "back", "verb": "undo", "part": part, "words": f"Put {name(part)} back to how it was before the fix"}
-    if verb == "scale":
-        was = json.loads(sh(f"kubectl get deploy/{part} -o json"))["spec"]["replicas"]
+        to = f" --to-revision={int(r['to_revision'])}" if "to_revision" in r else ""
+        sh(f"kubectl rollout undo deploy/{part}{to} && {wait}")
+    elif verb == "scale":
         sh(f"kubectl scale deploy/{part} --replicas={r['n']} && {wait}")
-        return {"id": "back", "verb": "scale", "part": part, "n": was, "words": f"{cap(name(part))}: back to {was}"} if was in (1, 2) and was != r["n"] else None
-    if verb == "memory":
+    elif verb == "memory":
         now = json.loads(sh(f"kubectl get deploy/{part} -o json"))["spec"]["template"]["spec"]["containers"][0].get("resources", {}).get("limits", {}).get("memory", "")
         if not now.endswith("Mi"):
             raise RuntimeError(f"{name(part)} has no memory limit in MB: {now!r}")
         sh(f"kubectl set resources deploy/{part} --limits=memory={2 * int(now[:-2])}Mi && {wait}")
-        return {"id": "back", "verb": "undo", "part": part, "words": f"Put the memory limit of {name(part)} back"}
-    if verb == "processor":
-        was = bench.node(f'cat "$(find /sys/fs/cgroup -type d -name "*{bench.box(part)}*" | head -1)/cpu.max"').strip()
+    elif verb == "processor":
         bench.processor(part, r.get("share", FREE))
-        return {"id": "back", "verb": "processor", "part": part, "share": was, "words": f"Put the brake back on the processor of {name(part)}"}
-    if verb == "open":
+    elif verb == "open":
         ends = [bench.pod(p)["podIP"] for p in (part, r["to"])]
         rules = [line.replace("-A ", "-D ", 1) for line in bench.node("iptables -S FORWARD").splitlines()
                  if line.startswith("-A") and line.endswith("-j DROP") and any(f"{ip}/32" in line for ip in ends)]
@@ -82,6 +94,5 @@ def do(bench, r: dict) -> dict | None:
             raise RuntimeError("no rule blocks this line")
         for rule in rules:
             bench.node(f"iptables {rule}")
-        return None
-    bench.network(part, "tc qdisc del dev eth0 root")
-    return None
+    else:
+        bench.network(part, "tc qdisc del dev eth0 root")

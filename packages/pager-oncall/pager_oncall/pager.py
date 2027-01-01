@@ -11,7 +11,7 @@ from .page import page
 from .plan import Case
 from .wire import here
 
-LIMIT = 170 * 60
+LIMIT = 140 * 60                # shorter than the shop waits for the proof (production.PATIENCE), or nobody would hear the question
 
 
 def message(case: Case) -> dict:

@@ -49,7 +49,7 @@ def change(part, at=900, words="a release"):
     return {"part": part, "at": at, "revision": 2, "words": words, "patch": {"container": part, "fields": {"image": "x:1"}}}
 
 
-SHOP = {"state": {"phase": "recorded", "began": 1000, "changes": [change("quote", 700), change("payment", 990), change("email", 500)], "usual": {"payment": {"memory": 8e7, "cpu": .01, "p50": [2, 2]}}},
+SHOP = {"state": {"phase": "recorded", "shop": "this one", "began": 1000, "changes": [change("quote", 700), change("payment", 990), change("email", 500)], "usual": {"payment": {"memory": 8e7, "cpu": .01, "p50": [2, 2]}}},
         "window": {"minutes": minutes(BAD_RELEASE, 10)}}
 
 
@@ -189,6 +189,75 @@ class Decisions(unittest.TestCase):
         self.assertEqual(world.case.fixes, [])
         world.copies[world.case.cause["copies"][0]] = quiet
         self.assertEqual(world.play().phase, "asking")
+
+    def test_two_minutes_of_trouble_are_no_evidence(self):
+        """Found by the review of 1 Jan 2027: a trouble that crept in late was compared on its first two minutes, and two of them looked the same."""
+        world = World()
+        world.case.look(SHOP, world.detective, world.copies, now=100)
+        world.obey()
+        s = next(s for s in world.case.suspects if s["experiment"]["part"] == "payment")
+        first = s["copies"][0]
+        world.copies[first][f"result-{s['id']}-1"]["minutes"] = minutes(BAD_RELEASE, 2)
+        world.case.look(SHOP, world.detective, world.copies, now=100)
+        self.assertNotIn("verdict", s)
+        self.assertIn(first, world.case.lost)
+        self.assertNotIn(first, s["copies"])
+        self.assertEqual(world.play().phase, "asking", "another copy took its place")
+
+    def test_a_machine_that_dies_never_holds_it_up(self):
+        """Each of these waited for ever: a copy that never answers its first order, copies that never start, an investigator that is gone, and the copy that proved it."""
+        mute = World(gone=("copy-1",))
+        mute.play(looks=3)
+        self.assertNotEqual(mute.case.phase, "asking")
+        mute.case.look(SHOP, mute.detective, mute.copies, now=100 + plan.SILENT + 1)
+        self.assertIn("copy-1", mute.case.lost)
+        few = World(n=2, truth="link checkout payment closed")
+        few.case.expected = 11
+        self.assertEqual(few.play().phase, "breaking")
+        few.case.look(SHOP, few.detective, few.copies, now=100 + plan.SLOW + 1)
+        few.obey()
+        self.assertTrue(few.case.look(SHOP, few.detective, few.copies, now=102 + plan.SLOW))
+        alone = World(truth="link checkout payment closed")
+        recorded = {**SHOP, "state": {**SHOP["state"], "recorded": 100}}
+        self.assertEqual(alone.play(shop=recorded, detective={"state": {"phase": "reading"}}).phase, "breaking")
+        alone.case.look(recorded, {}, alone.copies, now=101 + plan.THINK)
+        self.assertEqual(alone.case.phase, "stopped")
+
+    def test_a_lost_copy_is_not_a_fix_that_failed(self):
+        """The copy that proved it dies, and no other is ready yet: Pager used to stop with "taking it away doesn't heal the copy". """
+        def lost():
+            world = World(n=4)
+            world.case.expected = 11
+            while not world.case.cause:
+                world.play(looks=1)
+            proof = world.case.fixes[0]["copy"]
+            for k in [k for k in world.copies[proof] if ":" in k]:
+                del world.copies[proof][k]
+            world.copies[proof]["state"] |= {"phase": "lost"}
+            world.case.control = {"copy": "copy-4"}                # not free again yet
+            return world, proof
+        world, proof = lost()
+        self.assertFalse(world.case.look(SHOP, world.detective, world.copies, now=100), world.case.why)
+        world.copies |= {f"copy-{i}": {"state": {"phase": "ready", "started": 0, "done": {}}} for i in range(5, 12)}
+        case = world.play()
+        self.assertEqual((case.phase, case.fixes[0]["result"]), ("asking", "helped"))
+        self.assertNotEqual(case.fixes[0]["copy"], proof)
+        world, _ = lost()
+        world.case.look(SHOP, world.detective, world.copies, now=101 + plan.SLOW)
+        self.assertEqual(world.case.why, "no copy was left to see whether taking it away heals")
+
+    def test_a_gap_in_the_shops_own_reading_says_nothing_about_the_copies(self):
+        world, gap = World(), {**SHOP, "window": {"minutes": {p: s for p, s in SHOP["window"]["minutes"].items() if p != "shipping"}}}
+        world.play(looks=2)
+        world.case.look(gap, world.detective, world.copies, now=100)
+        self.assertEqual(world.case.unlike, {})
+
+    def test_a_run_plays_once(self):
+        import os
+        from unittest import mock
+        from pager_oncall import wire
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2", "GITHUB_RUN_ID": "7", "GITHUB_REPOSITORY": "a/b"}):
+            self.assertRaises(SystemExit, wire.here, "production")
 
     def test_too_few_copies_still_come_to_an_end(self):
         self.assertIn(World(n=3).play(looks=30).phase, ("asking", "stopped"))
@@ -370,7 +439,8 @@ class Hands(unittest.TestCase):
             def node(self, cmd): return self.now + "\n"
             def processor(self, part, share): self.now = share
         bench, e = Bench(), {"kind": "limit", "part": "quote", "what": "processor", "words": ""}
-        back = remedies.do(bench, remedies.tries(e, [])[0])
+        back = remedies.way_back(bench, remedies.tries(e, [])[0])
+        remedies.do(bench, remedies.tries(e, [])[0])
         self.assertEqual(bench.now, remedies.FREE)
         remedies.do(bench, back)
         self.assertEqual(bench.now, "1500 1000000")
@@ -382,8 +452,8 @@ class Hands(unittest.TestCase):
         case = World().play()
         words = page.page(case.told()).split("```")[1].strip()
         shop = production.Shop.__new__(production.Shop)
-        shop.state = {"changes": [], "selling": 0}
-        with mock.patch.object(production.changes, "seen", lambda *_: []):
+        shop.state = {"shop": "this one", "changes": SHOP["state"]["changes"], "selling": 0}
+        with mock.patch.object(production.changes, "seen", lambda *_: SHOP["state"]["changes"]):
             self.assertEqual(shop.allowed(case.plan, words)["id"], case.plan["recommended"])
         named = [line for line in page.page(case.told()).splitlines() if line.startswith("|") and "`" in line]
         self.assertEqual(len(named), sum(f["result"] == "helped" for f in case.plan["fixes"] if f["remedy"]), "only what healed a copy has a name to ask for")
@@ -391,20 +461,67 @@ class Hands(unittest.TestCase):
         self.assertIn("Nothing was changed in the shop", stopped)
         self.assertNotIn("```", stopped)
         self.assertEqual(page.plain("a|b `c` [d](e)\n<f>"), "ab c d(e) f")
+        self.assertIn("No other trouble in card payments was tried", page.page(case.told()), "it says what it doesn't know, here too")
+        from pager_oncall import pager
+        self.assertLess(pager.LIMIT, 60 * production.PATIENCE, "the shop still listens when Pager gives up")
 
     def test_the_gate_lets_nothing_be_undone_that_was_not_changed(self):
         """Live, a Yes to "undo the limit" would have rolled back an innocent release of the same part."""
         from unittest import mock
         from pager_oncall import production
         shop = production.Shop.__new__(production.Shop)
-        shop.state = {"changes": [], "selling": 0}
+        shop.state = {"shop": "this one", "changes": SHOP["state"]["changes"], "selling": 0}
         p = World().play().plan
-        yes = lambda p: shop.allowed(p, f"yes undo {p['fingerprint']}")
-        with mock.patch.object(production.changes, "seen", lambda *_: []):
+        yes = lambda p, fix="undo": shop.allowed(p, f"yes {fix} {p['fingerprint']}")
+        with mock.patch.object(production.changes, "seen", lambda *_: SHOP["state"]["changes"]):
             self.assertEqual(yes(p)["id"], "undo")
+            self.assertRaisesRegex(PermissionError, "didn't heal", yes, p, "restart")
+            self.assertRaisesRegex(PermissionError, "never tried", yes, p, "nothing")
+            # The plan says that it happened in the shop. The shop's own list has the last word.
+            shop.state["changes"] = [c for c in SHOP["state"]["changes"] if c["part"] != "payment"]
+            self.assertRaisesRegex(PermissionError, "no such change", yes, p)
+            # A run pressed again: another shop, with the plan and the Yes of the first one still lying there.
+            shop.state |= {"changes": SHOP["state"]["changes"], "shop": "another one"}
+            self.assertRaisesRegex(PermissionError, "another shop", yes, p)
+            forged = {**p, "shop": "another one"}
+            self.assertRaisesRegex(PermissionError, "belong", yes, forged)
+            shop.state["shop"] = "this one"
             made_up = {**p, "cause": {**p["cause"], "named": False}}
             self.assertRaisesRegex(PermissionError, "no such change", yes, made_up | {"fingerprint": plan.fingerprint(made_up)})
             self.assertRaisesRegex(PermissionError, "belong", yes, made_up)
+
+    def test_a_fix_that_gets_stuck_is_taken_out_again(self):
+        """The fix went in and its pods never came up: the way back was only worked out afterwards, so the screen said there was nothing to put back."""
+        import time as clock
+        from unittest import mock
+        from pager_oncall import production
+        ran: list[str] = []
+
+        class Bench:
+            def sh(self, cmd):
+                ran.append(cmd)
+                if cmd.startswith("kubectl get deploy/"):
+                    return json.dumps({"metadata": {"annotations": {changes.REVISION: "5"}}, "spec": {"replicas": 1, "template": {"spec": {"containers": [{"resources": {"limits": {"memory": "100Mi"}}}]}}}})
+                if "--to-revision" not in cmd and "rollout status" in cmd:
+                    raise RuntimeError("timed out waiting for the condition")
+                return ""
+
+            def say(self, *_):
+                pass
+        p, shop, told = World().play().plan, production.Shop.__new__(production.Shop), []
+        shop.run, shop.state = "7", {"shop": "this one", "changes": SHOP["state"]["changes"], "selling": 0, "began": 0}
+        shop.heard = lambda: {"plan": p}
+        shop.answered = lambda: ("approved", p, {"by": "someone", "said": f"yes undo {p['fingerprint']}"})
+        shop.still_broken, shop.judged = lambda: True, lambda at: {"result": "no change"}
+        shop.mark = lambda phase=None, **more: (told.append(phase), shop.state.update(more))
+        with mock.patch.object(production, "bench", Bench()), mock.patch.object(production.changes, "seen", lambda *_: SHOP["state"]["changes"]), mock.patch.object(clock, "sleep", lambda _: None):
+            shop.wait_and_apply()
+        self.assertEqual(told[-3:], ["watching", "undoing", "undone"])
+        self.assertIn("could not be carried out", shop.state["fix"]["went"])
+        self.assertIn("kubectl rollout undo deploy/payment --to-revision=5", ran[-1])
+        for r in remedies.tries({"kind": "change", "part": "payment", "words": "x"}, []):
+            if back := remedies.way_back(Bench(), r):
+                remedies.checked(back)
 
     def test_what_changed(self):
         rs = lambda n, at, **c: {"metadata": {"ownerReferences": [{"uid": "u"}], "annotations": {changes.REVISION: str(n)}, "creationTimestamp": at}, "spec": {"template": {"spec": {"containers": [{"name": "payment", **c}]}}}}
@@ -463,8 +580,11 @@ class Telling(unittest.TestCase):
                               "spec": {"template": {"spec": {"containers": [{"name": "payment", "image": "a", **c}]}}}}
         shop = lambda part: {"items": [{"metadata": {"name": part, "uid": "u"}, "status": {}}]}
         got = [changes.changes(shop("payment"), {"items": [box(1), box(2, **c)]}, 0)[0] for c in (
-            {"env": env(**{"DB_PASSWORD": keys[0]})}, {"env": env(GREETING="correct horse")}, {"args": ["--token=" + keys[2]]}, {"env": env(DB="postgres://shop:q8Zr5tPw@db:5432/shop")}, {"env": env(RETRIES="3", QUOTE_ADDR="quote:8090")})]
-        self.assertEqual([c.get("kept") for c in got], [["DB_PASSWORD"], ["GREETING"], ["args"], ["DB"], None])
+            {"env": env(**{"DB_PASSWORD": keys[0]})}, {"env": env(GREETING="correct horse")}, {"args": ["--token=" + keys[2]]}, {"env": env(DB="postgres://shop:q8Zr5tPw@db:5432/shop")}, {"env": env(RETRIES="3", QUOTE_ADDR="quote:8090")},
+            {"args": ["--requirepass", "q8Zr5tPw"]}, {"args": ["--requirepass", "sesame"]}, {"command": ["sh", "-c", "redis-server --requirepass q8Zr5tPw"]}, {"env": env(PGPASSWORD="83114027", DBPASS="sesame", dbPassword="sesame", clientSecret="sesame", accessToken="sesame", SSH_KEY="sesame")},
+            {"command": ["/usr/bin/redis-server", "--port=6380", "--verbose"]})]
+        self.assertEqual([c.get("kept") for c in got], [["DB_PASSWORD"], ["GREETING"], ["args"], ["DB"], None, ["args"], ["args"], ["command"], ["PGPASSWORD", "DBPASS", "dbPassword", "clientSecret", "accessToken", "SSH_KEY"], None])
+        keys += ["83114027", "sesame"]
         notes = ["Loki: login failed for postgres://shop:q8Zr5tPw@db:5432", f"Authorization: Bearer {keys[4]}", f"using {keys[3]}", {"password": "correct horse"}, f"password={keys[0]} refused"]
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             there = Path(d) / "there.git"
@@ -474,6 +594,14 @@ class Telling(unittest.TestCase):
             said = git("cat-file", "--batch", "--batch-all-objects").decode(errors="replace")
         self.assertIn("quote:8090", said)
         self.assertEqual([k for k in keys if k in said], [])
+
+
+    def test_the_opened_letter_still_fits_its_seal(self):
+        """It went through the same search for keys, and its random word was called "salt": kept back, so nobody could have checked the seal."""
+        import hashlib
+        from pager_oncall.hush import hush
+        seal, letter = outages.seal("line")
+        self.assertEqual(hashlib.sha256(json.dumps(hush(letter), sort_keys=True).encode()).hexdigest(), seal)
 
 
 class Window(unittest.TestCase):
