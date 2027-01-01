@@ -1,1 +1,1 @@
-{}
+{"copy-1":[{"id":"s1-1","do":"break","experiment":{"kind":"change","part":"payment","words":"release 3.2.2 of card payments","patch":{"container":"payment","fields":{"image":"shop/payment:3.2.2"}}},"minutes":8}]}
