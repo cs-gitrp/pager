@@ -1,1 +1,1 @@
-{"phase":"fixed","started":1798807369,"done":{"s1+restart-caller":1798809022},"since":1798809024,"order":"s1:restart-caller","at":1798808762,"sent":1798809479,"fix_at":1798809023,"fix":"Restart checkout","took":1.1}
+{"phase":"waiting","started":1798807369,"done":{"s1+restart-caller":1798809022,"s1:restart-caller":1798809523},"since":1798809523,"order":"s1:restart-caller","at":1798808762,"sent":1798809479,"fix_at":1798809023,"fix":"Restart checkout","took":1.1}
