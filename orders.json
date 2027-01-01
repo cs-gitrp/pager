@@ -1,1 +1,1 @@
-{}
+{"copy-3":[{"id":"s1-1","do":"break","experiment":{"kind":"change","part":"quote","words":"release 3.2.1 of shipping prices","patch":{"container":"quote","fields":{"image":"shop/quote:3.2.1"}}},"minutes":8}]}
