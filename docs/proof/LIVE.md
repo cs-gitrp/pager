@@ -10,7 +10,7 @@ One button starts it ([oncall.yml](../../.github/workflows/oncall.yml)), and fro
 3. **The suspects.** HolmesGPT, unchanged and behind our gate, investigates a recording of the shop taken four minutes into the trouble, and names up to three. Pager adds what changed just before, up to three, and doesn't wait for the investigator to try those.
 4. **Copies are broken**, each on a fresh machine, each by one suspected cause. One copy is left alone.
 5. **The comparison** decides, by the marks below.
-6. **Taking it away again** must heal the copy. Then five other fixes are tried, each on its own copy broken by the proven cause.
+6. **Taking it away again** must heal the copy. Then five other fixes are tried, each on its own copy broken by the proven cause. Of those that heal it, Pager asks for the one that costs customers least on the way, then for the one that takes the cause away, and only then for the fastest.
 7. **One question: may I?** The answer is given in GitHub's protected environment `production`, by its reviewer, and carries the fingerprint of this very plan. No job, and so no model, can give it.
 8. **The fix is applied** to the real shop, which is watched for seven minutes. If it doesn't heal, what was changed is put back.
 

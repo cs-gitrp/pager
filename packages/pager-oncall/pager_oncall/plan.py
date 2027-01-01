@@ -26,10 +26,12 @@ def fingerprint(plan: dict) -> str:
     return hashlib.sha256(json.dumps({k: plan[k] for k in ("run", "cause", "fixes", "recommended")}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
-def cost(fix: dict) -> float:
-    """What a fix that helped did to customers on the way, and how long it took. The lowest is recommended."""
+def cost(fix: dict) -> tuple:
+    """Which of the fixes that helped is asked for: the lowest. First what customers lose on the way, then whether it takes the cause away, and only then how fast it is.
+    A way round that heals a minute sooner leaves the cause in the shop, and it comes back."""
     h = fix.get("hurt") or {}
-    return {"shut": 1000, "errors": 100, "slowness": 1}.get(h.get("signal"), 0) * (h.get("minutes") or h.get("value") or 0) ** (0.5 if h.get("signal") == "slowness" else 1) + (fix.get("backAfter") or 0)
+    lost = {"shut": 1000, "errors": 100}.get(h.get("signal"), 0) * (h.get("minutes") or h.get("value") or 0)
+    return round(lost), fix["id"] != "undo", (fix.get("backAfter") or 0) + (1 if h.get("signal") == "slowness" else 0)
 
 
 class Case:

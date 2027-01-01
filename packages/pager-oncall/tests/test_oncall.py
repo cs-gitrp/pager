@@ -96,6 +96,12 @@ class Decisions(unittest.TestCase):
         case = World(truth="link checkout payment closed", answer=[{"part": "payment", "what": "can't be reached", "why": "", "experiment": {"kind": "link", "part": "checkout", "to": "payment", "how": "closed"}}]).play()
         self.assertEqual((case.phase, case.plan["cause"]["experiment"], case.plan["cause"]["by"]), ("asking", "link checkout payment closed", ["investigator"]))
 
+    def test_the_cause_goes_before_a_faster_way_round(self):
+        undo = {"id": "undo", "backAfter": 1, "hurt": {"signal": "slowness", "value": 900}}
+        fast = {"id": "memory", "backAfter": 0, "hurt": None}
+        self.assertLess(plan.cost(undo), plan.cost(fast))
+        self.assertLess(plan.cost(fast), plan.cost({**undo, "hurt": {"signal": "shut", "minutes": 2}}), "but not when the shop has to shut for it")
+
     def test_two_that_look_the_same_are_not_told_apart(self):
         world = World(answer=[{"part": "payment", "what": "down", "why": "", "experiment": {"kind": "down", "part": "payment"}}])
         world.looks = lambda e: BAD_RELEASE if e["part"] == "payment" else {}
