@@ -181,7 +181,7 @@ class Hands(unittest.TestCase):
         self.assertEqual([(c["words"], c["patch"]["fields"]) for c in got], [("release 3.2.1 of card payments", {"image": "shop/payment:3.2.1"})])
         limits = lambda mb: {"resources": {"limits": {"memory": mb}}}                                          # noqa: E731
         got = changes.changes(d, {"items": [rs(1, "2027-01-01T09:00:00Z", image="a", **limits("500Mi")), rs(2, "2027-01-01T10:09:00Z", image="a", **limits("110Mi"))]}, 0)
-        self.assertEqual(got[0]["words"], "memory limit of card payments, 500 MB to 110 MB")
+        self.assertEqual((got[0]["words"], got[0]["detail"]), ("the new memory limit of card payments", "500 MB to 110 MB"))
 
     def test_the_shelf_gives_nothing_away(self):
         kinds = {outages.shelf(str(r))["payment"]["3.2.1"] for r in range(40)}

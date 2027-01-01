@@ -72,7 +72,7 @@ class Case:
         if self.phase == "waiting" and "changes" in shop:
             before = [c for c in shop["changes"] if c["at"] <= shop["began"] + 60]
             for c in sorted(before, key=lambda c: -c["at"])[:MOST]:
-                self.suspect("changed", {"kind": "change", "part": c["part"], "words": c["words"], "patch": c["patch"]}, changed=c["at"])
+                self.suspect("changed", {"kind": "change", "part": c["part"], "words": c["words"], "patch": c["patch"]}, changed=c["at"], detail=c.get("detail", ""))
             self.phase = "breaking"
             self.note("changed", n=len(before))
         if not self.taken and "changes" in shop and mind.get("phase") in ("answered", "failed"):
@@ -225,7 +225,7 @@ class Case:
 
     def told(self) -> dict:
         """What the screen and the other machines get to see."""
-        show = ("id", "by", "words", "experiment", "said", "why", "changed", "copies", "verdict", "distance", "held", "of", "signs")
+        show = ("id", "by", "words", "experiment", "said", "why", "changed", "detail", "copies", "verdict", "distance", "held", "of", "signs")
         return {"phase": self.phase, "why": self.why, "log": self.log, "control": self.control, "cause": self.cause and self.cause["id"], "verdict": self.v, "plan": self.plan,
                 "suspects": [{k: s[k] for k in show if k in s} for s in self.suspects],
                 "fixes": [{k: f.get(k) for k in ("id", "words", "copy", "result", "backAfter", "hurt", "left", "void")} for f in self.fixes], "lost": sorted(self.lost)}

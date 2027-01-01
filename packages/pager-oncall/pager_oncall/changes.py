@@ -21,15 +21,17 @@ def difference(old: dict, new: dict) -> dict:
     return out
 
 
-def words(part: str, old: dict, new: dict, diff: dict) -> str:
+def words(part: str, old: dict, new: dict, diff: dict) -> tuple[str, str]:
+    """What a person would call it, and the numbers."""
     if "image" in diff:
-        return f"release {new['image'].rsplit(':', 1)[1].split('-')[0]} of {name(part)}"
+        was, now = (c["image"].rsplit(":", 1)[-1].split("-")[0] for c in (old, new))
+        return f"release {now} of {name(part)}", f"{was} to {now}"
     if "resources" in diff:
         was, now = (c.get("resources", {}).get("limits", {}) for c in (old, new))
         for what, called in (("memory", "memory"), ("cpu", "processor")):
             if was.get(what) != now.get(what):
-                return f"{called} limit of {name(part)}, {plain(was.get(what))} to {plain(now.get(what))}"
-    return f"a setting of {name(part)}"
+                return f"the new {called} limit of {name(part)}", f"{plain(was.get(what))} to {plain(now.get(what))}"
+    return f"the new setting of {name(part)}", ""
 
 
 def plain(amount: str | None) -> str:
@@ -54,7 +56,7 @@ def changes(deployments: dict, replicasets: dict, since: float) -> list[dict]:
         if at < since:
             at = max((when(c["lastUpdateTime"]) for c in d["status"].get("conditions", []) if c["type"] == "Progressing"), default=at)
         if at >= since and (diff := difference(old, new)):
-            out.append({"part": part, "at": at, "revision": now, "words": words(part, old, new, diff), "patch": {"container": new["name"], "fields": diff}})
+            out.append({"part": part, "at": at, "revision": now, **dict(zip(("words", "detail"), words(part, old, new, diff))), "patch": {"container": new["name"], "fields": diff}})
     return sorted(out, key=lambda c: c["at"])
 
 
