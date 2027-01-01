@@ -103,6 +103,20 @@ And lengths and copies are not new evidence: what counts as new is the number of
 
 **Where it will break, if it does:** the shop starved hardest. At 400 µs nearly every call may have to wait, and then it could pass for the bad release. We look for that on purpose. The rule doesn't change before the answer stands here.
 
+**The answer, 14:23 UTC: right at the strength it was made for, wrong once at another.** The rule unchanged, every question counted once ([the minutes](../../results/live/fresh-2.json), [every question](../../results/live/prediction-2.json), [the program](predict.py)):
+
+| Nine new recordings, all three lengths | Expected | Came out |
+|---|---|---|
+| All six faults again, the true cause suspected | the right cause, 54 of 54 | **54 of 54** |
+| The same, not suspected | no cause, 18 of 18 | **18 of 18** |
+| Another strength, the true trouble not suspected | no cause, 15 of 15 | **8 of 9. Once the wrong cause** |
+| Another strength, suspected at its usual one | no expectation | no cause 24 of 27, the wrong one 3 of 27 |
+
+- **Two of the eleven can't exist.** With 400 and 700 µs a second the kernel refuses: it gives a part at least a millisecond. So that line has 9 questions and not 15. We didn't put easier ones in their place.
+- **The false "it was this"** is where we looked for it: the quote service starved hardest, with 1000 µs. At 8 and 7 minutes, 53 of its 100 calls are slow; with the bad release all are. What differs is 47 of 100, and the mark is half. At the other two lengths it was just over: 0.51 and 0.50.
+- **A stricter mark would hide it, not cure it.** Starved a little harder still, every call would be slow in both. How calls go says that a part is slow, not why. What tells them apart is what the part *waits* for, and nothing recorded that. Kubernetes does, for processor, memory and disk. From 14:16 UTC on the shop records it.
+- **Another strength is mostly not recognised,** which is the safe side: a copy must be broken about as hard as the shop. For a change that really happened that is given: the copy gets the very same change.
+
 ## Was the copy like the shop before it was broken? From run 3 on
 
 The copy that is left alone shows that nothing happens by itself. It doesn't show that the copies were the same shop to begin with, and nothing checked that. Now each copy's calm minutes are laid beside the real shop's, before its trouble counts ([the rule](../../packages/pager-oncall/pager_oncall/alike.py)):
@@ -118,6 +132,8 @@ A copy beyond a mark doesn't count: another takes its place, and if none is like
 It misses a shop with two in ten missing, and it was written after live runs 1 and 2, whose 20 copies all pass.
 
 **The prediction,** *written on 1 January 2027, 13:35 UTC, before any of these recordings could be read:* none of the eleven new ones above is called unlike any of the 28 (308 pairs), nor unlike each other (55).
+
+**The answer:** as expected, for the nine that could be made: none of 252 pairs with the 28, none of 36 with each other.
 
 **What isn't real yet.** The shop, its visitors and its outages are ours; no company runs on it. The investigator reads a recording of the shop, minutes old, not the shop itself. The model is a small open one on a machine without a graphics card, and slow.
 
