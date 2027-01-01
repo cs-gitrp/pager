@@ -165,6 +165,13 @@ class Decisions(unittest.TestCase):
         case.look(SHOP, {"state": {"phase": "failed"}}, world.copies, now=100)
         self.assertEqual((case.phase, case.why), ("stopped", "none of them fails like the real shop"))
 
+    def test_a_change_that_holds_a_key_is_named_but_not_tried(self):
+        shop = {**SHOP, "state": {**SHOP["state"], "changes": [{**change("payment"), "patch": None, "kept": ["API_KEY"]}]}}
+        case = World().play(shop=shop)
+        self.assertEqual([(s["words"], s["experiment"]) for s in case.suspects if "changed" in s["by"]], [("a release", None)])
+        self.assertIn("API_KEY may hold a key", case.suspects[0]["why"])
+        self.assertIsNone(case.cause)
+
     def test_a_lost_copy_is_replaced(self):
         world = World(gone=("copy-1",))
         world.play(looks=3)
@@ -430,6 +437,26 @@ class Telling(unittest.TestCase):
             self.assertTrue(a.say(state={"phase": "café"}, picture=[1, None]))
             self.assertEqual(b.hear(), {"copy-1": {"state": {"phase": "café"}, "picture": [1, None]}})
             self.assertEqual(b.hear("production"), b.hear())
+
+    def test_a_planted_key_is_nowhere_in_the_diary(self):
+        """Keys in every place a real shop could have one; then every object git holds is searched."""
+        keys = ["hunter2-Zx81", "correct horse", "gh" + "p_" + "a1B2" * 9, "AK" + "IA" + "Q7" * 8, "ey" + "JhbGciOiJIUzI1.eyJzdWIiOiIxMjM0.c2lnbmF0dXJl", "q8Zr5tPw"]
+        env = lambda **e: [{"name": k, "value": v} for k, v in e.items()]
+        box = lambda n, **c: {"metadata": {"ownerReferences": [{"uid": "u"}], "annotations": {changes.REVISION: str(n)}, "creationTimestamp": f"2027-01-01T10:0{n}:00Z"},
+                              "spec": {"template": {"spec": {"containers": [{"name": "payment", "image": "a", **c}]}}}}
+        shop = lambda part: {"items": [{"metadata": {"name": part, "uid": "u"}, "status": {}}]}
+        got = [changes.changes(shop("payment"), {"items": [box(1), box(2, **c)]}, 0)[0] for c in (
+            {"env": env(**{"DB_PASSWORD": keys[0]})}, {"env": env(GREETING="correct horse")}, {"args": ["--token=" + keys[2]]}, {"env": env(DB="postgres://shop:q8Zr5tPw@db:5432/shop")}, {"env": env(RETRIES="3", QUOTE_ADDR="quote:8090")})]
+        self.assertEqual([c.get("kept") for c in got], [["DB_PASSWORD"], ["GREETING"], ["args"], ["DB"], None])
+        notes = ["Loki: login failed for postgres://shop:q8Zr5tPw@db:5432", f"Authorization: Bearer {keys[4]}", f"using {keys[3]}", {"password": "correct horse"}, "password=hunter2-Zx81 refused"]
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            there = Path(d) / "there.git"
+            subprocess.run(["git", "init", "-q", "--bare", str(there)], check=True)
+            Wire("9", "production", str(there), folder=Path(d) / "a").say(state={"changes": got}, notes=notes)
+            git = lambda *a, **k: subprocess.run(["git", "-C", str(there), *a], capture_output=True, check=True, **k).stdout
+            said = git("cat-file", "--batch", "--batch-all-objects").decode(errors="replace")
+        self.assertIn("quote:8090", said)
+        self.assertEqual([k for k in keys if k in said], [])
 
 
 class Window(unittest.TestCase):

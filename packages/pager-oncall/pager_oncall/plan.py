@@ -77,8 +77,8 @@ class Case:
             same["by"] = sorted({*same["by"], by})
             same.update(more)
             return
-        words = experiment["words"] if experiment else f"{name(more['said']['part'] or 'something')}: {more['said']['what']}"
-        self.suspects.append({"id": f"s{len(self.suspects) + 1}", "by": [by], "words": words, "experiment": experiment, **more})
+        words = experiment["words"] if experiment else more.get("words") or f"{name(more['said']['part'] or 'something')}: {more['said']['what']}"
+        self.suspects.append({"id": f"s{len(self.suspects) + 1}", "by": [by], "experiment": experiment, **more, "words": words})
 
     def free(self, copies: dict) -> list[str]:
         out = [c for c in sorted(copies, key=lambda c: (len(c), c)) if c not in self.orders and c not in self.lost and copies[c].get("state", {}).get("phase") == "ready"]
@@ -100,7 +100,8 @@ class Case:
         if self.phase == "waiting" and "changes" in shop:
             before = [c for c in shop["changes"] if c["at"] <= shop["began"] + 60]
             for c in sorted(before, key=lambda c: -c["at"])[:MOST]:
-                self.suspect("changed", {"kind": "change", "part": c["part"], "words": c["words"], "patch": c["patch"]}, changed=c["at"], detail=c.get("detail", ""))
+                e, why = experiments.change(c)
+                self.suspect("changed", e, words=c["words"], changed=c["at"], detail=c.get("detail", ""), **({"why": why} if why else {}))
             self.phase = "breaking"
             self.note("changed", n=len(before))
         if not self.taken and "changes" in shop and mind.get("phase") in ("answered", "failed"):

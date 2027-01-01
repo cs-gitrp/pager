@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
+from .hush import kept
 from .words import NAMES, name
 
 REVISION = "deployment.kubernetes.io/revision"
@@ -40,7 +41,8 @@ def plain(amount: str | None) -> str:
 
 
 def changes(deployments: dict, replicasets: dict, since: float) -> list[dict]:
-    """The last change of each part after `since`, oldest first: [{part, at, revision, words, patch}]. patch = what to put on a copy to make the same change there."""
+    """The last change of each part after `since`, oldest first: [{part, at, revision, words, patch}]. patch = what to put on a copy to make the same change there.
+    None if that would tell a key or a password: then `kept` names the settings, the change can't be tried on a copy, and it can still be undone in the real shop."""
     out = []
     for d in deployments["items"]:
         part = d["metadata"]["name"]
@@ -57,7 +59,9 @@ def changes(deployments: dict, replicasets: dict, since: float) -> list[dict]:
         if at < since:
             at = max((when(c["lastUpdateTime"]) for c in d["status"].get("conditions", []) if c["type"] == "Progressing"), default=at)
         if at >= since and (diff := difference(old, new)):
-            out.append({"part": part, "at": at, "revision": now, **dict(zip(("words", "detail"), words(part, old, new, diff), strict=True)), "patch": {"container": new["name"], "fields": diff}})
+            secret = kept(diff)
+            out.append({"part": part, "at": at, "revision": now, **dict(zip(("words", "detail"), words(part, old, new, diff), strict=True)),
+                        "patch": None if secret else {"container": new["name"], "fields": diff}, **({"kept": secret} if secret else {})})
     return sorted(out, key=lambda c: c["at"])
 
 

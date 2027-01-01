@@ -14,6 +14,8 @@ import threading
 import time
 from pathlib import Path
 
+from .hush import hush
+
 
 class Wire:
     def __init__(self, run: str, who: str | None, remote: str, token: str | None = None, folder: Path | None = None):
@@ -41,7 +43,7 @@ class Wire:
         """files: name -> anything JSON can hold. False if it couldn't be sent; the next message says it all again."""
         rows = []
         for name, what in sorted(files.items()):
-            blob = self.git("hash-object", "-w", "--stdin", stdin=json.dumps(what, ensure_ascii=False, separators=(",", ":")).encode()).decode().strip()
+            blob = self.git("hash-object", "-w", "--stdin", stdin=json.dumps(hush(what), ensure_ascii=False, separators=(",", ":")).encode()).decode().strip()
             rows.append(f"100644 blob {blob}\t{name}.json\n")
         tree = self.git("mktree", stdin="".join(rows).encode()).decode().strip()
         commit = self.git("commit-tree", tree, *(["-p", self.last] if self.last else []), "-m", f"{self.who} {int(time.time())}").decode().strip()

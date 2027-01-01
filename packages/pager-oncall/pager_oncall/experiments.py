@@ -21,6 +21,13 @@ def parts(e: dict) -> list[str]:
     return [e["part"], e["to"]] if e["kind"] == "link" else [e["part"]]
 
 
+def change(c: dict) -> tuple[dict | None, str]:
+    """A change that was really made, as an experiment; or why it can't be one."""
+    if c["patch"] is None:
+        return None, f"{' and '.join(c['kept'])} may hold a key, and keys never leave the real shop, so it can't be made on a copy"
+    return {"kind": "change", "part": c["part"], "words": c["words"], "patch": c["patch"]}, ""
+
+
 def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = None) -> tuple[dict | None, str]:
     """What the investigator asked for -> (an experiment we can really do, "") or (None, why not). blamed: the part it accuses, in its own words.
 
@@ -33,7 +40,7 @@ def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = No
         return None, "it says what was seen, not what could have caused it"
     if kind == "change":
         found = next((c for c in changed if c["part"] == part), None)
-        return ({"kind": kind, "part": part, "words": found["words"], "patch": found["patch"]}, "") if found else (None, f"nothing was changed in {name(part)} before it began")
+        return change(found) if found else (None, f"nothing was changed in {name(part)} before it began")
     if kind == "link":
         if (part, to) not in CALLS:
             return None, f"{name(part)} doesn't call {name(to) if to else '“' + str(said.get('to'))[:40] + '”'}"
@@ -50,7 +57,7 @@ def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = No
     if kind == "limit":
         what = "processor" if said.get("what") == "processor" else "memory"
         if changed_it := next((c for c in changed if c["part"] == part and f"new {what} limit" in c["words"]), None):        # the same suspicion in other words, and this one really happened
-            return {"kind": "change", "part": part, "words": changed_it["words"], "patch": changed_it["patch"]}, ""
+            return change(changed_it)
         usual = seen.get(part, {}).get({"memory": "memory", "processor": "cpu"}[what])
         if not usual:
             return None, f"how much {what} {name(part)} normally needs was never measured"
