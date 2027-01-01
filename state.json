@@ -1,1 +1,1 @@
-{"phase":"broken","started":1798807365,"done":{},"since":1798808759,"order":"s1+memory","at":1798808758,"sent":1798808910}
+{"phase":"waiting","started":1798807365,"done":{"s1+memory":1798809018},"since":1798809018,"order":"s1+memory","at":1798808758,"sent":1798808910}
