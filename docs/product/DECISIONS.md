@@ -29,6 +29,10 @@ and it is the only reason anyone would let an AI work alone at night. The proof 
 | 12 | **The railway look is gone.** The look is chosen by Chandan from three moving worlds | "The signal box" | [DESIGN](DESIGN.md) says why | |
 | 13 | **The repository goes public when step 2 starts** (Chandan, 30 Dec) | Private until launch | The free 16 GB machines are for public repositories only | |
 | 14 | **Open source, Apache License 2.0** (Chandan, 31 Dec) | All rights reserved | Whoever lets Pager near a live system will want to read it and run it first. HolmesGPT and the shop have the same licence. The fonts keep their own | [NOTICE](../../NOTICE) |
+| 15 | **The Yes lives outside Pager**, in a protected environment of GitHub that only its reviewer can approve. It carries the fingerprint of one plan; the shop checks it again before anything is touched | An approval button in our own code | Then no model, no job and no bug of ours can say yes. The price: it takes GitHub to answer | [LIVE](../proof/LIVE.md) (1 Jan 2027) |
+| 16 | **The machines of a live run talk through git**, one reference each, and nothing else | A server or a message queue | Nothing to pay for or keep running, every word stays readable afterwards, and no machine can reach another | (1 Jan 2027) |
+| 17 | **Of the fixes that heal, Pager asks for the one that costs customers least, then for the one that takes the cause away, then for the fastest** | The fastest | A way round that heals a minute sooner leaves the cause in the shop, and it comes back (F-0009) | [LIVE](../proof/LIVE.md) (1 Jan 2027) |
+| 18 | **One world for every screen** (Chandan, 1 Jan 2027): a shop hung beside its copy, where whatever moves is a recorded number | Three worlds to choose from | Chandan played with them and settled it. The moving thing is the comparison itself | [DESIGN](DESIGN.md) |
 
 **Words that changed.** What older pages call a *siding* is now **the copy**. *Siding gate* is **the fix test**. *Main line* is **production**.
 
@@ -52,5 +56,4 @@ models, memory, the small model, Temporal, approvals, MCP, A2A and the rest now 
 
 | Question | Who, when |
 |---|---|
-| The look | Chandan, from three moving worlds (DESIGN §5) |
-| The name. "Pager" stays until then. PagerDuty launched an SRE agent called **Paige** in November 2026, and others hold the word for software. Suggestion: **Twice** (nothing in this field found in one search; check domains, npm, PyPI and trademarks first) | Chandan, together with the look |
+| The name. "Pager" stays until then. PagerDuty launched an SRE agent called **Paige** in November 2026, and others hold the word for software. Suggestion: **Twice** (nothing in this field found in one search; check domains, npm, PyPI and trademarks first) | Chandan |
