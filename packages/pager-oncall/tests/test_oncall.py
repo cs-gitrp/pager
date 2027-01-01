@@ -383,6 +383,25 @@ class Hands(unittest.TestCase):
         self.assertEqual(kinds, {"bug", "harmless"})
         self.assertEqual(outages.shelf("5"), outages.shelf("5"))
 
+    def test_the_last_change_is_not_always_the_bad_one(self):
+        """Otherwise "undo the last change" would be as good as any proof. But a harmless release of the part that was hit never comes after the outage: its new pod would heal it."""
+        done = []
+        class Bench:
+            def release(self, part, tag): done.append(part)
+            def sh(self, cmd): done.append("email")
+        for outage, part in outages.SERVICE.items():
+            last = []
+            for r in range(60):
+                done.clear()
+                two = outages.beside(Bench(), outage, str(r))
+                [what() for _, what in two]
+                self.assertEqual((len(set(done)), [m for m, _ in two]), (2, sorted({m for m, _ in two})))
+                hit = [m for (m, _), p in zip(two, done, strict=True) if p == part]
+                self.assertTrue(all(m < outages.OUTAGE_AT for m in hit), outage)
+                self.assertEqual(bool(hit), outage in ("line", "processor"))
+                last.append(two[-1][0] > outages.OUTAGE_AT)
+            self.assertEqual(set(last), {True, False}, outage)
+
 
 class Telling(unittest.TestCase):
     def test_machines_hear_each_other(self):

@@ -4,7 +4,7 @@ Written on 1 January 2027, before the first live run. Plan steps 7 to 11, and a 
 
 One button starts it ([oncall.yml](../../.github/workflows/oncall.yml)), and from then on nobody touches anything until one question is asked:
 
-1. **A shop sells** on a machine of its own: the one that plays the real shop. Two harmless changes arrive, then one outage. Which one is sealed: the run shows a fingerprint at the start and opens it at the end. Nothing in the cluster tells a bad release
+1. **A shop sells** on a machine of its own: the one that plays the real shop. Two harmless changes and one outage arrive. Which one is sealed: the run shows a fingerprint at the start and opens it at the end. Nothing in the cluster tells a bad release
    from a harmless one, and which of the two releases on the shelf has the bug differs from run to run.
 2. **The alert wakes Pager.** A plain rule that only sees what customers see: 3 more failures in 100, or 2.5 times as slow, two minutes in a row.
 3. **The suspects.** HolmesGPT, unchanged and behind our gate, investigates a recording of the shop taken four minutes into the trouble, and names up to three. Pager adds what changed just before, up to three, and doesn't wait for the investigator to try those.
@@ -17,6 +17,7 @@ One button starts it ([oncall.yml](../../.github/workflows/oncall.yml)), and fro
 **From run 3 on, also:**
 
 - **A change that really happened and is proven is asked about at once.** Run 2 had its cause and a fix that heals, and waited for a slow model. The question says that the investigator hasn't answered yet, and if it names something else later, that stands beside the question.
+- **The bad change is no longer always the last one.** In runs 1 and 2 it was, by the way we had built them, so the simplest thing anybody does on call, *undo the last change*, would have been right both times. Now a harmless change may also arrive just after the outage. From run 3 on, what undoing the last change would have done is written beside each run.
 - **Only what was changed in the shop can be undone there.** If the cause is Pager's own idea (*too little processor*), its copy is healed by taking our limit off again, and that proves the cause. But the real shop has no such change to take back: "undo" would have rolled back the last release of that part, maybe an innocent one.
   So such an undo is marked as meant for the copy, the gate refuses it, and another fix that healed a copy is asked for. Without one, nothing is asked. Found by reading the code, before it ever happened.
 

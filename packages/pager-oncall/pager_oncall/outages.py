@@ -48,9 +48,13 @@ def arrive(bench, outage: str, run: str) -> None:
     }[outage]()
 
 
+SLOTS, OUTAGE_AT = (6, 9, 12.5), 12       # minutes after the shop opened
+
+
 def beside(bench, outage: str, run: str) -> list:
-    """Two harmless changes, in the order in which they arrive. An outage that leaves no trace in the cluster gets a harmless release of the very service it hits:
-    otherwise "nothing changed there" would give it away."""
+    """Two harmless changes: [(minute, what to do)], the earliest first. An outage that leaves no trace in the cluster gets a harmless release of the very service it hits:
+    otherwise "nothing changed there" would give it away. One of them may come just after the outage: in live runs 1 and 2 the bad change was always the last, and "undo the last one" would have been as good as Pager.
+    Never the one at the service that was hit: a new pod there would wash a cut line or a brake on the processor away."""
     tag = lambda service: next(t for t, w in shelf(run)[service].items() if w == "harmless")
     pool = {
         "payment": lambda: bench.release("payment", tag("payment")),
@@ -61,6 +65,7 @@ def beside(bench, outage: str, run: str) -> list:
     first = [] if visible or SERVICE[outage] not in pool else [SERVICE[outage]]
     rest = [s for s in pool if s != SERVICE[outage]]
     random.Random(secrets.token_hex(8)).shuffle(rest)
-    chosen = (first + rest)[:2]
-    random.Random(secrets.token_hex(8)).shuffle(chosen)
-    return [pool[s] for s in chosen]
+    chosen, rng = (first + rest)[:2], random.Random(secrets.token_hex(8))
+    slots = [rng.choice([s for s in SLOTS if s < OUTAGE_AT])] if first else []
+    slots += rng.sample([s for s in SLOTS if s not in slots], 2 - len(slots))
+    return sorted(((minute, pool[s]) for minute, s in zip(slots, chosen, strict=True)), key=lambda x: x[0])

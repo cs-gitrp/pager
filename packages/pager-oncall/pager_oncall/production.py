@@ -78,13 +78,12 @@ class Shop:
         start = round(time.time())
         start += -start % measure.STEP
         self.mark("selling", selling=start)
-        beside = outages.beside(bench, self.name, self.run)
-        for minute, harmless in zip((6, 9), beside, strict=True):
+        def bad():
+            self.arrived = round(time.time())                    # stays on this machine until the seal is opened
+            outages.arrive(bench, self.name, self.run)
+        for minute, what in sorted([(outages.OUTAGE_AT, bad), *outages.beside(bench, self.name, self.run)], key=lambda x: x[0]):
             time.sleep(max(0, start + 60 * minute - time.time()))
-            harmless()
-        time.sleep(max(0, start + 60 * 12 - time.time()))
-        self.arrived = round(time.time())                        # stays on this machine until the seal is opened
-        outages.arrive(bench, self.name, self.run)
+            what()
 
     def woken(self, limit=12) -> bool:
         """The alert rule, every 15 seconds, as a monitor would ask it."""
