@@ -78,7 +78,7 @@ class Case:
         if not self.taken and "changes" in shop and mind.get("phase") in ("answered", "failed"):
             self.taken = True
             for said in (mind.get("answer") or {}).get("suspects", [])[:MOST]:
-                e, why = experiments.checked(said.get("experiment") or {}, shop["changes"], shop.get("usual", {}))
+                e, why = experiments.checked(said.get("experiment") or {}, shop["changes"], shop.get("usual", {}), said.get("part"))
                 self.suspect("investigator", e, said={k: said.get(k) for k in ("part", "what", "why")}, **({"why": why} if why else {}))
             self.note("named" if mind["phase"] == "answered" else "no investigator", n=len((mind.get("answer") or {}).get("suspects", [])))
         for c, files in copies.items():
@@ -205,7 +205,9 @@ class Case:
         self.plan = {
             "run": self.run, "recommended": best["id"], "asked": round(time.time()),
             "cause": {"id": c["id"], "part": c["experiment"]["part"], "words": c["experiment"]["words"], "experiment": experiments.key(c["experiment"]), "proven": True,
-                      "distance": c["distance"], "lead": self.v["lead"], "held": c["held"], "of": c["of"], "by": c["by"]},
+                      "distance": c["distance"], "lead": self.v["lead"], "held": c["held"], "of": c["of"], "by": c["by"],
+                      # Another trouble in the same part can look just like this one (step 2's hard pair). Was one tried? If not, the question says so.
+                      "beside": [s["id"] for s in self.suspects if s["id"] in self.found and s is not c and s["experiment"] and s["experiment"]["part"] == c["experiment"]["part"]]},
             "fixes": [{k: f.get(k) for k in ("id", "words", "remedy", "result", "backAfter", "hurt", "copy")} for f in self.fixes],
         }
         self.plan["fingerprint"] = fingerprint(self.plan)

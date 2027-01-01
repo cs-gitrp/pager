@@ -5,7 +5,7 @@ An experiment is broken into a healthy COPY to see whether it fails like the rea
 from __future__ import annotations
 import json
 
-from .words import CALLS, NAMES, STORES, name
+from .words import CALLS, STORES, known, name
 
 KINDS = ("change", "link", "store", "limit", "down")
 
@@ -16,22 +16,22 @@ def key(e: dict) -> str:
             "limit": lambda: f"limit {e['part']} {e['what']}", "down": lambda: f"down {e['part']}"}[e["kind"]]()
 
 
-def checked(said: dict, changed: list[dict], seen: dict) -> tuple[dict | None, str]:
-    """What the investigator asked for -> (an experiment we can really do, "") or (None, why not).
+def checked(said: dict, changed: list[dict], seen: dict, blamed: str | None = None) -> tuple[dict | None, str]:
+    """What the investigator asked for -> (an experiment we can really do, "") or (None, why not). blamed: the part it accuses, in its own words.
 
     changed: changes.seen(); seen: {part: {"memory": typical bytes, "cpu": typical cores, "p50": [calm, now]}} from the real shop, before any copy is broken."""
-    kind, part = said.get("kind"), said.get("part")
-    if kind not in KINDS:
+    kind, asked = said.get("kind"), said.get("part") or blamed
+    part, to = known(asked), known(said.get("to"))
+    if asked and not part:
+        return None, f"the shop has no part called “{str(asked)[:40]}”"
+    if kind not in KINDS or not part:
         return None, "it says what was seen, not what could have caused it"
-    if part not in NAMES:
-        return None, f"there is no part called {str(part)[:40]!r}"
     if kind == "change":
         found = next((c for c in changed if c["part"] == part), None)
         return ({"kind": kind, "part": part, "words": found["words"], "patch": found["patch"]}, "") if found else (None, f"nothing was changed in {name(part)} before it began")
     if kind == "link":
-        to = said.get("to")
         if (part, to) not in CALLS:
-            return None, f"{name(part)} doesn't call {name(str(to)[:40])}"
+            return None, f"{name(part)} doesn't call {name(to) if to else '“' + str(said.get('to'))[:40] + '”'}"
         how = said.get("how") if said.get("how") in ("closed", "slow") else "closed"
         e = {"kind": kind, "part": part, "to": to, "how": how, "words": f"the line from {name(part)} to {name(to)} is {'blocked' if how == 'closed' else 'slow'}"}
         return (e | {"ms": extra(seen, part)} if how == "slow" else e), ""

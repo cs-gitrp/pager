@@ -94,3 +94,24 @@ never edited after the fact except to add a dated follow-up. DEFENSE.md §5 draw
 - **Why:** checked in the evidence file: the one trace search it leans on holds the word *checkout* 0 times and *recommendation* 10 times, once for each trace. The model made the reason up; the tools and the gate gave it the right data.
 - **What changed:** nothing in HolmesGPT, and this says little about it with a strong model. It is one run on one incident with a small one. But it is what Pager exists for: a sure answer isn't a proof. The second model (Qwen3.5-9B) gave no answer at all: 30 questions, 11 of them badly written, and then it ran into our limit of 600,000 tokens.
 - **Pass bar affected:** none. Step 5 chooses the model, and counts badly written questions.
+
+### F-0011 · 1 Jan 2027 · The first run with no hand in between had the right cause and didn't dare to say so
+- **What happened:** [run 53128196302](https://github.com/cs-gitrp/pager/actions/runs/53128196302), a bad release of card payments. Two copies broken by that very release were 0.523 and 0.509 from the real shop; *same* was 0.45 or less. Pager stopped with "nearly, but not enough" and asked nothing ([LIVE](../proof/LIVE.md#runs)).
+- **Expected:** this cause to be proven. On step 2's runs the same release had missed the mark in 4 of 6 tries, so the warning was there.
+- **Why:** checked: accounts and order emails lost a third of their calls in the shop and in both copies. In the shop that stayed just inside its bumpy normal, and the rule counted "just inside" as the opposite of "just outside".
+- **What changed:** such a sign now counts by how much of the movement the other side showed, and the marks are stricter: 0.36 instead of 0.45. Changed after seeing the run, so it says nothing about that run, and counts from the next. On step 2's runs the same fault is now always closer than another one, the hard pair left out.
+- **Pass bar affected:** none of step 2's, which keeps its own rule and its 0.958. The live marks are first versions; the exam's are frozen at step 17.
+
+### F-0012 · 1 Jan 2027 · The investigator blamed a database the shop doesn't have
+- **What happened:** the same run. gpt-oss-20b, through HolmesGPT, asked six questions, two of them failed, and then accused "orders-db" and its rollout "at 11:14 UTC", quoting logs and traces. It had opened no log and no trace. This shop has no orders-db. It was sure of itself (`"unsure": false`).
+- **Expected:** a weak model to be wrong, as in F-0010, but about parts that exist.
+- **Why:** likely: it fills in the story it has read most often. The one thing it had right, a rollout at 11:14, it could read from the alert's time.
+- **What changed:** Pager now says so in plain words next to the suspect, and tries the changes it sees for itself without waiting for the model. Later: compare every quoted piece of evidence with what was really opened.
+- **Pass bar affected:** none. One run, one small model.
+
+### F-0013 · 1 Jan 2027 · Proven can still be false where two troubles look the same
+- **What happened:** with the new rule, on step 2's runs: if the quote service has one trouble and only its *other* one is suspected, Pager calls the wrong one proven, 36 times of 36 ([test](../../packages/pager-oncall/tests/test_oncall.py)). The old rule did it 34 times of 36.
+- **Expected:** we knew the pair looks alike, and had written *can't tell*. That only holds if both are suspected.
+- **Why:** checked: both faults stop the same orders in the same way.
+- **What changed:** the question now says when no other trouble in the same part was tried. The cure is the map of look-alikes, plan step 23. In this shop's six outages it needs the investigator to name the wrong one: a harmless release, put on a copy, changes nothing.
+- **Pass bar affected:** none yet; it is the number EVALS P3 will judge.

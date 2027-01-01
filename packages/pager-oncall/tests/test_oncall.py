@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from pager_oncall import changes, experiments, outages, plan, remedies, window
-from pager_oncall.compare import compare, verdicts
+from pager_oncall.compare import SAME, compare, verdicts
 from pager_oncall.pager import message
 from pager_oncall.wire import Wire
 
@@ -85,6 +85,11 @@ class Decisions(unittest.TestCase):
         self.assertEqual(plan.fingerprint(case.plan), case.plan["fingerprint"])
         json.dumps(case.told())
 
+    def test_it_says_whether_another_trouble_in_the_same_part_was_tried(self):
+        self.assertEqual(World().play().plan["cause"]["beside"], [])
+        two = World(answer=[{"part": "payment", "what": "short of memory", "why": "", "experiment": {"kind": "limit", "part": "payment", "what": "memory"}}]).play()
+        self.assertEqual(two.plan["cause"]["beside"], ["s4"])
+
     def test_what_both_name_is_tried_once(self):
         case = World(answer=[{"part": "payment", "what": "bad release", "why": "", "experiment": {"kind": "change", "part": "payment"}}]).play()
         self.assertEqual([s["by"] for s in case.suspects if s["experiment"]["part"] == "payment"], [["changed", "investigator"]])
@@ -157,20 +162,36 @@ class Comparing(unittest.TestCase):
         self.assertGreater(compare(minutes(BAD_RELEASE), minutes(NOT_QUOTE))["distance"], .55)
         self.assertTrue(compare(minutes(BAD_RELEASE), minutes({}))["calm"])
 
+    def test_a_sign_just_under_the_line_is_not_its_opposite(self):
+        """The first live run: accounts lost the same third of their calls in both, but the real shop's quiet minutes were bumpier, so only the copy's loss left its normal."""
+        calls = lambda calm, then: {"accounting": {"traffic": {"calm": calm, "trouble": then}}}                       # noqa: E731
+        bumpy, even = calls([56, 60, 60, 81, 77, 72, 72, 56], [33, 40, 37, 49, 40, 51, 60, 55]), calls([64, 69, 68, 64, 72, 68, 67, 64], [36, 44, 32, 42, 41, 41, 43, 44])
+        both = compare(bumpy, even)
+        self.assertEqual((both["signs"][0]["real"], both["of"], both["held"]), (None, 1, 1))
+        self.assertLess(both["distance"], .2)
+        self.assertEqual(compare(calls([66] * 8, [66] * 8), even)["distance"], 1)          # nothing happened there: as different as before
+        self.assertEqual(compare(calls([66] * 8, [80] * 8), even)["distance"], 1)          # and the other way round is no nearer than nothing
+
     def test_the_marks_hold_on_the_runs_of_step_2(self):
-        from pager_proof.pattern import Cell, distance
-        got = json.loads((Path(__file__).parents[3] / "results/step2/repeat.json").read_text(encoding="utf8"))["patterns"]
-        runs = {n: {(c["service"], c["signal"]): Cell(c["direction"], c["size"], c["onset"]) for c in p} for n, p in got.items() if not n.startswith(("none", "quote-same"))}
-        fault, right, wrong = (lambda n: n.rsplit("-", 1)[0]), 0, 0
-        for real in runs:
-            for copy in runs:
-                if copy == real or fault(copy) != fault(real):
+        """All 18 broken runs against each other, at step 2's length and at those of a live run. Each run is once the real shop; each other run with the same fault once the copy."""
+        runs = {n: m for n, m in json.loads((Path(__file__).parents[3] / "results/step2/minutes.json").read_text(encoding="utf8")).items() if not n.startswith(("none", "quote-same"))}
+        fault, hard, got = (lambda n: n.rsplit("-", 1)[0]), {"quote-release", "quote-cpu"}, {}
+        for calm, trouble in ((10, 12), (8, 8), (8, 7)):
+            cut = {n: {p: {s: {"calm": v["calm"][-calm:], "trouble": v["trouble"][:trouble]} for s, v in signals.items()} for p, signals in m.items()} for n, m in runs.items()}
+            far = {(a, b): compare(cut[a], cut[b]) for a in cut for b in cut if a != b}
+            same = [c["distance"] for (a, b), c in far.items() if fault(a) == fault(b)]
+            other = [c["distance"] for (a, b), c in far.items() if fault(a) != fault(b) and {fault(a), fault(b)} != hard]
+            self.assertLessEqual(max(same), SAME)
+            self.assertGreater(min(other), SAME)
+            for real, copy in far:
+                if fault(real) != fault(copy):
                     continue
-                others = {fault(o): [{"distance": distance(runs[real], runs[o]), "calm": False}] for o in runs if fault(o) != fault(real)}
-                v = verdicts({**others, fault(real): [{"distance": distance(runs[real], runs[copy]), "calm": False}]})
-                right, wrong = right + (v["cause"] == fault(real)), wrong + (v["cause"] not in (None, fault(real)))
-        self.assertEqual(wrong, 0)
-        self.assertEqual(right, 20)      # of 36. The other 16: the two quote faults (12), which look the same, and payment-release's odd run (4)
+                for among in (True, False):                   # with the true cause among the suspects, and without it
+                    found = {fault(o): [far[real, o]] for o in cut if fault(o) != fault(real)} | ({fault(real): [far[real, copy]]} if among else {})
+                    cause = verdicts(found)["cause"]
+                    k = ("quote" if fault(real) in hard else "rest", among, "right" if cause == fault(real) else "none" if cause is None else "wrong")
+                    got[k] = got.get(k, 0) + 1
+        self.assertEqual(got, {("rest", True, "right"): 72, ("rest", False, "none"): 72, ("quote", True, "none"): 36, ("quote", False, "wrong"): 36})
 
 
 class Hands(unittest.TestCase):
@@ -179,6 +200,14 @@ class Hands(unittest.TestCase):
             self.assertIsNone(experiments.checked(said, SHOP["state"]["changes"], {})[0], said)
         for r in ({"verb": "delete", "part": "cart"}, {"verb": "scale", "part": "cart", "n": 40}, {"verb": "undo", "part": "kube-system"}, {"verb": "open", "part": "cart", "to": "; rm"}):
             self.assertRaises(ValueError, remedies.checked, r)
+
+    def test_a_part_the_shop_does_not_have_is_called_out(self):
+        """The first live run: the small model blamed a database this shop has never had."""
+        why = lambda part, **e: experiments.checked({"kind": "none"} | e, SHOP["state"]["changes"], {}, part)[1]           # noqa: E731
+        self.assertEqual(why("orders-db"), "the shop has no part called “orders-db”")
+        self.assertIn("not what could have caused it", why("checkout-service"))
+        self.assertEqual(experiments.checked({"kind": "change", "part": "Payment service"}, SHOP["state"]["changes"], {})[0]["part"], "payment")
+        self.assertIsNone(experiments.checked({"kind": "down", "part": "service"}, [], {})[0])
 
     def test_every_cause_has_six_fixes_from_the_list(self):
         for said in ({"kind": "change", "part": "payment"}, {"kind": "link", "part": "checkout", "to": "payment", "how": "slow"}, {"kind": "store", "part": "astronomy-db"}, {"kind": "down", "part": "quote"},
