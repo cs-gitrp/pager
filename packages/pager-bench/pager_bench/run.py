@@ -295,7 +295,7 @@ def counted(a, out: Path):
     say(f"trouble {a.trouble} min (took {time.time() - fault_at:.1f} s to begin)")
     time.sleep(max(0, fault_at + 60 * a.trouble + 20 - time.time()))   # 20 s for the last numbers to arrive
     (out / "signals.json").write_text(json.dumps({"calm": a.calm, "trouble": a.trouble, "minutes": minutes(fault_at, a.calm, a.trouble)}))
-    (out / "label.json").write_text(json.dumps({"run": f"{a.fault}-{a.copy}", "fault": a.fault, "copy": a.copy, "seed": a.seed, "at": int(fault_at)}))      # from here on the run is finished
+    (out / "label.json").write_text(json.dumps({"run": f"{a.fault}-{a.copy}", "fault": a.fault, "strength": a.strength, "copy": a.copy, "seed": a.seed, "at": int(fault_at)}))      # from here on the run is finished
     end = int(fault_at + 60 * a.trouble)
     try:
         if a.ask:
@@ -376,7 +376,7 @@ def trial(out: Path, steps: list):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--fault", choices=WAYS, default="none")
+    p.add_argument("--fault", default="none", metavar="FAULT[=STRENGTH]", help=f"one of {', '.join(WAYS)}. Another strength never counts")
     p.add_argument("--copy", type=int, default=1)
     p.add_argument("--seed", type=int)
     p.add_argument("--warm", type=int, default=4)
@@ -389,6 +389,12 @@ def main():
     p.add_argument("--after", type=int, default=10, help="minutes recorded after the fix")
     p.add_argument("--out", type=Path, default=Path("out"))
     a = p.parse_args()
+    a.fault, _, other = a.fault.partition("=")
+    if a.fault not in WAYS:
+        p.error(f"there is no fault {a.fault}")
+    if other:
+        STRENGTH[a.fault] = int(other)                       # before the releases are built: one of them carries it
+    a.strength = STRENGTH.get(a.fault)
     a.seed = a.seed or 1000 * (1 + list(WAYS).index(a.fault)) + a.copy
     a.out.mkdir(parents=True, exist_ok=True)
     usage, stop = [], threading.Event()

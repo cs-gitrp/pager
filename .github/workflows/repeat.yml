@@ -6,7 +6,7 @@ on:
     inputs:
       what: { description: "trial (faults one after the other), rehearsal (as counted, but never judged) or counted (24 fresh machines)", type: choice, options: [trial, rehearsal, counted], default: trial }
       steps: { description: "For a trial: one machine per line of faults", default: '["payment-release payment-link recommendation-memory", "database-slow quote-release quote-cpu none"]' }
-      faults: { description: "Rehearsal only: which faults", default: '["payment-release", "payment-link", "recommendation-memory", "database-slow", "quote-release", "quote-cpu", "quote-same", "none"]' }
+      faults: { description: "Rehearsal only: which faults, with another strength if wanted: quote-cpu=800", default: '["payment-release", "payment-link", "recommendation-memory", "database-slow", "quote-release", "quote-cpu", "quote-same", "none"]' }
       copies: { description: "Rehearsal only: which copies (0, or 7 and up)", default: "[0]" }
 permissions: { contents: read }
 jobs:
@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
-      - run: PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --fault ${{ matrix.fault }} --copy ${{ matrix.copy }} --out out
+      - run: PYTHONPATH=packages/pager-bench:packages/pager-replay python3 -m pager_bench.run --fault '${{ matrix.fault }}' --copy ${{ matrix.copy }} --out out
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "${{ inputs.what == 'counted' && 'run' || 'rehearsal' }}-${{ matrix.fault }}-${{ matrix.copy }}", path: out, retention-days: 60, overwrite: true }
