@@ -65,10 +65,12 @@ def toolsets(where: dict) -> list[Toolset]:
 
 
 class Counted(LLM):
-    """Passes every call to the model on, counts it, and stops an investigation that costs too much. HolmesGPT itself only limits the number of steps."""
+    """Passes every call to the model on and counts it. HolmesGPT itself only limits the number of steps; when the tokens or the minutes run out, the model gets
+    no more tools and has to conclude from what it has seen. If even that goes on and on, it is stopped."""
 
-    def __init__(self, inner: LLM, most_tokens: int):
-        self.inner, self.model, self.most, self.calls = inner, getattr(inner, "model", "?"), most_tokens, []
+    def __init__(self, inner: LLM, most_tokens: int, most_seconds: float = float("inf")):
+        self.inner, self.model, self.most, self.seconds, self.calls = inner, getattr(inner, "model", "?"), most_tokens, most_seconds, []
+        self.began, self.ran_out = time.monotonic(), None
 
     def get_context_window_size(self):
         return self.inner.get_context_window_size()
@@ -80,27 +82,36 @@ class Counted(LLM):
         return self.inner.count_tokens(messages, tools)
 
     def completion(self, *a, **k):
-        used = sum(c["in"] + c["out"] for c in self.calls)
-        if used >= self.most:
-            raise RuntimeError(f"stopped: {used} tokens used, {self.most} allowed")
-        began = time.monotonic()
+        used, began = sum(c["in"] + c["out"] for c in self.calls), time.monotonic()
+        if used >= 1.5 * self.most or began - self.began >= 1.5 * self.seconds:
+            raise RuntimeError(f"stopped: {used} tokens and {began - self.began:.0f} seconds used, {self.most} and {self.seconds} allowed")
+        if k.get("tools") and (used >= self.most or began - self.began >= self.seconds):
+            self.ran_out = "tokens" if used >= self.most else "time"
+            k |= {"tools": None, "tool_choice": None}
         answer = self.inner.completion(*a, **k)
-        u = getattr(answer, "usage", None)
-        self.calls.append({"in": getattr(u, "prompt_tokens", 0) or 0, "out": getattr(u, "completion_tokens", 0) or 0, "seconds": round(time.monotonic() - began, 1)})
+        u, said = getattr(answer, "usage", None), answer.choices[0]
+        cached = getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", None)
+        self.calls.append({"in": getattr(u, "prompt_tokens", 0) or 0, "out": getattr(u, "completion_tokens", 0) or 0, "cached": cached or 0, "seconds": round(time.monotonic() - began, 1),
+                           "end": getattr(said, "finish_reason", None),
+                           "asks": [{"name": t.function.name, "arguments": t.function.arguments} for t in getattr(said.message, "tool_calls", None) or []]})
         return answer
 
 
-def investigate(where: dict, alert: str, out: Path, llm: LLM, steps=30, most_tokens=600_000, clean: Clean = as_it_is) -> dict:
+def investigate(where: dict, alert: str, out: Path, llm: LLM, steps=30, most_tokens=600_000, clean: Clean = as_it_is, most_seconds: float = float("inf")) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    evidence, model, began = Evidence(out / "evidence.jsonl"), Counted(llm, most_tokens), time.monotonic()
+    evidence, model, began = Evidence(out / "evidence.jsonl"), Counted(llm, most_tokens, most_seconds), time.monotonic()
     # The clock on the wall stands at the end of the recording for everything that runs in here. The other clock, for timeouts, runs on.
     with time_machine.travel(datetime.fromtimestamp(where["now"], timezone.utc), tick=False):
         gate = Gate(toolsets(where), evidence, clean)
+        (out / "tools.json").write_text(json.dumps(gate.get_all_tools_openai_format(), indent=1), encoding="utf8")
         holmes = ToolCallingLLM(gate, max_steps=steps, llm=model, tool_results_dir=None)
         messages = build_initial_ask_messages(alert, None, gate)
-        first = holmes.call(messages)
-        asked = [*(first.messages or messages), {"role": "user", "content": AS_A_LIST + json.dumps(Answer.model_json_schema())}]
-        said = model.completion(messages=asked, tools=None, response_format={"type": "json_object"}, temperature=0.0)
+        try:
+            first = holmes.call(messages)
+            asked = [*(first.messages or messages), {"role": "user", "content": AS_A_LIST + json.dumps(Answer.model_json_schema())}]
+            said = model.completion(messages=asked, tools=None, response_format={"type": "json_object"}, temperature=0.0)
+        finally:                                                     # what it cost is written down even if it never answers
+            (out / "calls.json").write_text(json.dumps(model.calls, indent=1, ensure_ascii=False), encoding="utf8")
     text = said.choices[0].message.content or ""
     try:
         answer = Answer.model_validate_json(text[text.index("{"):text.rindex("}") + 1]).model_dump()
@@ -109,7 +120,7 @@ def investigate(where: dict, alert: str, out: Path, llm: LLM, steps=30, most_tok
     result = {
         "holmesgpt": VERSION, "model": model.model, "now": where["now"], "alert": alert, "answer": answer, "report": first.result,
         "tool calls": evidence.n, "model calls": len(model.calls), "tokens in": sum(c["in"] for c in model.calls), "tokens out": sum(c["out"] for c in model.calls),
-        "seconds": round(time.monotonic() - began, 1), "calls": model.calls,
+        "seconds": round(time.monotonic() - began, 1), "ran out of": model.ran_out, "calls": model.calls,
     }
     (out / "result.json").write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding="utf8")
     (out / "messages.json").write_text(json.dumps(first.messages, indent=1, ensure_ascii=False, default=str), encoding="utf8")
@@ -120,8 +131,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("where", type=Path); p.add_argument("alert", type=Path); p.add_argument("out", type=Path)
     p.add_argument("--model", required=True); p.add_argument("--api-base"); p.add_argument("--steps", type=int, default=30); p.add_argument("--tokens", type=int, default=600_000)
+    p.add_argument("--minutes", type=float, default=float("inf"))
     a = p.parse_args()
-    r = investigate(json.loads(a.where.read_text()), a.alert.read_text(encoding="utf8").strip(), a.out, DefaultLLM(a.model, os.environ.get("PAGER_MODEL_KEY"), a.api_base), a.steps, a.tokens)
+    r = investigate(json.loads(a.where.read_text()), a.alert.read_text(encoding="utf8").strip(), a.out, DefaultLLM(a.model, os.environ.get("PAGER_MODEL_KEY"), a.api_base), a.steps, a.tokens, most_seconds=60 * a.minutes)
     print(json.dumps({k: v for k, v in r.items() if k != "calls"}, indent=1, ensure_ascii=False))
 
 

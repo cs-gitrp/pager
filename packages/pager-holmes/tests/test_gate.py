@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from holmes.core.llm import LLM, ContextWindowUsage
+from holmes.core.tool_calling_llm import ToolCallingLLM
 from holmes.core.tools import StructuredToolResult, StructuredToolResultStatus as Status, Tool, Toolset, ToolsetStatusEnum
 from holmes.core.tools_utils.tool_executor import ToolExecutor
 from holmes.plugins.toolsets import load_builtin_toolsets
@@ -201,8 +202,22 @@ def test_from_alert_to_suspects(shop, tmp_path):
     assert "0.97" in model.shown[1]
 
 
-def test_an_investigation_that_costs_too_much_is_stopped():
-    counted = inv.Counted(Script("a", "b"), most_tokens=15)
-    counted.completion(messages=[])
-    with pytest.raises(RuntimeError, match="stopped: 15"):
+def test_when_the_budget_runs_out_it_concludes_with_what_it_has(tmp_path):
+    counted = inv.Counted(Script([("says", {})], [("says", {})], "it was the queue", "never"), most_tokens=30)      # 15 tokens a call
+    result = ToolCallingLLM(Gate([box(Says(data="x"))], Evidence(tmp_path / "e")), max_steps=9, llm=counted, tool_results_dir=None).call([{"role": "user", "content": "why?"}])
+    assert result.result == "it was the queue" and counted.ran_out == "tokens"
+    assert [len(c["asks"]) for c in counted.calls] == [1, 1, 0]
+    with pytest.raises(RuntimeError, match="stopped: 45"):                 # and if it still goes on
         counted.completion(messages=[])
+
+
+def test_when_the_time_runs_out_too():
+    class Slow(Script):
+        def completion(self, messages, tools=None, **k):
+            self.tools = tools
+            return super().completion(messages, tools, **k)
+    slow = Slow("a")
+    counted = inv.Counted(slow, most_tokens=10**9, most_seconds=60)
+    counted.began -= 61
+    counted.completion(messages=[], tools=[{"type": "function"}], tool_choice="auto")
+    assert slow.tools is None and counted.ran_out == "time"

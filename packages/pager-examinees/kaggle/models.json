@@ -1,0 +1,27 @@
+{
+ "qwen3.5-9b": {
+  "maker": "Qwen, Apache-2.0", "cards": 1, "slots": 2, "context": 65536, "disk": 6,
+  "files": [["https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf", "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"]],
+  "flags": ["--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0", "--presence-penalty", "1.5"],
+  "say": {"enable_thinking": true}
+ },
+ "gpt-oss-20b": {
+  "maker": "OpenAI, Apache-2.0", "cards": 1, "slots": 1, "context": 65536, "disk": 13,
+  "files": [["https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf", "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"]],
+  "flags": ["--temp", "1.0", "--top-p", "1.0", "--top-k", "0", "--min-p", "0"],
+  "say": {"reasoning_effort": "medium"}
+ },
+ "qwen4-35b-a3b": {
+  "maker": "Qwen, Apache-2.0", "cards": 2, "slots": 2, "context": 65536, "disk": 35,
+  "files": [["https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf", "abc32169ddeeec56f2a246a9372d2456ffe03073b5ef0fd901a9f38fe77f3080"],
+            ["https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf", "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"]],
+  "flags": ["--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0", "--load-mode", "mmap", "--lazy-mode", "on", "-ot", "per_layer_token_embd=CPU"],
+  "say": {"reasoning_effort": "high", "preserve_thinking": true}
+ },
+ "rehearsal": {
+  "maker": "Qwen, Apache-2.0", "cards": 0, "slots": 2, "context": 32768, "disk": 1,
+  "files": [["https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf", "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"]],
+  "flags": ["--temp", "0.7", "--top-p", "0.8", "--top-k", "20", "--min-p", "0", "--presence-penalty", "1.5"],
+  "say": {"enable_thinking": false}
+ }
+}

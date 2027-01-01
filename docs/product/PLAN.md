@@ -20,6 +20,7 @@ IDs in brackets are features of the [PRD](PRD.md). Nothing from the first plan w
   **Done 31 Dec 2026.** Every answer passes the gate, `bash` and `internet` are refused, one loose tool stops everything: [tests](../../packages/pager-holmes/tests/test_gate.py), run in Actions. It answered a recorded outage end to end, and **the answer was wrong**: a small open model named a cause its own evidence never mentions ([F-0010](FINDINGS.md)). Step 5 looks for a model that is good enough.
 - [ ] **5. What can we afford?** Three open models on Kaggle (T4 x2), the best that fit on that day; start with Qwen3.5-9B and gpt-oss-20b. *Proof:* investigations per GPU hour, tokens each, valid tool calls (95% or more, or the model is out); one chosen; the whole exam's cost
   written down against 30 GPU hours a week, shared with other projects. Also: may Claude Code be an examinee under its terms, and how many a day (at most 3, one at a time, on Chandan's PC by day, while the recording plays on a GitHub machine; only if that can't work, as a script on a GitHub machine).
+  **Begun 1 Jan 2027:** the rules and the three models are fixed before anything was measured: [AFFORD.md](../proof/AFFORD.md).
 - [ ] **6. The look** (runs beside 1 to 5). DESIGN §5: study 30 or more references, then three moving worlds with one working product screen each. *Proof:* Chandan has played with all three and picked. The name too.
 
 ## 1. One incident, proven (the first thing to play with)

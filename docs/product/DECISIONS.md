@@ -33,6 +33,7 @@ and it is the only reason anyone would let an AI work alone at night. The proof 
 | 16 | **The machines of a live run talk through git**, one reference each, and nothing else | A server or a message queue | Nothing to pay for or keep running, every word stays readable afterwards, and no machine can reach another | (1 Jan 2027) |
 | 17 | **Of the fixes that heal, Pager asks for the one that costs customers least, then for the one that takes the cause away, then for the fastest** | The fastest | A way round that heals a minute sooner leaves the cause in the shop, and it comes back (F-0009) | [LIVE](../proof/LIVE.md) (1 Jan 2027) |
 | 18 | **One look for every screen** (Chandan, 1 Jan 2027) | Three to choose from | Chandan played with them and settled it. It is shown when they say so | |
+| 19 | **Which open model investigates is settled by marks written down first:** 95 in 100 valid tool calls or it is out; then the one that is right most often; then the faster one | The newest, or the one with the best public scores | Public scores say nothing about our shop and our tools | [AFFORD](../proof/AFFORD.md) (1 Jan 2027) |
 
 **Words that changed.** What older pages call a *siding* is now **the copy**. *Siding gate* is **the fix test**. *Main line* is **production**.
 
