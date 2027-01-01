@@ -1,11 +1,14 @@
 """Pager's decisions, played through without a single machine."""
+import http.client
 import json
 import subprocess
 import tempfile
+import threading
 import unittest
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from pager_oncall import changes, experiments, outages, plan, remedies
+from pager_oncall import changes, experiments, outages, plan, remedies, window
 from pager_oncall.compare import compare, verdicts
 from pager_oncall.wire import Wire
 
@@ -191,6 +194,52 @@ class Telling(unittest.TestCase):
             self.assertTrue(a.say(state={"phase": "café"}, picture=[1, None]))
             self.assertEqual(b.hear(), {"copy-1": {"state": {"phase": "café"}, "picture": [1, None]}})
             self.assertEqual(b.hear("production"), b.hear())
+
+
+class Window(unittest.TestCase):
+    """Only our own page on this PC may press Yes."""
+
+    def setUp(self):
+        self.said = []
+        outer = self
+
+        class Fake:
+            def answer(self, run, fix, fingerprint):
+                outer.said.append((run, fix, fingerprint))
+                return {"said": "yes"}
+
+            def runs(self):
+                return []
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), window.handler(Fake(), {"127.0.0.1:5200"}))
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def ask(self, method, path, body=None, **headers):
+        line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        line.putrequest(method, path, skip_host=True)
+        for k, v in {"Host": "127.0.0.1:5200", "Content-Length": str(len(body or "")), **headers}.items():
+            line.putheader(k.replace("_", "-"), v)
+        line.endheaders((body or "").encode())
+        return line.getresponse().status
+
+    def test_who_may_say_yes(self):
+        yes, path = json.dumps({"yes": "undo", "fingerprint": "a" * 16}), "/live/run/7/answer"
+        ours = {"Origin": "http://127.0.0.1:5200", "X_Pager": "1"}
+        self.assertEqual(self.ask("POST", path, yes), 403)
+        self.assertEqual(self.ask("POST", path, yes, Origin="https://elsewhere.example", X_Pager="1"), 403)
+        self.assertEqual(self.ask("POST", path, yes, Origin="http://127.0.0.1:5200"), 403)
+        self.assertEqual(self.ask("POST", path, yes, **(ours | {"Host": "elsewhere.example"})), 403)
+        self.assertEqual(self.said, [])
+        self.assertEqual(self.ask("POST", path, yes, **ours), 200)
+        self.assertEqual(self.said, [("7", "undo", "a" * 16)])
+
+    def test_reading(self):
+        self.assertEqual(self.ask("GET", "/live/runs"), 200)
+        self.assertEqual(self.ask("GET", "/live/runs", Host="elsewhere.example"), 403)
+        self.assertEqual(self.ask("GET", "/live/run/../../x"), 404)
 
 
 if __name__ == "__main__":
