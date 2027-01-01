@@ -1,1 +1,1 @@
-{"phase":"waiting","started":1798807329,"done":{"s1-1":1798808739},"since":1798808739,"order":"s1-1","at":1798808239,"sent":1798808693}
+{"phase":"fixing","started":1798807329,"done":{"s1-1":1798808739},"since":1798808764,"order":"s1:undo","at":1798808239,"sent":1798808764,"fix_at":1798808764,"fix":"Undo release 3.2.2 of card payments"}
