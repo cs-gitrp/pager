@@ -34,6 +34,7 @@ BUILDS = {True: [("llama-b13855-bin-ubuntu-cuda-12.8-x64.tar.gz", "8462b2ad14594
                  ("cudart-llama-b13855-bin-ubuntu-cuda-12.8-x64.tar.gz", "bae829ac667fd19dac8f8eb023d9d53d98386b78a9fe3062e96d56224e17cebd")],
           False: [("llama-b13855-bin-ubuntu-x64.tar.gz", "5a4e12854444fdb50b095c83c4a7030526df5c60830e7c16e92a1289637bdf29")]}
 PY = "/tmp/holmes/bin/python"
+LIBS = f"{W}/llama:{os.environ.get('LD_LIBRARY_PATH', '')}"          # the machine's own list stays: the graphics driver is on it, and without it a model quietly runs on the processor
 BEGAN = time.time()
 
 
@@ -85,7 +86,7 @@ def served(name: str, m: dict, files: list[Path]):
     try:
         for i in range(many):
             log = (OUT / f"server-{name}-{i}.log").open("wb")
-            env = {**os.environ, "LD_LIBRARY_PATH": f"{W}/llama"} | ({"CUDA_VISIBLE_DEVICES": str(i)} if m["cards"] == 1 else {})
+            env = {**os.environ, "LD_LIBRARY_PATH": LIBS} | ({"CUDA_VISIBLE_DEVICES": str(i)} if m["cards"] == 1 else {})
             cmd = [f"{W}/llama/llama-server", "-m", files[0], "--alias", name, "-c", m["context"] * m["slots"], "-np", m["slots"], "--jinja", "--chat-template-kwargs", json.dumps(m["say"]),
                    "--host", "127.0.0.1", "--port", 8090 + i, "-t", max(1, (os.cpu_count() or 4) // many), *(["-ngl", 999] if n else []), *m["flags"]]
             procs.append(subprocess.Popen([str(c) for c in cmd], stdout=log, stderr=subprocess.STDOUT, env=env))
@@ -180,7 +181,12 @@ def main():
     (W / "llama").mkdir(parents=True, exist_ok=True)
     for pack, sha in BUILDS[gpu]:
         run(f"tar xzf {fetch(LLAMA + pack, sha, W / pack)} -C {W}/llama --strip-components 1")
-    say(run(f"{W}/llama/llama-server --version", env={**os.environ, "LD_LIBRARY_PATH": f"{W}/llama"}).strip()[-300:])
+    say(run(f"{W}/llama/llama-server --version", env={**os.environ, "LD_LIBRARY_PATH": LIBS}).strip()[-300:])
+    if gpu:
+        seen = run(f"{W}/llama/llama-server --list-devices", env={**os.environ, "LD_LIBRARY_PATH": LIBS})
+        say(seen.strip()[-600:])
+        if "CUDA" not in seen:
+            raise SystemExit("the model can't see the cards:\n" + run(f"ldd {W}/llama/libggml-cuda.so | grep 'not found'; find / -name 'libcuda.so*' 2>/dev/null; true", env={**os.environ, "LD_LIBRARY_PATH": LIBS}))
     with contextlib.ExitStack() as stack:
         wheres = {}
         if not job.get("speed"):
