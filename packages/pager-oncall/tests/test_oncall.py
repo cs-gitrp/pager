@@ -1,0 +1,197 @@
+"""Pager's decisions, played through without a single machine."""
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from pager_oncall import changes, experiments, outages, plan, remedies
+from pager_oncall.compare import compare, verdicts
+from pager_oncall.wire import Wire
+
+CALM = {"checkout": (70, 0.0, 28), "payment": (70, 0.0, 2), "frontend": (2400, 0.0, 30), "frontend-proxy": (1250, 0.0, 30), "quote": (70, 0.0, 2), "shipping": (140, 0.0, 5), "email": (70, 0.0, 4)}
+BAD_RELEASE = {"checkout": {"errors": .33}, "payment": {"errors": .32}}
+NOT_QUOTE = {"quote": {"p50": 300}, "shipping": {"p95": 400}, "checkout": {"p95": 500}}
+
+
+def minutes(bad: dict, trouble=8, until=None) -> dict:
+    """Eight calm minutes, then `bad`; well again from minute `until` on."""
+    out = {}
+    for part, (calls, errors, ms) in CALM.items():
+        well = {"traffic": calls, "errors": errors, "p95": ms, "p75": ms, "p50": ms, "memory": 5e7, "restarts": 0}
+        ill = well | bad.get(part, {})
+        out[part] = {s: {"calm": [well[s]] * 8, "trouble": [ill[s] if until is None or i < until else well[s] for i in range(trouble)]} for s in well}
+    return out
+
+
+def change(part, at=900, words="a release"):
+    return {"part": part, "at": at, "revision": 2, "words": words, "patch": {"container": part, "fields": {"image": "x:1"}}}
+
+
+SHOP = {"state": {"phase": "recorded", "began": 1000, "changes": [change("quote", 700), change("payment", 990), change("email", 500)], "usual": {"payment": {"memory": 8e7, "cpu": .01, "p50": [2, 2]}}},
+        "window": {"minutes": minutes(BAD_RELEASE, 10)}}
+
+
+class World:
+    """Copies that do as they are told at once. truth: what really broke the shop; heals: the fixes that help."""
+
+    def __init__(self, n=11, truth="change payment", heals=("undo",), answer=None, gone=()):
+        self.case, self.copies, self.truth, self.heals, self.gone = plan.Case("7", n), {f"copy-{i}": {"state": {"phase": "ready", "started": 0, "done": {}}} for i in range(1, n + 1)}, truth, heals, gone
+        self.detective = {"state": {"phase": "answered", "answer": {"suspects": answer or []}}}
+
+    def looks(self, experiment):
+        return BAD_RELEASE if experiments.key(experiment) == self.truth else NOT_QUOTE if experiment["part"] == "quote" else {}
+
+    def obey(self):
+        for c, orders in self.case.orders.items():
+            if c not in self.copies or c in self.gone:
+                continue
+            files, ill = self.copies[c], {}
+            for o in orders:
+                if o["do"] == "home":
+                    continue
+                if o["do"] == "break":
+                    ill = files["ill"] = self.looks(o["experiment"])
+                    files[f"result-{o['id']}"] = {"went": "done", "minutes": minutes(ill, o["minutes"])}
+                elif o["do"] == "nothing":
+                    files[f"result-{o['id']}"] = {"went": "done", "minutes": minutes({}, o["minutes"])}
+                else:
+                    well = o["id"].split(":")[1] in self.heals
+                    files[f"result-{o['id']}"] = {"went": "done", "fix_at": 240, "minutes": minutes(files["ill"], 12, 5 if well else None)}
+                files["state"] = {**files["state"], "phase": "waiting", "done": {**files["state"]["done"], o["id"]: 1}}
+
+    def play(self, looks=12, shop=SHOP, detective=None):
+        for _ in range(looks):
+            if self.case.look(shop, detective if detective is not None else self.detective, self.copies, now=100):
+                break
+            self.obey()
+        return self.case
+
+
+class Decisions(unittest.TestCase):
+    def test_a_bad_release_is_proven_and_one_question_asked(self):
+        case = World(answer=[{"part": "checkout", "what": "returns errors", "why": "", "experiment": {"kind": "none"}}], heals=("undo", "two")).play()
+        self.assertEqual(case.phase, "asking")
+        self.assertEqual(case.plan["cause"]["part"], "payment")
+        self.assertEqual({s["experiment"]["part"]: s["verdict"] for s in case.suspects if s["experiment"]}, {"payment": "same", "quote": "other", "email": "calm"})
+        self.assertEqual(case.plan["recommended"], "undo")
+        self.assertEqual({f["id"]: f["result"] for f in case.plan["fixes"]}, {"undo": "helped", "two": "helped", "restart": "nothing", "memory": "nothing", "restart-caller": "nothing", "restart-all": "nothing", "nothing": "nothing"})
+        self.assertIn("what was seen", next(s for s in case.suspects if "said" in s)["why"])
+        self.assertTrue(case.control["calm"])
+        self.assertEqual(plan.fingerprint(case.plan), case.plan["fingerprint"])
+        json.dumps(case.told())
+
+    def test_what_both_name_is_tried_once(self):
+        case = World(answer=[{"part": "payment", "what": "bad release", "why": "", "experiment": {"kind": "change", "part": "payment"}}]).play()
+        self.assertEqual([s["by"] for s in case.suspects if s["experiment"]["part"] == "payment"], [["changed", "investigator"]])
+
+    def test_nothing_fits_then_nothing_is_asked(self):
+        case = World(truth="link checkout payment closed").play()
+        self.assertEqual((case.phase, case.plan, case.why), ("stopped", None, "none of them fails like the real shop"))
+
+    def test_the_investigator_finds_what_no_change_explains(self):
+        case = World(truth="link checkout payment closed", answer=[{"part": "payment", "what": "can't be reached", "why": "", "experiment": {"kind": "link", "part": "checkout", "to": "payment", "how": "closed"}}]).play()
+        self.assertEqual((case.phase, case.plan["cause"]["experiment"], case.plan["cause"]["by"]), ("asking", "link checkout payment closed", ["investigator"]))
+
+    def test_two_that_look_the_same_are_not_told_apart(self):
+        world = World(answer=[{"part": "payment", "what": "down", "why": "", "experiment": {"kind": "down", "part": "payment"}}])
+        world.looks = lambda e: BAD_RELEASE if e["part"] == "payment" else {}
+        case = world.play()
+        self.assertEqual((case.phase, case.why), ("stopped", "two causes look the same"))
+
+    def test_taking_it_away_must_heal(self):
+        case = World(heals=("restart",)).play()
+        self.assertEqual((case.phase, case.why), ("stopped", "taking it away doesn't heal the copy"))
+
+    def test_it_waits_for_the_investigator_but_not_forever(self):
+        world = World()
+        case = world.play(detective={"state": {"phase": "reading"}})
+        self.assertEqual(case.phase, "breaking")
+        self.assertTrue(any(f["result"] for f in case.fixes), "the fixes are tried meanwhile")
+        self.assertGreaterEqual(len(case.free(world.copies)), 3 if case.control is None else 2)
+        case.look(SHOP, {"state": {"phase": "failed"}}, world.copies, now=100)
+        self.assertEqual(case.phase, "asking")
+
+    def test_a_lost_copy_is_replaced(self):
+        world = World(gone=("copy-1",))
+        world.play(looks=3)
+        self.assertNotEqual(world.case.phase, "asking")
+        world.copies["copy-1"]["state"] |= {"phase": "lost"}
+        self.assertEqual(world.play().phase, "asking")
+
+    def test_too_few_copies_still_come_to_an_end(self):
+        self.assertIn(World(n=3).play(looks=30).phase, ("asking", "stopped"))
+
+    def test_a_yes_belongs_to_one_plan(self):
+        p = World().play().plan
+        p["fixes"][0]["remedy"]["part"] = "checkout"
+        self.assertNotEqual(plan.fingerprint(p), p["fingerprint"])
+
+
+class Comparing(unittest.TestCase):
+    def test_same_and_different(self):
+        self.assertEqual(compare(minutes(BAD_RELEASE), minutes(BAD_RELEASE))["distance"], 0)
+        self.assertGreater(compare(minutes(BAD_RELEASE), minutes(NOT_QUOTE))["distance"], .55)
+        self.assertTrue(compare(minutes(BAD_RELEASE), minutes({}))["calm"])
+
+    def test_the_marks_hold_on_the_runs_of_step_2(self):
+        from pager_proof.pattern import Cell, distance
+        got = json.loads((Path(__file__).parents[3] / "results/step2/repeat.json").read_text(encoding="utf8"))["patterns"]
+        runs = {n: {(c["service"], c["signal"]): Cell(c["direction"], c["size"], c["onset"]) for c in p} for n, p in got.items() if not n.startswith(("none", "quote-same"))}
+        fault, right, wrong = (lambda n: n.rsplit("-", 1)[0]), 0, 0
+        for real in runs:
+            for copy in runs:
+                if copy == real or fault(copy) != fault(real):
+                    continue
+                others = {fault(o): [{"distance": distance(runs[real], runs[o]), "calm": False}] for o in runs if fault(o) != fault(real)}
+                v = verdicts({**others, fault(real): [{"distance": distance(runs[real], runs[copy]), "calm": False}]})
+                right, wrong = right + (v["cause"] == fault(real)), wrong + (v["cause"] not in (None, fault(real)))
+        self.assertEqual(wrong, 0)
+        self.assertEqual(right, 20)      # of 36. The other 16: the two quote faults (12), which look the same, and payment-release's odd run (4)
+
+
+class Hands(unittest.TestCase):
+    def test_only_what_is_on_the_list(self):
+        for said in ({"kind": "rm -rf"}, {"kind": "change", "part": "nobody"}, {"kind": "change", "part": "cart"}, {"kind": "link", "part": "quote", "to": "payment"}, {"kind": "store", "part": "cart"}, {}):
+            self.assertIsNone(experiments.checked(said, SHOP["state"]["changes"], {})[0], said)
+        for r in ({"verb": "delete", "part": "cart"}, {"verb": "scale", "part": "cart", "n": 40}, {"verb": "undo", "part": "kube-system"}, {"verb": "open", "part": "cart", "to": "; rm"}):
+            self.assertRaises(ValueError, remedies.checked, r)
+
+    def test_every_cause_has_six_fixes_from_the_list(self):
+        for said in ({"kind": "change", "part": "payment"}, {"kind": "link", "part": "checkout", "to": "payment", "how": "slow"}, {"kind": "store", "part": "astronomy-db"}, {"kind": "down", "part": "quote"},
+                     {"kind": "limit", "part": "payment", "what": "memory"}):
+            e, why = experiments.checked(said, SHOP["state"]["changes"], SHOP["state"]["usual"])
+            fixes = remedies.tries(e, ["checkout"])
+            self.assertEqual((len(fixes), len({f["id"] for f in fixes})), (6, 6), why)
+            [remedies.checked(f) for f in fixes]
+
+    def test_what_changed(self):
+        rs = lambda n, at, **c: {"metadata": {"ownerReferences": [{"uid": "u"}], "annotations": {changes.REVISION: str(n)}, "creationTimestamp": at}, "spec": {"template": {"spec": {"containers": [{"name": "payment", **c}]}}}}  # noqa: E731
+        d = {"items": [{"metadata": {"name": "payment", "uid": "u"}, "status": {}}]}
+        got = changes.changes(d, {"items": [rs(2, "2027-01-01T10:09:00Z", image="shop/payment:3.2.1"), rs(1, "2027-01-01T09:00:00Z", image="demo:3.2.0-payment")]}, changes.when("2027-01-01T10:00:00Z"))
+        self.assertEqual([(c["words"], c["patch"]["fields"]) for c in got], [("release 3.2.1 of card payments", {"image": "shop/payment:3.2.1"})])
+        limits = lambda mb: {"resources": {"limits": {"memory": mb}}}                                          # noqa: E731
+        got = changes.changes(d, {"items": [rs(1, "2027-01-01T09:00:00Z", image="a", **limits("500Mi")), rs(2, "2027-01-01T10:09:00Z", image="a", **limits("110Mi"))]}, 0)
+        self.assertEqual(got[0]["words"], "memory limit of card payments, 500 MB to 110 MB")
+
+    def test_the_shelf_gives_nothing_away(self):
+        kinds = {outages.shelf(str(r))["payment"]["3.2.1"] for r in range(40)}
+        self.assertEqual(kinds, {"bug", "harmless"})
+        self.assertEqual(outages.shelf("5"), outages.shelf("5"))
+
+
+class Telling(unittest.TestCase):
+    def test_machines_hear_each_other(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            there = Path(d) / "there.git"
+            subprocess.run(["git", "init", "-q", "--bare", str(there)], check=True)
+            a, b = Wire("9", "copy-1", str(there), folder=Path(d) / "a"), Wire("9", "pager", str(there), folder=Path(d) / "b")
+            self.assertEqual(b.hear(), {})
+            self.assertTrue(a.say(state={"phase": "ready"}))
+            self.assertTrue(a.say(state={"phase": "café"}, picture=[1, None]))
+            self.assertEqual(b.hear(), {"copy-1": {"state": {"phase": "café"}, "picture": [1, None]}})
+            self.assertEqual(b.hear("production"), b.hear())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,42 @@
+"""Pager at work, with nobody beside it:   python -m pager_oncall.pager --copies 11
+
+Listens to the real shop, the investigator and the copies, gives the orders, and ends with one question or with a plain "I can't say". It has no key to the real shop."""
+from __future__ import annotations
+import argparse
+import os
+import time
+
+from .plan import Case
+from .wire import here
+
+LIMIT = 170 * 60
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--copies", type=int, required=True)
+    a = p.parse_args()
+    run = os.environ["GITHUB_RUN_ID"]
+    wire, case, told, end, done = here("pager", run), Case(run, a.copies), None, time.time() + LIMIT, False
+    while not done:
+        heard = wire.hear()
+        done = case.look(heard.get("production", {}), heard.get("detective", {}), {w: f for w, f in heard.items() if w.startswith("copy-")})
+        if not done and time.time() > end:
+            done = case.stop("it ran out of time")
+        now = {"state": case.told(), "orders": case.orders}
+        if now != told and wire.say(**now):
+            told = now
+            print(time.strftime("%H:%M:%S"), case.phase, [f"{s['id']} {s.get('verdict', '-')} {s.get('distance', '')}" for s in case.suspects], [f"{f['id']}={f['result']}" for f in case.fixes], flush=True)
+        if not done:
+            time.sleep(15)
+    for _ in range(5):                                           # the question must arrive
+        if told == now or wire.say(**now):
+            break
+        time.sleep(20)
+    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf8") as f:
+        f.write(f"ask={'yes' if case.phase == 'asking' else 'no'}\n")
+    print("the question:" if case.plan else "no question:", case.plan or case.why)
+
+
+if __name__ == "__main__":
+    main()

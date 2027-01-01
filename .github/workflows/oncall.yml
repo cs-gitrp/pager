@@ -1,0 +1,140 @@
+# Pager on call, for real: a shop on one machine sells and breaks, its alert wakes Pager, and nobody touches anything until one question is asked (plan steps 7 to 11, and 29 in small).
+# production = the shop that plays the real one. detective = HolmesGPT with an open model on this free machine. copy = healthy copies to break. pager = decides, holds no key to the shop.
+# may-i = a protected environment: only its reviewer's Yes, given for this very plan, lets production change its shop.
+name: On call
+on:
+  workflow_dispatch:
+    inputs:
+      outage: { description: "Which outage arrives", type: choice, default: surprise, options: [surprise, release-payments, release-shipping, memory, line, database, processor] }
+      copies: { description: "How many healthy copies stand by", default: "11" }
+      kube: { description: "Run that holds kubectl and kube-apiserver (Does the recording answer like the shop?)", default: "52970896119" }
+run-name: "On call: ${{ inputs.outage }}"
+permissions: { contents: read }
+concurrency: { group: on-call }
+env: { PYTHONPATH: "packages/pager-oncall:packages/pager-bench:packages/pager-proof:packages/pager-replay:packages/pager-holmes", PYTHONUNBUFFERED: "1" }
+jobs:
+  production:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions: { contents: write, actions: read }          # write: its own diary under refs/live. read: the answer of the reviewer
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
+      - name: Sell, break, wake
+        env: { GH_TOKEN: "${{ github.token }}", OUTAGE: "${{ inputs.outage }}" }
+        run: |
+          nohup python3 -m pager_oncall.production --outage "$OUTAGE" --out recording > production.log 2>&1 & echo $! > pid
+          until [ -e recording.ready ] || ! kill -0 "$(cat pid)" 2>/dev/null; do sleep 5; done; tail -40 production.log
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('recording.ready') != ''
+        with: { name: recording, path: recording, retention-days: 30 }
+      - name: Wait for a Yes, apply it, watch
+        run: while kill -0 "$(cat pid)" 2>/dev/null; do sleep 5; done; tail -60 production.log; ! grep -q "phase: the machine failed" production.log
+  wake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs: { copies: "${{ steps.woken.outputs.copies }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - id: woken
+        env: { COPIES: "${{ inputs.copies }}" }
+        run: python3 -m pager_oncall.wake alert && echo "copies=$(seq "$COPIES" | paste -sd, | sed 's/.*/[&]/')" >> "$GITHUB_OUTPUT" || echo "nobody was woken"
+  copy:
+    needs: wake
+    if: needs.wake.outputs.copies != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    permissions: { contents: write }
+    strategy: { fail-fast: false, matrix: { n: "${{ fromJSON(needs.wake.outputs.copies) }}" } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1
+      - run: python3 -m pager_oncall.copy --who "copy-$N"
+        env: { N: "${{ matrix.n }}", GH_TOKEN: "${{ github.token }}" }
+  pager:
+    needs: wake
+    if: needs.wake.outputs.copies != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    permissions: { contents: write }
+    outputs: { ask: "${{ steps.case.outputs.ask }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - id: case
+        run: python3 -m pager_oncall.pager --copies "$COPIES"
+        env: { GH_TOKEN: "${{ github.token }}", COPIES: "${{ inputs.copies }}" }
+  may-i:
+    needs: pager
+    if: needs.pager.outputs.ask == 'yes'
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions: {}
+    steps: [{ run: "echo 'Somebody said yes. The shop does the rest.'" }]
+  detective:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    permissions: { contents: write, actions: read }
+    env:
+      UV_PYTHON: "3.12"
+      MODEL: gpt-oss-20b
+      FILE: ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf
+      SHA: 27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - run: sudo systemctl stop docker.socket docker.service; sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h / | tail -1; free -m; nproc
+      - name: Tell the others what it does
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: mkdir -p out && nohup python3 -m pager_oncall.tell out --model "$MODEL" > /tmp/tell.log 2>&1 &
+      - run: pipx install uv==0.14.0 && uv venv /tmp/holmes && uv pip install -q --python /tmp/holmes --require-hashes -r packages/pager-holmes/requirements.txt
+      - name: The model
+        run: |
+          curl -fsSL -o /tmp/llama.tgz https://github.com/ggml-org/llama.cpp/releases/download/b13855/llama-b13855-bin-ubuntu-x64.tar.gz
+          echo "5a4e12854444fdb50b095c83c4a7030526df5c60830e7c16e92a1289637bdf29  /tmp/llama.tgz" | sha256sum -c
+          mkdir /tmp/llama && tar xzf /tmp/llama.tgz -C /tmp/llama --strip-components 1
+          curl -fsSL --retry 3 -o /tmp/model.gguf "https://huggingface.co/$FILE" && echo "$SHA  /tmp/model.gguf" | sha256sum -c
+          LD_LIBRARY_PATH=/tmp/llama nohup /tmp/llama/llama-server -m /tmp/model.gguf -c 65536 -np 1 -t 4 --jinja --chat-template-kwargs '{"reasoning_effort":"low"}' --host 127.0.0.1 --port 8088 > /tmp/llama.log 2>&1 &
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8088/health && break; sleep 2; done || { tail -40 /tmp/llama.log; exit 1; }
+          touch out/ready
+      - name: Kubernetes to read from
+        uses: actions/download-artifact@v8
+        with: { name: kube, path: kube, run-id: "${{ inputs.kube }}", github-token: "${{ github.token }}" }
+      - id: called
+        name: Wait to be called
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 -m pager_oncall.wake recorded || { echo "nobody was woken"; echo "nobody was woken" > out/failed; exit 0; }
+          touch out/opening
+          for i in $(seq 40); do gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n recording -D recording && break; rm -rf recording; sleep 10; done
+          ls recording/manifest.json && echo "go=yes" >> "$GITHUB_OUTPUT"
+      - name: Play the recording
+        if: steps.called.outputs.go == 'yes'
+        run: |
+          chmod +x kube/*; nohup python3 -m pager_replay.play recording --kube kube > where.json 2> /tmp/play.log &
+          for i in $(seq 180); do grep -q '^}' where.json 2>/dev/null && break; sleep 1; done; grep -q '^}' where.json || { cat /tmp/play.log; exit 1; }
+          touch out/reading
+      - name: Investigate
+        if: steps.called.outputs.go == 'yes'
+        env: { OVERRIDE_MAX_CONTENT_SIZE: "65536", OVERRIDE_MAX_OUTPUT_TOKEN: "6000", LLM_REQUEST_TIMEOUT: "3600", PAGER_MODEL_KEY: none }
+        run: timeout 80m /tmp/holmes/bin/python -m pager_oncall.detective where.json recording/alert.txt out --changes recording/changes.json --model "openai/$MODEL" --api-base http://127.0.0.1:8088/v1
+      - if: always()
+        run: |
+          [ -e out/answer.json ] || [ -e out/failed ] || echo "The investigator stopped without an answer." > out/failed
+          sleep 45; cat /tmp/tell.log; free -m; tail -5 /tmp/play.log /tmp/llama.log || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: investigation, path: out, retention-days: 90 }
+  keep:
+    needs: [production, pager, copy, detective]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - run: git fetch -q origin "refs/live/$GITHUB_RUN_ID/*:refs/live/$GITHUB_RUN_ID/*" && git bundle create diary.bundle $(git for-each-ref --format='%(refname)' "refs/live/$GITHUB_RUN_ID")
+      - uses: actions/upload-artifact@v7
+        with: { name: diary, path: diary.bundle, retention-days: 90 }

@@ -10,4 +10,5 @@ jobs:
       - run: PYTHONPATH=packages/pager-proof python3 -m unittest discover -s packages/pager-proof/tests
       - run: PYTHONPATH=packages/pager-replay python3 -m unittest discover -s packages/pager-replay/tests
       - run: PYTHONPATH=packages/pager-examinees python3 -m unittest discover -s packages/pager-examinees/tests
+      - run: PYTHONPATH=packages/pager-oncall:packages/pager-proof:packages/pager-bench:packages/pager-replay:packages/pager-holmes python3 -m unittest discover -s packages/pager-oncall/tests
       - run: python3 -m compileall -q packages

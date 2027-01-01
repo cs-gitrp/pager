@@ -1,7 +1,7 @@
 """The alert that wakes Pager, made from the recording the way a plain alert rule would:   python -m pager_holmes.alert WHERE.json > alert.txt
 
 It watches only what a customer meets: the front of the shop and the checkout. It fires when, two minutes in a row, 3 more requests in 100 fail than normal,
-or the slowest of 20 takes 2.5 times as long. Normal is the middle value of the first eight minutes it sees. It says what it saw and nothing about why.
+or the slowest of 20 takes 2.5 times as long. Normal is the middle value of the first eight minutes it sees. It says what it saw and nothing about why. A running shop is watched with the same rule: then `since` is where its calm began.
 """
 import json
 import sys
@@ -17,7 +17,7 @@ MINUTES, NORMAL, IN_A_ROW = 22, 8, 2
 
 
 def series(where: dict, query: str) -> dict:
-    q = urllib.parse.urlencode({"query": query, "start": where["now"] - 60 * MINUTES, "end": where["now"], "step": 60})
+    q = urllib.parse.urlencode({"query": query, "start": where.get("since", where["now"] - 60 * MINUTES), "end": where["now"], "step": 60})
     with urllib.request.urlopen(f"{where['prometheus']}/api/v1/query_range?{q}", timeout=60) as r:
         found = json.load(r)["data"]["result"]
     return {int(t): float(v) for s in found for t, v in s["values"] if v not in ("NaN", "+Inf")}

@@ -1,0 +1,14 @@
+{
+  "note": "Who calls whom in the Astronomy Shop 3.2.0, read from its source and chart. Parts we removed are left out.",
+  "parts": {
+    "frontend-proxy": "front door", "frontend": "shop pages", "product-catalog": "products", "recommendation": "suggestions", "ad": "adverts",
+    "cart": "basket", "checkout": "checkout", "currency": "currency", "payment": "card payments", "shipping": "shipping", "quote": "shipping prices",
+    "email": "order emails", "kafka": "order queue", "accounting": "accounts", "fraud-detection": "fraud check", "astronomy-db": "product database", "valkey-cart": "basket store"
+  },
+  "calls": [
+    ["frontend-proxy", "frontend"], ["frontend", "product-catalog"], ["frontend", "recommendation"], ["frontend", "ad"], ["frontend", "cart"], ["frontend", "checkout"],
+    ["frontend", "currency"], ["recommendation", "product-catalog"], ["product-catalog", "astronomy-db"], ["cart", "valkey-cart"], ["checkout", "cart"], ["checkout", "currency"],
+    ["checkout", "product-catalog"], ["checkout", "payment"], ["checkout", "shipping"], ["checkout", "email"], ["checkout", "kafka"], ["shipping", "quote"],
+    ["kafka", "accounting"], ["kafka", "fraud-detection"], ["accounting", "astronomy-db"]
+  ]
+}

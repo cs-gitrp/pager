@@ -52,7 +52,11 @@ def get(url: str, data: bytes | None = None, timeout=30) -> str:
 
 # ---- the shop -------------------------------------------------------------------------------------------------------
 
-def build(seed: int):
+RELEASES = {"3.2.1": "bug", "same": "harmless"}       # tag: what is in it. "same" changes nothing: it tells "somebody touched it" from "it is broken"
+
+
+def build(seed: int, releases: dict | None = None):
+    """releases: {service: {tag: bug | harmless}}, for a live run whose tags give nothing away."""
     WORK.mkdir(parents=True, exist_ok=True)
     DATA.mkdir(parents=True, exist_ok=True)
     say("cluster"); sh(f"kind create cluster --config {BENCH / 'kind.yaml'} --wait 120s")
@@ -62,9 +66,8 @@ def build(seed: int):
         folder.mkdir(exist_ok=True)
         name = Path(ours).name
         original = get(SOURCE + theirs)
-        # 3.2.1 has the bug. "same" is a release that changes nothing: it tells "somebody touched it" from "it is broken".
-        for tag, text in (("3.2.1", sh(f"python3 {FAULTS / 'releases.py'} {service} {STRENGTH.get(service + '-release', '')}", stdin=original)), ("same", original)):
-            (folder / name).write_text(text)
+        for tag, what in (releases or {}).get(service, RELEASES).items():
+            (folder / name).write_text(sh(f"python3 {FAULTS / 'releases.py'} {service} {STRENGTH.get(service + '-release', '')}", stdin=original) if what == "bug" else original)
             (folder / "Dockerfile").write_text(f"FROM {IMAGE}{service}\nCOPY {name} {ours}\n")
             sh(f"docker build -q -t shop/{service}:{tag} {folder} && kind load docker-image shop/{service}:{tag} --name shop")
     say("releases built")
