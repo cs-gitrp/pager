@@ -1,6 +1,6 @@
 """Sends a job to Kaggle, private, waits for it, brings the results back. Runs at home.
 
-    python push.py send NAME [--gpu] [--hours 1] models=gpt-oss-20b,qwen3.5-9b recordings=a,b tries=2 ...
+    python push.py send NAME models=gpt-oss-20b,qwen3.5-9b recordings=a,b tries=2 ... [--hours 1] [--gpu]
     python push.py wait NAME
     python push.py pull NAME FOLDER
 
