@@ -32,7 +32,7 @@ and it is the only reason anyone would let an AI work alone at night. The proof 
 | 15 | **The Yes lives outside Pager**, in a protected environment of GitHub that only its reviewer can approve. It carries the fingerprint of one plan; the shop checks it again before anything is touched | An approval button in our own code | Then no model, no job and no bug of ours can say yes. The price: it takes GitHub to answer | [LIVE](../proof/LIVE.md) (1 Jan 2027) |
 | 16 | **The machines of a live run talk through git**, one reference each, and nothing else | A server or a message queue | Nothing to pay for or keep running, every word stays readable afterwards, and no machine can reach another | (1 Jan 2027) |
 | 17 | **Of the fixes that heal, Pager asks for the one that costs customers least, then for the one that takes the cause away, then for the fastest** | The fastest | A way round that heals a minute sooner leaves the cause in the shop, and it comes back (F-0009) | [LIVE](../proof/LIVE.md) (1 Jan 2027) |
-| 18 | **One world for every screen** (Chandan, 1 Jan 2027): a shop hung beside its copy, where whatever moves is a recorded number | Three worlds to choose from | Chandan played with them and settled it. The moving thing is the comparison itself | [DESIGN](DESIGN.md) |
+| 18 | **One look for every screen** (Chandan, 1 Jan 2027) | Three to choose from | Chandan played with them and settled it. It is shown when they say so | |
 
 **Words that changed.** What older pages call a *siding* is now **the copy**. *Siding gate* is **the fix test**. *Main line* is **production**.
 
