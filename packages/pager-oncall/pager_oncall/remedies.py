@@ -24,7 +24,8 @@ def tries(cause: dict, hurt: list[str]) -> list[dict]:
         "change": {"id": "undo", "verb": "undo", "part": part, "words": f"Undo {cause['words']}"},
         "limit": {"id": "undo", "verb": "processor", "part": part, "words": f"Take the brake off the processor of {name(part)}"} if cause.get("what") == "processor"
                  else {"id": "undo", "verb": "undo", "part": part, "only": "copy", "words": f"Take the memory limit off {name(part)} again"},
-        "link": {"id": "undo", "verb": "open", "part": part, "to": cause.get("to"), "words": f"Open the line from {name(part)} to {name(cause.get('to', ''))}"},
+        "link": {"id": "undo", "verb": "reset", "part": part, "words": f"Take the delay off the line from {name(part)} to {name(cause.get('to', ''))}"} if cause.get("how") == "slow"
+                else {"id": "undo", "verb": "open", "part": part, "to": cause.get("to"), "words": f"Open the line from {name(part)} to {name(cause.get('to', ''))}"},
         "store": {"id": "undo", "verb": "reset" if cause.get("how") == "slow" else "scale", "part": part, "n": 1, "words": f"Put the {name(part)} back as it was"},
         "down": {"id": "undo", "verb": "scale", "part": part, "n": 1, "words": f"Start {name(part)} again"},
     }[cause["kind"]]

@@ -423,6 +423,8 @@ class Hands(unittest.TestCase):
             fixes = remedies.tries(e, ["checkout"])
             self.assertEqual((len(fixes), len({f["id"] for f in fixes})), (6, 6), why)
             [remedies.checked(f) for f in fixes]
+            if e["kind"] == "link":
+                self.assertEqual(fixes[0]["verb"], "reset", "a slow line isn't blocked: looking for what blocks it finds nothing, and it could never be proven")
             self.assertEqual([f["verb"] for f in fixes if f["verb"] == "undo" and not f.get("only")], ["undo"] if e["kind"] == "change" else [], "only what was changed in the shop can be undone there")
 
     def test_a_limit_named_in_other_words_is_the_change_that_set_it(self):

@@ -1,0 +1,27 @@
+# The experiments no live run has asked for yet, each made and taken away again on a healthy copy (plan step 8). By hand; never counts.
+name: Do the hands work?
+on:
+  workflow_dispatch:
+    inputs:
+      lists:
+        description: "One machine per list of experiments"
+        default: >-
+          [[{"kind": "down", "part": "payment"}, {"kind": "link", "part": "checkout", "to": "payment", "how": "slow", "ms": 500}, {"kind": "down", "part": "recommendation"}, {"kind": "store", "part": "valkey-cart", "how": "down"}],
+          [{"kind": "link", "part": "checkout", "to": "shipping", "how": "slow", "ms": 500}, {"kind": "down", "part": "quote"}, {"kind": "store", "part": "valkey-cart", "how": "slow", "ms": 100}, {"kind": "store", "part": "astronomy-db", "how": "down"}],
+          [{"kind": "link", "part": "frontend", "to": "cart", "how": "slow", "ms": 300}, {"kind": "down", "part": "cart"}, {"kind": "link", "part": "frontend", "to": "cart", "how": "closed"}, {"kind": "store", "part": "kafka", "how": "down"}]]
+permissions: { contents: read }
+jobs:
+  hands:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy: { fail-fast: false, matrix: { list: "${{ fromJSON(inputs.lists) }}" } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: { persist-credentials: false }
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup && df -h / | tail -1   # tools we never use
+      - env: { LIST: "${{ toJSON(matrix.list) }}", PYTHONPATH: "packages/pager-oncall:packages/pager-bench:packages/pager-proof:packages/pager-replay", PYTHONUNBUFFERED: "1" }
+        run: |
+          readarray -t asked < <(jq -c '.[]' <<< "$LIST"); python3 -m pager_oncall.hands --out out "${asked[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with: { name: "hands-${{ strategy.job-index }}", path: out, retention-days: 60 }
